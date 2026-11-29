@@ -32,7 +32,7 @@ src/
   admin/*.js          the panel shell and its light modules -> control.js
   admin/lazy/*.js     one module per file, fetched when its panel is first opened
   data/               recovered evidence + runtime config
-  test/run.mjs        5,774-check suite against the generated output
+  test/run.mjs        5,780-check suite against the generated output
   test/dom.mjs        a small, strict DOM that throws rather than guessing
   test/panel-render.mjs  the panel, rendered, and asked what came out
 ```
@@ -2543,6 +2543,34 @@ penalties, and the Marcus Lipton Cup route still showed four rounds ahead.
   no winner - so the Juizo record will read 0-0 drawn for ever. The page
   prints the league's figure beside it rather than inventing a scoreline.
 
+#### Who has to beat whom to get here
+
+A round nobody has reached yet lists every club that could arrive in it, which
+answers *who might we play* and not *who is actually playing*. Four clubs could
+reach the Brian Howard semi-final; the question the club asked is how those four
+get there, and the page had no shape for it.
+
+`pathUnder()` in `cups.mjs` walks the unsettled side of the club's own tie back
+down the bracket and returns the tie tree underneath it, so the band prints the
+ties that decide the round rather than a flat list of names.
+
+- **A tie somebody has won is not a question any more**, so the walk stops at
+  the first settled side and that club becomes a leaf. Without it the tree
+  carries clubs already knocked out, which is the probe: the leaves then stop
+  equalling the clubs the round lists, and both checks go red.
+- **The named club comes first and every branch says it is one.** The first
+  draft printed a club above a nested block with nothing saying the two played
+  each other, which reads as a list. Each side is labelled *The winner of* or
+  *v the winner of*, and only the first side of a tie may say it bare - the
+  probe reverses the sort and three of five go bare.
+- **Every leaf is a club the page already names**, read off the shipped markup
+  rather than back through `pathUnder`: a check that reads its subject through
+  the thing it is checking can only ever agree with it.
+- **`seen` guards the recursion**, because a draw is read off a PDF and a tie
+  pointing at itself would otherwise take the build down rather than print
+  nothing.
+
+
 ### A match that is not going to be played
 
 `src/data/fixture-cancellations.json`, applied in `dataset.mjs` where the
@@ -2904,7 +2932,7 @@ npm run covers    # redraw the committed share cards (needs a local Chrome)
 npm run visual    # render every page family and panel screen in a headless Chrome
 npm run guard     # refuse to publish output that is broken (the deploy runs this)
 npm run verify    # assert derived stats against the published league table
-npm test          # 5,774 checks against the generated output and the rendered panel
+npm test          # 5,780 checks against the generated output and the rendered panel
 npm run serve     # local preview on :4321
 ```
 

@@ -52,6 +52,7 @@ export function clubsUnder(side, byNum, seen = new Set()) {
  */
 export function routeThrough(cup, club) {
   const { byNum } = index(cup);
+  const byN = new Map((cup.results || []).map((r) => [Number(r.n), r]));
   const isUs = (s) => String(s || '').trim() === club;
   let tie = (cup.ties || []).find((t) => isUs(t.home) || isUs(t.away));
   if (!tie) return [];
@@ -74,6 +75,9 @@ export function routeThrough(cup, club) {
       home: ours === 'home',
       opponents: clubsUnder(other, byNum),
       decided: !WINNER.test(String(other).trim()),
+      /* Built here rather than in `cupRoutes`, because this is the one place
+         that knows which side of the tie is theirs. */
+      path: pathUnder(other, byNum, byN),
     });
     tie = (cup.ties || []).find((t) => carries(t.home, tie.n) || carries(t.away, tie.n));
   }
@@ -163,6 +167,49 @@ export function settledSide(side, byNum, results, seen = new Set()) {
   const won = winnerOf(results.get(n));
   if (!won) return null;
   return settledSide(won === 'home' ? tie.home : tie.away, byNum, results, seen);
+}
+
+/**
+ * WHO HAS TO BEAT WHOM TO GET HERE.
+ *
+ * `clubsUnder` answers which clubs could arrive in a round, and the band drew
+ * that as a flat list of names - which is the right set and says nothing
+ * about the football between them. The club asked the obvious next question
+ * of its own page: of these four, who is playing who. The draw has always
+ * held the answer and no reader could get at it.
+ *
+ * Returns the unsettled ties under a side, as a TREE rather than a list,
+ * because the shape is a tree and flattening it needs a way to say "the
+ * winner of the one above" - which is unambiguous only while the branch is a
+ * chain. It is a chain today (Catania v Hillside, then Brockwell, then BPR
+ * Men's) and it is not on the other side of this very bracket, where a
+ * semi-final is fed by two unplayed quarter-finals at once. Nested, each side
+ * carries its own sub-tie and nothing has to be referred to.
+ *
+ * A side that is settled is a club by name, and a tie that is settled has no
+ * path left under it at all: it resolves to one club and that club is who
+ * arrives. So the leaves of this tree are exactly `clubsUnder` minus the
+ * knocked out, which the suite asserts rather than assumes.
+ */
+export function pathUnder(side, byNum, results, seen = new Set()) {
+  const name = String(side || '').trim();
+  const m = WINNER.exec(name);
+  if (!m) return null;
+  const n = Number(m[1]);
+  /* `clubsUnder` carries this guard for the same reason: the deploy runs the
+     generator, so a malformed draw must print oddly rather than hang. */
+  if (seen.has(n)) return null;
+  const tie = byNum.get(n);
+  if (!tie) return null;
+  /* A tie somebody has won is not a question any more. */
+  if (settledSide(name, byNum, results)) return null;
+  const next = new Set(seen);
+  next.add(n);
+  const sideOf = (s) => {
+    const club = settledSide(s, byNum, results);
+    return club ? { club, under: null } : { club: null, under: pathUnder(s, byNum, results, next) };
+  };
+  return { tie: n, round: tie.round, sides: [sideOf(tie.home), sideOf(tie.away)] };
 }
 
 export function eliminated(cup) {

@@ -2411,6 +2411,66 @@ for (const [f, h] of pages) {
     const want = routes.reduce((n, r) => n + r.rounds.reduce((m, x) => m + x.opponents.length, 0), 0);
     check('every possible opponent is listed, not just the next one',
       chips === want, `${chips} chips for ${want} opponents`);
+
+    /* ===== WHO HAS TO BEAT WHOM TO GET HERE =====
+
+       The flat list is the right SET of clubs and says nothing about the
+       football between them, which is the question the club asked of its own
+       page. `pathUnder` answers it as a tree.
+
+       THE CHECK THAT MATTERS IS THE LEAF SET. A tree that quietly drops a
+       branch, or keeps a club somebody has already knocked out, draws
+       perfectly and is a different cup: its leaves must be exactly the
+       opponents the round already publishes, which are themselves pruned of
+       the eliminated. Asked of the DERIVATION and then of the shipped page,
+       because one tree and one rendering of it are two things to get wrong. */
+    const leaves = (node) => (!node ? [] : node.sides.flatMap(
+      (sd) => (sd.club ? [sd.club] : leaves(sd.under))));
+    const withPath = routes.flatMap((r) => r.rounds.filter((x) => x.path));
+    check('a round nobody can name yet carries the ties that decide it',
+      withPath.length > 0, `${withPath.length} rounds with a path`);
+    const mismatch = withPath.filter((x) => {
+      const a = [...leaves(x.path)].sort().join('|');
+      const b = [...x.opponents.map((o) => o.name)].sort().join('|');
+      return a !== b;
+    });
+    check('and its leaves are exactly the clubs that round lists, no more and no fewer',
+      mismatch.length === 0, mismatch.map((x) => `${x.round}: ${leaves(x.path).join(', ')}`).join(' | '));
+    /* The other half: a round whose opponent IS known has nothing left to
+       decide, so a path there would be a question over a settled answer. */
+    const decidedPath = routes.flatMap((r) => r.rounds.filter((x) => x.decided && x.path));
+    check('a round with a named opponent carries no path at all',
+      decidedPath.length === 0, decidedPath.map((x) => x.round).join(', '));
+    /* A BRANCH SAYS IT IS ONE. Two clubs side by side under a round read as a
+       tie; a club above a nested block reads as a list of two things, which
+       is what the club reported. Only the first side can be bare, and only
+       where both sides are branches - the other semi-final, fed by two
+       unplayed quarter-finals at once. */
+    const branches = (node) => (!node ? 0 : node.sides.filter((sd) => !sd.club).length
+      + node.sides.reduce((n, sd) => n + (sd.club ? 0 : branches(sd.under)), 0));
+    const wantV = routes.reduce((n, r) => n + r.rounds.reduce((m, x) => m + branches(x.path), 0), 0);
+    const gotV = (hF.match(/class="cup-tie__v"/g) || []).length;
+    check('every branch in a path says it is one',
+      wantV > 0 && gotV === wantV, `${gotV} labels for ${wantV} branches`);
+    check('and only the first side of a tie is allowed to say it bare',
+      (hF.match(/class="cup-tie__v">The winner of/g) || []).length
+        <= (hF.match(/class="cup-tie__v"/g) || []).length / 2,
+      `${(hF.match(/class="cup-tie__v">The winner of/g) || []).length} bare of ${gotV}`);
+    /* The page, not the function: every club in a path is named on it, and
+       the round that decides each tie is named with it. */
+    const named = withPath.flatMap((x) => leaves(x.path));
+    /* `escd` is already in scope above: the page escapes its text and these
+       names carry an apostrophe (BPR Men's, Old Freemen's) and an ampersand
+       (Balham & Clapham Albion), so the raw name is not what is shipped. */
+    const missing = named.filter((nm) => !hF.includes(escd(nm)));
+    check('every club in a path is named on the shipped page',
+      named.length > 0 && missing.length === 0, missing.join(', '));
+    const rounds = new Set();
+    const walk = (node) => { if (node) { rounds.add(node.round); node.sides.forEach((sd) => walk(sd.under)); } };
+    withPath.forEach((x) => walk(x.path));
+    const noRound = [...rounds].filter((rd) => !hF.includes(`class="cup-tie__r">${escd(rd)}<`));
+    check('and every tie in one says which round decides it',
+      rounds.size > 0 && noRound.length === 0, noRound.join(', '));
   }
 }
 

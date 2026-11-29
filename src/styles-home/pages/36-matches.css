@@ -332,3 +332,22 @@ html.js .mt[hidden]{display: none;}
   margin: clamp(14px, 2vw, 20px) 0 0;}
 .mt-cal__note{margin-top: clamp(14px, 2vw, 18px); max-width: 64ch;
   font-size: 13.5px; line-height: 1.7; color: var(--ink-3);}
+
+/* WHO HAS TO BEAT WHOM TO GET HERE. The shape is a tree, so the markup is
+   one: a tie is a round label with its two sides under it, and a side that
+   nobody has settled yet is its own tie nested inside. Nothing has to refer
+   to "the one above", which is the thing a flat list cannot do once a round
+   is fed by two unplayed ties at once - as this bracket's other semi-final
+   is. The rule down the left is what makes the nesting readable as a bracket
+   rather than as indentation. */
+.cup-path__h{margin: 0 0 10px; font-size: 13px; color: var(--ink-3);}
+.cup-tie__o{list-style: none; margin: 0; padding: 0;}
+.cup-tie__r{margin: 0 0 7px; font-family: var(--ui); font-size: 9px;
+  font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--volt-text);}
+.cup-tie__s{list-style: none; margin: 0; padding: 0 0 0 13px;
+  display: grid; gap: 8px; border-left: 1px solid var(--line-d);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 232px), 1fr));}
+.cup-tie__u{grid-column: 1 / -1;}
+.cup-tie + .cup-tie, .cup-tie__u{margin-top: 10px;}
+.cup-tie__v{margin: 0 0 7px; font-size: 12.5px; color: var(--ink-3);}

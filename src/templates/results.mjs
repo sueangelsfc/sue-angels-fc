@@ -585,10 +585,47 @@ function matchesPage(d, mode) {
            is a 0-0 and the record will always read as a draw. */
         const gone = cup.knockedOut && i === cup.rounds.length - 1 ? cup.knockedOut : null;
         const many = r.opponents.length > 8;
-        const chips = r.opponents.map((o) => `<li class="cup-chip${o.where === 'same' ? ' is-us' : ''}">
+        const chip = (o) => `<li class="cup-chip${o.where === 'same' ? ' is-us' : ''}">
                 <b>${esc(o.name)}</b><i>${esc(o.division || 'Not in the eleven tables')}</i>
-              </li>`).join('\n              ');
+              </li>`;
+        const chips = r.opponents.map(chip).join('\n              ');
         const list = `<ul class="cup-chips">\n              ${chips}\n            </ul>`;
+        /* WHO IS PLAYING WHO TO GET HERE, which the flat list of names could
+           not say. The division and the same-division mark are taken off the
+           opponents the round already carries, so the path cannot describe a
+           club differently from the list it replaces - and `cupRoutes` has
+           already pruned the knocked out from that list.
+
+           It REPLACES the chips rather than sitting beside them, because its
+           leaves are the same clubs: printing both would name every one of
+           them twice. */
+        const bySide = new Map(r.opponents.map((o) => [o.name, o]));
+        const tieNode = (node) => (!node ? '' : `<li class="cup-tie">
+                <p class="cup-tie__r">${esc(node.round)}</p>
+                <ol class="cup-tie__s">
+                  ${/* A NAMED CLUB BEFORE A BRANCH, which is presentation and
+                        not a reordering of anything: the draw's home and away
+                        are not drawn for another club's tie, so the sides are
+                        unordered here. Read the other way the quarter-final
+                        opens with a nested block three deep and names BPR
+                        Men's underneath it, which is the same fact and much
+                        harder to read. */''}
+                  ${[...node.sides].sort((a, b) => (a.club ? 0 : 1) - (b.club ? 0 : 1)).map((sd, k) => (sd.club
+    ? chip(bySide.get(sd.club) || { name: sd.club, division: '', where: '' })
+    /* TWO CLUBS SIDE BY SIDE UNDER A ROUND READ AS A TIE, which is how every
+       bracket is drawn. A named club above a nested block does not: it reads
+       as a list of two things rather than as one playing the other, and the
+       club reported exactly that question. So the branch says what it is, and
+       says "v" unless it is the first side, where there is nothing yet to be
+       versus - which happens on the other semi-final, fed by two unplayed
+       quarter-finals at once. */
+    : `<li class="cup-tie__u"><p class="cup-tie__v">${k ? 'v the' : 'The'} winner of</p>
+                      <ol class="cup-tie__o">${tieNode(sd.under)}</ol></li>`)).join('\n                  ')}
+                </ol>
+              </li>`);
+        const path = r.path ? `<p class="cup-path__h">Who has to beat whom to get here.</p>
+            <ol class="cup-tie__o">${tieNode(r.path)}</ol>` : '';
+        const body = path || list;
         const n = r.opponents.length;
         const tie = cupTie(cup.name, r);
         const state = gone ? ' is-lost' : tie ? (tie.won ? ' is-won' : tie.lost ? ' is-lost' : ' is-drawn') : '';
@@ -609,10 +646,10 @@ function matchesPage(d, mode) {
             ${many
     ? `<details class="cup-more">
               <summary>${esc(n)} clubs could still reach this round</summary>
-              ${list}
+              ${body}
             </details>`
     : `${r.decided ? '' : `<p class="cup-round__n">${esc(n === 1 ? 'One club' : `${n} clubs`)} could still reach this round</p>`}
-            ${list}`}
+            ${body}`}
           </li>`;
       }).join('\n          ');
       return `<div class="cup-block rv">

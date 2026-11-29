@@ -340,14 +340,30 @@ html.js .mt[hidden]{display: none;}
    is fed by two unplayed ties at once - as this bracket's other semi-final
    is. The rule down the left is what makes the nesting readable as a bracket
    rather than as indentation. */
-.cup-path__h{margin: 0 0 10px; font-size: 13px; color: var(--ink-3);}
-.cup-tie__o{list-style: none; margin: 0; padding: 0;}
+.cup-path__h{margin: 0 0 12px; font-size: 13px; color: var(--ink-3);}
+/* ONE RAIL AND A DOT PER ROUND. The nested version grew a rail per level and
+   indented each one, so depth was said twice: once by the round name and once
+   by a staircase. The last dot is this round, which is where the ladder is
+   going. */
+.cup-path{list-style: none; margin: 0; padding: 0 0 0 19px; display: grid;
+  gap: 15px; border-left: 1px solid var(--line-d);}
+.cup-step{position: relative;}
+.cup-step::before{content: ''; position: absolute; left: -23px; top: 3px;
+  width: 7px; height: 7px; border-radius: 50%; background: var(--line-d);}
+.cup-step:last-child::before{background: var(--volt);}
 .cup-tie__r{margin: 0 0 7px; font-family: var(--ui); font-size: 9px;
   font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--volt-text);}
-.cup-tie__s{list-style: none; margin: 0; padding: 0 0 0 13px;
-  display: grid; gap: 8px; border-left: 1px solid var(--line-d);
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 232px), 1fr));}
-.cup-tie__u{grid-column: 1 / -1;}
-.cup-tie + .cup-tie, .cup-tie__u{margin-top: 10px;}
-.cup-tie__v{margin: 0 0 7px; font-size: 12.5px; color: var(--ink-3);}
+/* A TIE IS A GRID, NOT A WRAPPING ROW. Wrapped, the "v" stayed on the first
+   line beside the club it was meant to sit between, which on a phone reads as
+   a stray letter. Stacked, it belongs between the two; side by side, it
+   belongs in its own column, and 1fr auto 1fr keeps the two cards equal
+   whatever the names are. */
+.cup-step__t{list-style: none; margin: 0; padding: 0; display: grid; gap: 8px;
+  align-items: center;}
+.cup-step__t + .cup-step__t{margin-top: 10px;}
+.cup-step__v{font-size: 12px; color: var(--ink-3); text-align: center;}
+@media (min-width: 620px){
+  .cup-step__t--2{grid-template-columns: 1fr auto 1fr;}
+}
+.cup-step__w{margin: 0; font-size: 13px; color: var(--ink-3);}

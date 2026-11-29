@@ -600,31 +600,36 @@ function matchesPage(d, mode) {
            leaves are the same clubs: printing both would name every one of
            them twice. */
         const bySide = new Map(r.opponents.map((o) => [o.name, o]));
-        const tieNode = (node) => (!node ? '' : `<li class="cup-tie">
-                <p class="cup-tie__r">${esc(node.round)}</p>
-                <ol class="cup-tie__s">
-                  ${/* A NAMED CLUB BEFORE A BRANCH, which is presentation and
-                        not a reordering of anything: the draw's home and away
-                        are not drawn for another club's tie, so the sides are
-                        unordered here. Read the other way the quarter-final
-                        opens with a nested block three deep and names BPR
-                        Men's underneath it, which is the same fact and much
-                        harder to read. */''}
-                  ${[...node.sides].sort((a, b) => (a.club ? 0 : 1) - (b.club ? 0 : 1)).map((sd, k) => (sd.club
-    ? chip(bySide.get(sd.club) || { name: sd.club, division: '', where: '' })
-    /* TWO CLUBS SIDE BY SIDE UNDER A ROUND READ AS A TIE, which is how every
-       bracket is drawn. A named club above a nested block does not: it reads
-       as a list of two things rather than as one playing the other, and the
-       club reported exactly that question. So the branch says what it is, and
-       says "v" unless it is the first side, where there is nothing yet to be
-       versus - which happens on the other semi-final, fed by two unplayed
-       quarter-finals at once. */
-    : `<li class="cup-tie__u"><p class="cup-tie__v">${k ? 'v the' : 'The'} winner of</p>
-                      <ol class="cup-tie__o">${tieNode(sd.under)}</ol></li>`)).join('\n                  ')}
-                </ol>
-              </li>`);
-        const path = r.path ? `<p class="cup-path__h">Who has to beat whom to get here.</p>
-            <ol class="cup-tie__o">${tieNode(r.path)}</ol>` : '';
+        const named = (nm) => chip(bySide.get(nm) || { name: nm, division: '', where: '' });
+        /* A LADDER, NOT A TREE. The same facts drawn as nesting put each round
+           one step further right under a rail of its own, so four clubs took
+           three indents, three hairlines and four card widths - the club's
+           word for it was messy, and it is: the indentation encodes depth,
+           which is the one thing the round names already say. Flattened by
+           depth and reversed, it is the order the football happens in, every
+           card the same width, one rail. */
+        const byDepth = [];
+        const walk = (n, d) => {
+          if (!n) return;
+          (byDepth[d] = byDepth[d] || []).push(n);
+          n.sides.forEach((sd) => { if (!sd.club) walk(sd.under, d + 1); });
+        };
+        walk(r.path, 0);
+        const tieRow = (n) => {
+          const who = n.sides.filter((sd) => sd.club).map((sd) => sd.club);
+          /* Both sides still to be decided: the clubs are a step below, so the
+             row says what happens here rather than shipping an empty list. */
+          if (!who.length) return '<p class="cup-step__w">The winners of those two meet here.</p>';
+          return `<ul class="cup-step__t${who.length > 1 ? ' cup-step__t--2' : ''}">${who.map((nm, k) => (k
+            ? '<li class="cup-step__v">v</li>' : '') + named(nm)).join('')}</ul>`;
+        };
+        const path = r.path ? `<p class="cup-path__h">Who has to beat whom to get here, earliest round first.</p>
+            <ol class="cup-path">${[...byDepth].reverse().map((lvl) => `
+              <li class="cup-step">
+                <p class="cup-tie__r">${esc(lvl[0].round)}</p>
+                ${lvl.map(tieRow).join('\n                ')}
+              </li>`).join('')}
+            </ol>` : '';
         const body = path || list;
         const n = r.opponents.length;
         const tie = cupTie(cup.name, r);

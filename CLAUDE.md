@@ -2558,18 +2558,31 @@ ties that decide the round rather than a flat list of names.
   the first settled side and that club becomes a leaf. Without it the tree
   carries clubs already knocked out, which is the probe: the leaves then stop
   equalling the clubs the round lists, and both checks go red.
-- **The named club comes first and every branch says it is one.** The first
-  draft printed a club above a nested block with nothing saying the two played
-  each other, which reads as a list. Each side is labelled *The winner of* or
-  *v the winner of*, and only the first side of a tie may say it bare - the
-  probe reverses the sort and three of five go bare.
+- **IT IS DRAWN AS A LADDER, NOT AS THE TREE IT IS.** The first version nested
+  it, which put each round one indent further right under a rail of its own:
+  four clubs took three indents, three hairlines and four different card
+  widths, and the club's word for it was messy. **The indentation encoded
+  depth, which is the one thing the round names already say.** Flattened by
+  depth and reversed, it is the order the football happens in - one rail, a
+  dot per round, every card the same width.
+- **So the order is the claim, and it is asked of the shipped markup.** Reverse
+  the ladder and every other check here still passes: the clubs are all named,
+  each round is labelled, the leaves are right, and the page says the
+  semi-final is played before the first round. The round labels are read out of
+  each `cup-path` block in turn and ranked against the draw's own round order.
+- **A round can hold more than one tie** - the final is fed by two unplayed
+  quarter-finals - so a step is a round and not a tie, and a tie with both
+  sides still undecided says in words that the winners meet there rather than
+  shipping an empty list.
+- **A tie is a grid, never a wrapping row.** Wrapped on a phone, the "v" stayed
+  on the first line beside the club it was meant to sit between, which reads as
+  a stray letter. `1fr auto 1fr` above 620 and stacked below it.
 - **Every leaf is a club the page already names**, read off the shipped markup
   rather than back through `pathUnder`: a check that reads its subject through
   the thing it is checking can only ever agree with it.
 - **`seen` guards the recursion**, because a draw is read off a PDF and a tie
   pointing at itself would otherwise take the build down rather than print
   nothing.
-
 
 ### A match that is not going to be played
 

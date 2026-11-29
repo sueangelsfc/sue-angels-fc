@@ -2441,21 +2441,32 @@ for (const [f, h] of pages) {
     const decidedPath = routes.flatMap((r) => r.rounds.filter((x) => x.decided && x.path));
     check('a round with a named opponent carries no path at all',
       decidedPath.length === 0, decidedPath.map((x) => x.round).join(', '));
-    /* A BRANCH SAYS IT IS ONE. Two clubs side by side under a round read as a
-       tie; a club above a nested block reads as a list of two things, which
-       is what the club reported. Only the first side can be bare, and only
-       where both sides are branches - the other semi-final, fed by two
-       unplayed quarter-finals at once. */
-    const branches = (node) => (!node ? 0 : node.sides.filter((sd) => !sd.club).length
-      + node.sides.reduce((n, sd) => n + (sd.club ? 0 : branches(sd.under)), 0));
-    const wantV = routes.reduce((n, r) => n + r.rounds.reduce((m, x) => m + branches(x.path), 0), 0);
-    const gotV = (hF.match(/class="cup-tie__v"/g) || []).length;
-    check('every branch in a path says it is one',
-      wantV > 0 && gotV === wantV, `${gotV} labels for ${wantV} branches`);
-    check('and only the first side of a tie is allowed to say it bare',
-      (hF.match(/class="cup-tie__v">The winner of/g) || []).length
-        <= (hF.match(/class="cup-tie__v"/g) || []).length / 2,
-      `${(hF.match(/class="cup-tie__v">The winner of/g) || []).length} bare of ${gotV}`);
+    /* THE LADDER IS IN THE ORDER THE FOOTBALL HAPPENS, earliest round first,
+       which is the whole reason the nesting came out: with the rounds in
+       order the depth needs no staircase to say it. Reverse them and every
+       other check here still passes - the clubs are all named, each round is
+       labelled, the leaves are right - and the page tells the reader the
+       semi-final is played before the first round. So it is asked of the
+       SHIPPED markup, by the order the round labels appear in. */
+    const depth = (node) => (!node ? 0 : 1 + Math.max(0, ...node.sides.map(
+      (sd) => (sd.club ? 0 : depth(sd.under)))));
+    const steps = withPath.reduce((n, x) => n + depth(x.path), 0);
+    const gotSteps = (hF.match(/class="cup-step"/g) || []).length;
+    check('a path is one step per round, not a tree one indent per round',
+      steps > 1 && gotSteps === steps, `${gotSteps} steps for ${steps} rounds`);
+    /* `order` is the draw's own round order, so "2nd Round" before
+       "Quarter-Final" is read off the bracket rather than from a list here.
+       Each path is its own block, so they are read as blocks: a check over
+       the whole page would be satisfied by one correct ladder. */
+    const order = [...new Set(routes.flatMap((r) => r.bracket.map((x) => x.round)))];
+    const blocks = [...hF.matchAll(/<ol class="cup-path">([\s\S]*?)<\/ol>/g)].map((m) => m[1]);
+    const badOrder = blocks.filter((bl) => {
+      const seen = [...bl.matchAll(/class="cup-tie__r">([^<]+)</g)].map((m) => order.indexOf(m[1]));
+      return seen.length < 2 || seen.some((v, i) => i && v <= seen[i - 1]);
+    });
+    check('and its rounds run earliest first down the page',
+      blocks.length === withPath.length && badOrder.length === 0,
+      `${blocks.length} blocks for ${withPath.length} paths, ${badOrder.length} out of order`);
     /* The page, not the function: every club in a path is named on it, and
        the round that decides each tie is named with it. */
     const named = withPath.flatMap((x) => leaves(x.path));

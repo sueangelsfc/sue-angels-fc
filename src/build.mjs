@@ -1125,7 +1125,13 @@ const eventBase = (m, { url, upcoming }) => ({
   '@type': 'SportsEvent',
   name: m.title || `${m.home} v ${m.away}`,
   sport: 'Association football',
-  startDate: m.isoDateTime || m.iso,
+  /* A FIXTURE THE LEAGUE HAS NOT DATED IS STILL A FIXTURE, and `startDate`
+     is the one field on an Event that has to be a date: `null` is neither a
+     date nor an absent field, and the quarter-final of 29 November 2026
+     shipped exactly that. `programme.mjs` already wrote this rule down for
+     the same reason on the same kind of tie and nothing here read it, which
+     is two copies of one question and only one of them answered. */
+  ...(m.isoDateTime || m.iso ? { startDate: m.isoDateTime || m.iso } : {}),
   eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
   isAccessibleForFree: true,
   ...(upcoming ? { eventStatus: 'https://schema.org/EventScheduled' } : {}),

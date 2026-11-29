@@ -1,682 +1,707 @@
 {
-  "_source": "FA Full-Time, Southern Sunday Football League, League Eight 26/27. league=3545957 · season 2026-27=709965053 · division League Eight=879497042. Table and club list read 25 August 2026. These ids were recorded nowhere before, which is why the division had to be re-found by hand each time it was checked. FROM 27 OCTOBER 2026 THE TABLE IS DERIVED, NOT TRANSCRIBED: Pure Football FC 1st Team collapsed on 25 October 2026, the league confirmed them out of the division and the club relayed it, so the eight rows are computed from the remaining transcribed results rather than copied off a republished Full-Time page. Re-read Full-Time when it republishes and transcribe over this, which is what every other row in this file is.",
-  "_fulltimeNote": "The four ids FA Full-Time needs to address this division. They were prose in _source above and are fields now, because the site builds live links out of them: a number quoted in a sentence is a number nothing can use. Changing division or season is a change to these four values and to nothing else.",
-  "fulltime": {
-    "league": "3545957",
-    "season": "709965053",
-    "division": "879497042",
-    "fixtureGroup": "1_383208413"
+ "_source": "FA Full-Time, Southern Sunday Football League, League Eight 26/27. league=3545957 · season 2026-27=709965053 · division League Eight=879497042. Table and club list read 25 August 2026. These ids were recorded nowhere before, which is why the division had to be re-found by hand each time it was checked. FROM 27 OCTOBER 2026 THE TABLE IS DERIVED, NOT TRANSCRIBED: Pure Football FC 1st Team collapsed on 25 October 2026, the league confirmed them out of the division and the club relayed it, so the eight rows are computed from the remaining transcribed results rather than copied off a republished Full-Time page. Re-read Full-Time when it republishes and transcribe over this, which is what every other row in this file is.",
+ "_fulltimeNote": "The four ids FA Full-Time needs to address this division. They were prose in _source above and are fields now, because the site builds live links out of them: a number quoted in a sentence is a number nothing can use. Changing division or season is a change to these four values and to nothing else.",
+ "fulltime": {
+  "league": "3545957",
+  "season": "709965053",
+  "division": "879497042",
+  "fixtureGroup": "1_383208413"
+ },
+ "_note": "The division Sue's Angels were promoted into. The table, the results and the League Eight fixtures are transcribed from FA Full-Time as the season goes, and tableAsOf is the day the table was last copied. npm run verify derives the table from the results and fails the build if the two disagree, so a mistyped figure cannot publish quietly. Only League Eight fixtures are kept here: the other clubs' cup ties are not this club's matches.\n\nNINE CLUBS, NOT TEN. Tyne & Thames FC were listed here and are not in the division: they are absent from Full-Time's League Eight table, from its club and team filters, and from every fixture published. They are not in League Six, Seven or Nine either, so they have left the league rather than been placed elsewhere in it. The site was naming them as a confirmed 26/27 opponent on the league page.\n\nNINE CLUBS IS NOT EIGHTEEN MATCHES. A ten-club double round robin is 18 games, which is what the club played to win League Ten; nine clubs is 16. Nothing here derives a total - the list is club names only, and every figure the site publishes about a season is counted from match records - but the difference is the sort of thing a reader assumes, so it is written down.",
+ "season": "26/27",
+ "division": "League Eight",
+ "started": false,
+ "clubs": [
+  "Sue's Angels FC",
+  "Brockwell Violets FC",
+  "Three Little Birds FC",
+  "TSM Rovers",
+  "Junction Elite FC Sunday 3rd Team",
+  "Bristol City (London) Supporters",
+  "Haydons Park",
+  "Pure Football FC 1st Team",
+  "Barnes Stormers FC"
+ ],
+ "tableAsOf": "2026-11-22",
+ "resultsAsOf": "2026-11-29",
+ "table": [
+  {
+   "p": 1,
+   "c": "Sue's Angels FC",
+   "pl": 7,
+   "w": 7,
+   "d": 0,
+   "l": 0,
+   "gf": 32,
+   "ga": 5,
+   "gd": 27,
+   "pts": 21
   },
-  "_note": "The division Sue's Angels were promoted into. The table, the results and the League Eight fixtures are transcribed from FA Full-Time as the season goes, and tableAsOf is the day the table was last copied. npm run verify derives the table from the results and fails the build if the two disagree, so a mistyped figure cannot publish quietly. Only League Eight fixtures are kept here: the other clubs' cup ties are not this club's matches.\n\nNINE CLUBS, NOT TEN. Tyne & Thames FC were listed here and are not in the division: they are absent from Full-Time's League Eight table, from its club and team filters, and from every fixture published. They are not in League Six, Seven or Nine either, so they have left the league rather than been placed elsewhere in it. The site was naming them as a confirmed 26/27 opponent on the league page.\n\nNINE CLUBS IS NOT EIGHTEEN MATCHES. A ten-club double round robin is 18 games, which is what the club played to win League Ten; nine clubs is 16. Nothing here derives a total - the list is club names only, and every figure the site publishes about a season is counted from match records - but the difference is the sort of thing a reader assumes, so it is written down.",
-  "season": "26/27",
-  "division": "League Eight",
-  "started": false,
+  {
+   "p": 2,
+   "c": "Brockwell Violets FC",
+   "pl": 8,
+   "w": 5,
+   "d": 0,
+   "l": 3,
+   "gf": 14,
+   "ga": 10,
+   "gd": 4,
+   "pts": 15
+  },
+  {
+   "p": 3,
+   "c": "Three Little Birds FC",
+   "pl": 5,
+   "w": 4,
+   "d": 0,
+   "l": 1,
+   "gf": 13,
+   "ga": 7,
+   "gd": 6,
+   "pts": 12
+  },
+  {
+   "p": 4,
+   "c": "TSM Rovers",
+   "pl": 5,
+   "w": 3,
+   "d": 0,
+   "l": 2,
+   "gf": 18,
+   "ga": 14,
+   "gd": 4,
+   "pts": 9
+  },
+  {
+   "p": 5,
+   "c": "Bristol City (London) Supporters",
+   "pl": 6,
+   "w": 2,
+   "d": 1,
+   "l": 3,
+   "gf": 11,
+   "ga": 15,
+   "gd": -4,
+   "pts": 7
+  },
+  {
+   "p": 6,
+   "c": "Junction Elite FC Sunday 3rd Team",
+   "pl": 6,
+   "w": 2,
+   "d": 0,
+   "l": 4,
+   "gf": 8,
+   "ga": 15,
+   "gd": -7,
+   "pts": 6
+  },
+  {
+   "p": 7,
+   "c": "Haydons Park",
+   "pl": 5,
+   "w": 1,
+   "d": 0,
+   "l": 4,
+   "gf": 11,
+   "ga": 22,
+   "gd": -11,
+   "pts": 3
+  },
+  {
+   "p": 8,
+   "c": "Pure Football FC 1st Team",
+   "pl": 3,
+   "w": 0,
+   "d": 1,
+   "l": 2,
+   "gf": 3,
+   "ga": 9,
+   "gd": -6,
+   "pts": 1,
+   "note": "Have not played since 4 October. The club was reported to have collapsed on 25 October and the league expunged their three results; the table published on 1 November has the club and those three results back in, and they are still in the table published on 22 November. Nothing has been published about the rest of their season."
+  },
+  {
+   "p": 9,
+   "c": "Barnes Stormers FC",
+   "pl": 5,
+   "w": 0,
+   "d": 0,
+   "l": 5,
+   "gf": 3,
+   "ga": 16,
+   "gd": -13,
+   "pts": 0
+  }
+ ],
+ "results": [
+  {
+   "date": "01 Nov 26",
+   "kick": "10:30",
+   "home": "Three Little Birds FC",
+   "hs": 1,
+   "as": 0,
+   "away": "Brockwell Violets FC"
+  },
+  {
+   "date": "01 Nov 26",
+   "kick": "10:30",
+   "home": "Barnes Stormers FC",
+   "hs": 0,
+   "as": 2,
+   "away": "Junction Elite FC Sunday 3rd Team"
+  },
+  {
+   "date": "01 Nov 26",
+   "kick": "11:00",
+   "home": "Sue's Angels FC",
+   "hs": 6,
+   "as": 1,
+   "away": "TSM Rovers"
+  },
+  {
+   "date": "11 Oct 26",
+   "kick": "10:30",
+   "home": "Brockwell Violets FC",
+   "hs": 4,
+   "as": 1,
+   "away": "Barnes Stormers FC"
+  },
+  {
+   "date": "04 Oct 26",
+   "kick": "10:30",
+   "home": "Barnes Stormers FC",
+   "hs": 0,
+   "as": 1,
+   "away": "Brockwell Violets FC"
+  },
+  {
+   "date": "04 Oct 26",
+   "kick": "10:30",
+   "home": "Haydons Park",
+   "hs": 4,
+   "as": 2,
+   "away": "Junction Elite FC Sunday 3rd Team"
+  },
+  {
+   "date": "04 Oct 26",
+   "kick": "10:30",
+   "home": "Three Little Birds FC",
+   "hs": 3,
+   "as": 0,
+   "away": "Bristol City (London) Supporters"
+  },
+  {
+   "date": "27 Sep 26",
+   "kick": "11:00",
+   "home": "Sue's Angels FC",
+   "hs": 7,
+   "as": 1,
+   "away": "Barnes Stormers FC"
+  },
+  {
+   "date": "27 Sep 26",
+   "kick": "10:30",
+   "home": "Bristol City (London) Supporters",
+   "hs": 1,
+   "as": 3,
+   "away": "Junction Elite FC Sunday 3rd Team"
+  },
+  {
+   "date": "20 Sep 26",
+   "kick": "10:30",
+   "home": "Brockwell Violets FC",
+   "hs": 3,
+   "as": 2,
+   "away": "Haydons Park"
+  },
+  {
+   "date": "20 Sep 26",
+   "kick": "10:30",
+   "home": "Junction Elite FC Sunday 3rd Team",
+   "hs": 0,
+   "as": 3,
+   "away": "Sue's Angels FC"
+  },
+  {
+   "date": "13 Sep 26",
+   "kick": "11:00",
+   "home": "Sue's Angels FC",
+   "hs": 8,
+   "as": 1,
+   "away": "Haydons Park"
+  },
+  {
+   "date": "13 Sep 26",
+   "kick": "10:30",
+   "home": "Bristol City (London) Supporters",
+   "hs": 2,
+   "as": 1,
+   "away": "Barnes Stormers FC"
+  },
+  {
+   "date": "13 Sep 26",
+   "kick": "10:30",
+   "home": "TSM Rovers",
+   "hs": 3,
+   "as": 4,
+   "away": "Three Little Birds FC"
+  },
+  {
+   "date": "06 Sep 26",
+   "kick": "11:00",
+   "home": "Sue's Angels FC",
+   "hs": 2,
+   "as": 1,
+   "away": "Three Little Birds FC"
+  },
+  {
+   "date": "06 Sep 26",
+   "kick": "10:30",
+   "home": "Junction Elite FC Sunday 3rd Team",
+   "hs": 1,
+   "as": 4,
+   "away": "TSM Rovers"
+  },
+  {
+   "date": "04 Oct 26",
+   "kick": "12:30",
+   "home": "Pure Football FC 1st Team",
+   "hs": 0,
+   "as": 4,
+   "away": "TSM Rovers"
+  },
+  {
+   "date": "20 Sep 26",
+   "kick": "12:30",
+   "home": "Pure Football FC 1st Team",
+   "hs": 3,
+   "as": 3,
+   "away": "Bristol City (London) Supporters"
+  },
+  {
+   "date": "13 Sep 26",
+   "kick": "10:30",
+   "home": "Brockwell Violets FC",
+   "hs": 2,
+   "as": 0,
+   "away": "Pure Football FC 1st Team"
+  },
+  {
+   "date": "08 Nov 26",
+   "kick": "10:30",
+   "home": "Bristol City (London) Supporters",
+   "hs": 2,
+   "as": 4,
+   "away": "Three Little Birds FC"
+  },
+  {
+   "date": "08 Nov 26",
+   "kick": "10:30",
+   "home": "Brockwell Violets FC",
+   "hs": 1,
+   "as": 6,
+   "away": "Sue's Angels FC"
+  },
+  {
+   "date": "15 Nov 26",
+   "kick": "10:30",
+   "home": "Haydons Park",
+   "hs": 1,
+   "as": 3,
+   "away": "Bristol City (London) Supporters"
+  },
+  {
+   "date": "15 Nov 26",
+   "kick": "10:30",
+   "home": "Junction Elite FC Sunday 3rd Team",
+   "hs": 0,
+   "as": 3,
+   "away": "Brockwell Violets FC"
+  },
+  {
+   "iso": "2026-11-22",
+   "date": "22 Nov 26",
+   "home": "Sue's Angels FC",
+   "hs": null,
+   "as": null,
+   "away": "Brockwell Violets FC",
+   "wo": "H-W",
+   "_note": "Full-Time's results page prints this as \"Home Walkover  H - W\". Read 21 November 2026. The TABLE published that day still has the club on P6 and 18 points, which is why compareDivision ignores a result dated after tableAsOf: the league publishes a result before it publishes the table that counts it."
+  },
+  {
+   "iso": "2026-11-22",
+   "date": "22 Nov 26",
+   "home": "TSM Rovers",
+   "hs": 6,
+   "as": 3,
+   "away": "Haydons Park"
+  },
+  {
+   "iso": "2026-11-29",
+   "date": "29 Nov 26",
+   "home": "Barnes Stormers FC",
+   "hs": 3,
+   "as": 6,
+   "away": "Bristol City (London) Supporters"
+  },
+  {
+   "iso": "2026-11-29",
+   "date": "29 Nov 26",
+   "home": "Haydons Park",
+   "hs": 2,
+   "as": 5,
+   "away": "Brockwell Violets FC"
+  }
+ ],
+ "_scorersNote": "RE-READ 11 NOVEMBER 2026, AND THE BASIS CHANGED, WHICH MATTERS MORE THAN THE FIGURES. Both views of Full-Time's stat leaders page were sent, Summary and League Only, and the Summary one CANNOT BE CHECKED HERE. Summary counts the league's own cup football as well as the league, and this file holds no results for most of those ties, so the pool `compareScorers` reconciles against is smaller than the figures: merged from Summary, Three Little Birds came to 18 goals against a pool of 13 and Junction Elite to 11 against 10. Neither is a transcription error - both are cup goals with nowhere to be counted - and a check that fails on correct data is a check somebody turns off. League Only is the view the division's own results can answer, so it is the basis now, and every figure read today is a LEAGUE figure. \n\nTHE LIST IS THEREFORE MIXED, deliberately and visibly. Rows read today carry league goals; rows below today's cut still carry whatever the Summary read of 4 October left them, which can only ever be the same or higher. That is the merge rule doing its job rather than a lapse: the page shows 25 rows and the division has more, so replacing the list would delete every scorer below the cut. The reconciliation is what keeps the mixture honest - no club is credited with more than its results say it scored. \n\nTODAY'S CUT FALLS AT SURNAME D IN THE ONE-GOAL GROUP (Drew Daley, row 25), so the league figure of anybody with one goal and a later surname is unreadable. Three men the Summary view shows with goals are left OUT rather than guessed at - Kokulan Thananjeyan 3, Evan Hoblyn 2, Illo Sissoko 2 - because Summary cannot say how many of those were league goals and League Only hides them. Mamadou Barry is the same question answered: Summary gives him one goal and League Only, sorted by surname, would have printed him two rows above Boniface if it were a league goal. It does not, so it was a cup goal, and he is not a league scorer. \n\nMEDDY DESCHAMPS AND SAMUEL SAYER ARE RESTORED. Their rows were deleted on 27 October because their only goals came in the three Pure Football FC 1st Team matches the league expunged. The league put those results back in - the table published on 1 November carries the club and all three - so the goals stand again, at the figures held before the removal. Everybody else the removal touched is read fresh today and corrects itself. \n\nThe division's scorers, spelt as Full-Time prints them. `npm run verify` fails if a club's scorers add up to more goals than its results say it scored. Full-Time lists Drew Daley of Haydons Park with a goal and no appearance, which is its own figure and is kept as printed rather than corrected here. ASSISTS ARE STILL HELD EMPTY in `assisters` at the club's request; what a scorer's own row carries is what the page printed beside him, which is not a complete assist read because the chart is sorted by goals and a man with assists and no goals never appears on it.",
+ "_assistsNote": "Assists as of 4 October 2026, from the stat leaders page sorted by assists. That sort makes this list COMPLETE where the scorers' is not: the one-assist group ends at row 17 and rows 18 to 25 show none, so nothing is hidden below the 25-row cut. Reconciled against the club's own match records, which agree on every Sue's Angels goal, appearance and assist except two, both of them Full-Time counting one fewer than the club: Charlie Dunkley 3 against 2, and Leon Burnett 4 against 3. The club has confirmed its own four for Burnett and is asking the league to match both. They are listed in _clubAssists and reapplied after every transcription, because a figure defended only in prose is one the next re-read overwrites. Dean Knight's 5 agree on both sides, and both are counting the corner he delivered for the own goal at Barnes Stormers. Everybody else is as Full-Time prints them.",
+ "scorersNote": "Read from the league's chart on 11 November 2026, league goals only. The chart shows 25 rows and the division has more, so a player with one goal and a surname after D may be missing. Assists are being re-read and are not shown yet. The club's own players are counted from its match records and are current; every other club's figures are as the league's chart last read, so a player at another club may have scored since.",
+ "scorersAsOf": "2026-11-11",
+ "scorers": [
+  {
+   "name": "Victor Awosanya",
+   "club": "Three Little Birds FC",
+   "goals": 6,
+   "apps": 4,
+   "assists": 0
+  },
+  {
+   "name": "Vincent Narayna",
+   "club": "TSM Rovers",
+   "goals": 6,
+   "apps": 4,
+   "assists": 0
+  },
+  {
+   "name": "Makheyi Chilumbi",
+   "club": "TSM Rovers",
+   "goals": 5,
+   "apps": 4,
+   "assists": 0
+  },
+  {
+   "name": "Charlie Green",
+   "club": "Brockwell Violets FC",
+   "goals": 4,
+   "apps": 4,
+   "assists": 0
+  },
+  {
+   "name": "Ben Earle",
+   "club": "Bristol City (London) Supporters",
+   "goals": 3,
+   "apps": 3,
+   "assists": 1
+  },
+  {
+   "name": "Damilare Fadairo",
+   "club": "Junction Elite FC Sunday 3rd Team",
+   "goals": 2,
+   "apps": 4,
+   "assists": 0
+  },
+  {
+   "name": "Ben Harget",
+   "club": "Brockwell Violets FC",
+   "goals": 2,
+   "apps": 3,
+   "assists": 0
+  },
+  {
+   "name": "Manoch Kalaiselvan",
+   "club": "Three Little Birds FC",
+   "goals": 2,
+   "apps": 5,
+   "assists": 0
+  },
+  {
+   "name": "Oluwatimilehin Otudeko",
+   "club": "Brockwell Violets FC",
+   "goals": 2,
+   "apps": 3,
+   "assists": 0
+  },
+  {
+   "name": "Daniel Alexandre reis Pedrosa",
+   "club": "Haydons Park",
+   "goals": 2,
+   "apps": 3,
+   "assists": 0
+  },
+  {
+   "name": "Ganendran Visakaratnam",
+   "club": "Three Little Birds FC",
+   "goals": 2,
+   "apps": 4,
+   "assists": 0
+  },
+  {
+   "name": "Shaam Aravindhan",
+   "club": "Three Little Birds FC",
+   "goals": 1,
+   "apps": 2,
+   "assists": 0
+  },
+  {
+   "name": "Dino B",
+   "club": "Barnes Stormers FC",
+   "goals": 1,
+   "apps": 5,
+   "assists": 0
+  },
+  {
+   "name": "Aaron Boniface",
+   "club": "Brockwell Violets FC",
+   "goals": 1,
+   "apps": 6,
+   "assists": 0
+  },
+  {
+   "name": "Andrew Breach",
+   "club": "Junction Elite FC Sunday 3rd Team",
+   "goals": 1,
+   "apps": 3,
+   "assists": 0
+  },
+  {
+   "name": "Harry Cooper",
+   "club": "Barnes Stormers FC",
+   "goals": 1,
+   "apps": 3,
+   "assists": 0
+  },
+  {
+   "name": "Owen Dagnall",
+   "club": "Brockwell Violets FC",
+   "goals": 1,
+   "apps": 5,
+   "assists": 0
+  },
+  {
+   "name": "Drew Daley",
+   "club": "Haydons Park",
+   "goals": 1,
+   "apps": 0,
+   "assists": 0
+  },
+  {
+   "name": "Meddy Deschamps",
+   "club": "Bristol City (London) Supporters",
+   "goals": 1,
+   "apps": 3,
+   "assists": 0
+  },
+  {
+   "name": "James Hayes",
+   "club": "Bristol City (London) Supporters",
+   "goals": 1,
+   "apps": 2,
+   "assists": 1
+  },
+  {
+   "name": "Riley Jackson-Hughes",
+   "club": "Haydons Park",
+   "goals": 1,
+   "apps": 2,
+   "assists": 1
+  },
+  {
+   "name": "Liam O'mara leonard",
+   "club": "Junction Elite FC Sunday 3rd Team",
+   "goals": 1,
+   "apps": 1,
+   "assists": 0
+  },
+  {
+   "name": "Jack Lowe",
+   "club": "Bristol City (London) Supporters",
+   "goals": 1,
+   "apps": 2,
+   "assists": 0
+  },
+  {
+   "name": "Aaron McNamara",
+   "club": "Haydons Park",
+   "goals": 1,
+   "apps": 3,
+   "assists": 0
+  },
+  {
+   "name": "Gereli Mutolo",
+   "club": "Junction Elite FC Sunday 3rd Team",
+   "goals": 1,
+   "apps": 1,
+   "assists": 0
+  },
+  {
+   "name": "Keanu Reid",
+   "club": "Junction Elite FC Sunday 3rd Team",
+   "goals": 1,
+   "apps": 1,
+   "assists": 0
+  },
+  {
+   "name": "George Rixon",
+   "club": "Barnes Stormers FC",
+   "goals": 1,
+   "apps": 2,
+   "assists": 0
+  },
+  {
+   "name": "Samuel Sayer",
+   "club": "Bristol City (London) Supporters",
+   "goals": 1,
+   "apps": 1,
+   "assists": 0
+  },
+  {
+   "name": "Shrithananjayan Theivendran",
+   "club": "Three Little Birds FC",
+   "goals": 1,
+   "apps": 2,
+   "assists": 0
+  },
+  {
+   "name": "Omar Wing",
+   "club": "Haydons Park",
+   "goals": 1,
+   "apps": 1,
+   "assists": 0
+  }
+ ],
+ "assisters": [],
+ "fixtures": [
+  {
+   "iso": "2026-11-01",
+   "date": "01 Nov 26",
+   "kick": "10:30",
+   "home": "Barnes Stormers FC",
+   "away": "Junction Elite FC Sunday 3rd Team",
+   "venue": "Barn Elms Sports Centre"
+  },
+  {
+   "iso": "2026-11-01",
+   "date": "01 Nov 26",
+   "kick": "10:30",
+   "home": "Three Little Birds FC",
+   "away": "Brockwell Violets FC",
+   "venue": "Dundonald Recreation Ground, Pitch 2"
+  },
+  {
+   "iso": "2026-11-01",
+   "date": "01 Nov 26",
+   "kick": "11:00",
+   "home": "Sue's Angels FC",
+   "away": "TSM Rovers",
+   "venue": "The Reeves Sports Club"
+  },
+  {
+   "iso": "2026-11-08",
+   "date": "08 Nov 26",
+   "kick": "10:30",
+   "home": "Bristol City (London) Supporters",
+   "away": "Three Little Birds FC",
+   "venue": "Clapham Common, Pitch 9"
+  },
+  {
+   "iso": "2026-11-08",
+   "date": "08 Nov 26",
+   "kick": "10:30",
+   "home": "Brockwell Violets FC",
+   "away": "Sue's Angels FC",
+   "venue": "Clapham Common, Pitch 8"
+  },
+  {
+   "iso": "2026-12-06",
+   "date": "06 Dec 26",
+   "home": "Barnes Stormers FC",
+   "away": "Haydons Park",
+   "venue": "Venue to be confirmed"
+  },
+  {
+   "iso": "2026-12-06",
+   "date": "06 Dec 26",
+   "kick": "10:30",
+   "home": "Bristol City (London) Supporters",
+   "away": "Sue's Angels FC",
+   "venue": "Clapham Common, Pitch 7"
+  },
+  {
+   "iso": "2026-12-06",
+   "date": "06 Dec 26",
+   "kick": "10:30",
+   "home": "Brockwell Violets FC",
+   "away": "Three Little Birds FC",
+   "venue": "Clapham Common, Pitch 8"
+  }
+ ],
+ "_cancelledNote": "Mousa Mountain FC folded on 17 October 2026 and the league confirmed their removal from League Eight. They are out of `table` and out of `clubs`, and the 18 October fixture against them is cancelled in src/data/fixture-cancellations.json, which is what removes the club's own copy of it from the database. No points were awarded to anyone for the cancelled fixtures. The division is nine clubs now, so the published results and the derived table are reconciled over nine. Pure Football FC 1st Team collapsed on 25 October 2026 and were removed in turn: they are out of `table`, `clubs`, `results` and `fixtures`, and because their three played matches were EXPUNGED rather than left standing, Brockwell Violets, TSM Rovers and Bristol City all lost the record of a match they had played. Brockwell go 12 points to 9, TSM 6 to 3, Bristol City 4 to 3 - a draw taken away, not a win, which is why they drop a point rather than three. The division is eight clubs and the derived table reconciles over eight.",
+ "_tableNoteNote": "A `note` on a table row prints as an asterisk against that club with the sentence under the table, on every page that draws the division. Pure Football FC 1st Team carries one: the club was reported collapsed and expunged on 25 October and is back in the published table of 1 November with its record intact, which is the limbo the mark exists for - Mousa Mountain wore it in the same way and lost it when the league settled their case. The suite exercises the mechanism on a crafted row rather than on the shipped data, so it keeps testing after a mark is retired.",
+ "removed": [
+  {
+   "club": "Mousa Mountain FC",
+   "note": "Folded on 17 October 2026 and removed from League Eight by the league. Their fixture at Sue’s Angels on Sunday 18 October was not played, and no points were awarded."
+  }
+ ],
+ "_removedNote": "A club the league has taken OUT of the division, named under the table rather than deleted from the page. A removed club is not a row - it has no position and no record to stand on - but a reader who remembers the fixture is owed an explanation, and a table that simply has one fewer club than last week explains nothing. Rendered with the same tableFootnote() that draws a marked row's asterisk, on the three pages that draw the division.",
+ "_clubRowsNote": "WHAT FULL-TIME PRINTED FOR THE CLUB'S OWN PLAYERS, kept as transcription evidence and read by nothing. The club's rows in this chart are DERIVED from its own match records in clubChartRows(), because every published figure on this site comes from match records and a figure read off a screenshot is the one thing that can go stale without anybody touching it. On 29 Oct 2026 the two agree to the goal on every player, which is why the change was safe: Owolana 9, Dunkley 7, Burnett 3, Brumpton 1, Lloyd 1, Inman 1, and 23 attributable goals plus the own goal at Barnes against 20 league and 4 cup goals. APPEARANCES DISAGREE BY ONE and nothing here guesses why: Full-Time printed 5 on 28 Oct where the club has played 6 matches it counts (4 League Eight, the President's Cup tie at Peps, the Marcus Lipton tie at Juizo), so it had most likely not yet taken in the 25 Oct round. The site publishes the club's own count.",
+ "_clubRowsAsRead": {
+  "asOf": "2026-10-04",
+  "rows": [
+   {
+    "name": "Ade Owolana",
+    "club": "Sue's Angels FC",
+    "goals": 7,
+    "apps": 4,
+    "assists": 1
+   },
+   {
+    "name": "Charlie Dunkley",
+    "club": "Sue's Angels FC",
+    "goals": 7,
+    "apps": 4,
+    "assists": 3
+   },
+   {
+    "name": "Leon Burnett",
+    "club": "Sue's Angels FC",
+    "goals": 2,
+    "apps": 4,
+    "assists": 4
+   },
+   {
+    "name": "Alfie James Inman",
+    "club": "Sue's Angels FC",
+    "goals": 1,
+    "apps": 1,
+    "assists": 0
+   },
+   {
+    "name": "Elis Brumpton",
+    "club": "Sue's Angels FC",
+    "goals": 1,
+    "apps": 3,
+    "assists": 0
+   },
+   {
+    "name": "Jon Lloyd",
+    "club": "Sue's Angels FC",
+    "goals": 1,
+    "apps": 2,
+    "assists": 0
+   }
+  ]
+ },
+ "_clubAssistsRetired": "WAS _clubAssists: a hand-kept map of the two assist figures Full-Time counted one short of the club's own records, to be reapplied after every transcription or it reverted in silence. The club's own rows are derived now, so there is nothing to reapply and nothing to forget. Charlie Dunkley and Leon Burnett read 4 each off the records.",
+ "atRisk": {
   "clubs": [
-    "Sue's Angels FC",
-    "Brockwell Violets FC",
-    "Three Little Birds FC",
-    "TSM Rovers",
-    "Junction Elite FC Sunday 3rd Team",
-    "Bristol City (London) Supporters",
-    "Haydons Park",
-    "Pure Football FC 1st Team",
-    "Barnes Stormers FC"
+   "Pure Football FC 1st Team"
   ],
-  "tableAsOf": "2026-11-22",
-  "resultsAsOf": "2026-11-29",
-  "table": [
-    {
-      "p": 1,
-      "c": "Sue's Angels FC",
-      "pl": 7,
-      "w": 7,
-      "d": 0,
-      "l": 0,
-      "gf": 32,
-      "ga": 5,
-      "gd": 27,
-      "pts": 21
-    },
-    {
-      "p": 2,
-      "c": "Brockwell Violets FC",
-      "pl": 8,
-      "w": 5,
-      "d": 0,
-      "l": 3,
-      "gf": 14,
-      "ga": 10,
-      "gd": 4,
-      "pts": 15
-    },
-    {
-      "p": 3,
-      "c": "Three Little Birds FC",
-      "pl": 5,
-      "w": 4,
-      "d": 0,
-      "l": 1,
-      "gf": 13,
-      "ga": 7,
-      "gd": 6,
-      "pts": 12
-    },
-    {
-      "p": 4,
-      "c": "TSM Rovers",
-      "pl": 5,
-      "w": 3,
-      "d": 0,
-      "l": 2,
-      "gf": 18,
-      "ga": 14,
-      "gd": 4,
-      "pts": 9
-    },
-    {
-      "p": 5,
-      "c": "Bristol City (London) Supporters",
-      "pl": 6,
-      "w": 2,
-      "d": 1,
-      "l": 3,
-      "gf": 11,
-      "ga": 15,
-      "gd": -4,
-      "pts": 7
-    },
-    {
-      "p": 6,
-      "c": "Junction Elite FC Sunday 3rd Team",
-      "pl": 6,
-      "w": 2,
-      "d": 0,
-      "l": 4,
-      "gf": 8,
-      "ga": 15,
-      "gd": -7,
-      "pts": 6
-    },
-    {
-      "p": 7,
-      "c": "Haydons Park",
-      "pl": 5,
-      "w": 1,
-      "d": 0,
-      "l": 4,
-      "gf": 11,
-      "ga": 22,
-      "gd": -11,
-      "pts": 3
-    },
-    {
-      "p": 8,
-      "c": "Pure Football FC 1st Team",
-      "pl": 3,
-      "w": 0,
-      "d": 1,
-      "l": 2,
-      "gf": 3,
-      "ga": 9,
-      "gd": -6,
-      "pts": 1,
-      "note": "Have not played since 4 October. The club was reported to have collapsed on 25 October and the league expunged their three results; the table published on 1 November has the club and those three results back in, and they are still in the table published on 22 November. Nothing has been published about the rest of their season."
-    },
-    {
-      "p": 9,
-      "c": "Barnes Stormers FC",
-      "pl": 5,
-      "w": 0,
-      "d": 0,
-      "l": 5,
-      "gf": 3,
-      "ga": 16,
-      "gd": -13,
-      "pts": 0
-    }
-  ],
-  "results": [
-    {
-      "date": "01 Nov 26",
-      "kick": "10:30",
-      "home": "Three Little Birds FC",
-      "hs": 1,
-      "as": 0,
-      "away": "Brockwell Violets FC"
-    },
-    {
-      "date": "01 Nov 26",
-      "kick": "10:30",
-      "home": "Barnes Stormers FC",
-      "hs": 0,
-      "as": 2,
-      "away": "Junction Elite FC Sunday 3rd Team"
-    },
-    {
-      "date": "01 Nov 26",
-      "kick": "11:00",
-      "home": "Sue's Angels FC",
-      "hs": 6,
-      "as": 1,
-      "away": "TSM Rovers"
-    },
-    {
-      "date": "11 Oct 26",
-      "kick": "10:30",
-      "home": "Brockwell Violets FC",
-      "hs": 4,
-      "as": 1,
-      "away": "Barnes Stormers FC"
-    },
-    {
-      "date": "04 Oct 26",
-      "kick": "10:30",
-      "home": "Barnes Stormers FC",
-      "hs": 0,
-      "as": 1,
-      "away": "Brockwell Violets FC"
-    },
-    {
-      "date": "04 Oct 26",
-      "kick": "10:30",
-      "home": "Haydons Park",
-      "hs": 4,
-      "as": 2,
-      "away": "Junction Elite FC Sunday 3rd Team"
-    },
-    {
-      "date": "04 Oct 26",
-      "kick": "10:30",
-      "home": "Three Little Birds FC",
-      "hs": 3,
-      "as": 0,
-      "away": "Bristol City (London) Supporters"
-    },
-    {
-      "date": "27 Sep 26",
-      "kick": "11:00",
-      "home": "Sue's Angels FC",
-      "hs": 7,
-      "as": 1,
-      "away": "Barnes Stormers FC"
-    },
-    {
-      "date": "27 Sep 26",
-      "kick": "10:30",
-      "home": "Bristol City (London) Supporters",
-      "hs": 1,
-      "as": 3,
-      "away": "Junction Elite FC Sunday 3rd Team"
-    },
-    {
-      "date": "20 Sep 26",
-      "kick": "10:30",
-      "home": "Brockwell Violets FC",
-      "hs": 3,
-      "as": 2,
-      "away": "Haydons Park"
-    },
-    {
-      "date": "20 Sep 26",
-      "kick": "10:30",
-      "home": "Junction Elite FC Sunday 3rd Team",
-      "hs": 0,
-      "as": 3,
-      "away": "Sue's Angels FC"
-    },
-    {
-      "date": "13 Sep 26",
-      "kick": "11:00",
-      "home": "Sue's Angels FC",
-      "hs": 8,
-      "as": 1,
-      "away": "Haydons Park"
-    },
-    {
-      "date": "13 Sep 26",
-      "kick": "10:30",
-      "home": "Bristol City (London) Supporters",
-      "hs": 2,
-      "as": 1,
-      "away": "Barnes Stormers FC"
-    },
-    {
-      "date": "13 Sep 26",
-      "kick": "10:30",
-      "home": "TSM Rovers",
-      "hs": 3,
-      "as": 4,
-      "away": "Three Little Birds FC"
-    },
-    {
-      "date": "06 Sep 26",
-      "kick": "11:00",
-      "home": "Sue's Angels FC",
-      "hs": 2,
-      "as": 1,
-      "away": "Three Little Birds FC"
-    },
-    {
-      "date": "06 Sep 26",
-      "kick": "10:30",
-      "home": "Junction Elite FC Sunday 3rd Team",
-      "hs": 1,
-      "as": 4,
-      "away": "TSM Rovers"
-    },
-    {
-      "date": "04 Oct 26",
-      "kick": "12:30",
-      "home": "Pure Football FC 1st Team",
-      "hs": 0,
-      "as": 4,
-      "away": "TSM Rovers"
-    },
-    {
-      "date": "20 Sep 26",
-      "kick": "12:30",
-      "home": "Pure Football FC 1st Team",
-      "hs": 3,
-      "as": 3,
-      "away": "Bristol City (London) Supporters"
-    },
-    {
-      "date": "13 Sep 26",
-      "kick": "10:30",
-      "home": "Brockwell Violets FC",
-      "hs": 2,
-      "as": 0,
-      "away": "Pure Football FC 1st Team"
-    },
-    {
-      "date": "08 Nov 26",
-      "kick": "10:30",
-      "home": "Bristol City (London) Supporters",
-      "hs": 2,
-      "as": 4,
-      "away": "Three Little Birds FC"
-    },
-    {
-      "date": "08 Nov 26",
-      "kick": "10:30",
-      "home": "Brockwell Violets FC",
-      "hs": 1,
-      "as": 6,
-      "away": "Sue's Angels FC"
-    },
-    {
-      "date": "15 Nov 26",
-      "kick": "10:30",
-      "home": "Haydons Park",
-      "hs": 1,
-      "as": 3,
-      "away": "Bristol City (London) Supporters"
-    },
-    {
-      "date": "15 Nov 26",
-      "kick": "10:30",
-      "home": "Junction Elite FC Sunday 3rd Team",
-      "hs": 0,
-      "as": 3,
-      "away": "Brockwell Violets FC"
-    },
-    {
-      "iso": "2026-11-22",
-      "date": "22 Nov 26",
-      "home": "Sue's Angels FC",
-      "hs": null,
-      "as": null,
-      "away": "Brockwell Violets FC",
-      "wo": "H-W",
-      "_note": "Full-Time's results page prints this as \"Home Walkover  H - W\". Read 21 November 2026. The TABLE published that day still has the club on P6 and 18 points, which is why compareDivision ignores a result dated after tableAsOf: the league publishes a result before it publishes the table that counts it."
-    },
-    {
-      "iso": "2026-11-22",
-      "date": "22 Nov 26",
-      "home": "TSM Rovers",
-      "hs": 6,
-      "as": 3,
-      "away": "Haydons Park"
-    },
-    {
-      "iso": "2026-11-29",
-      "date": "29 Nov 26",
-      "home": "Barnes Stormers FC",
-      "hs": 3,
-      "as": 6,
-      "away": "Bristol City (London) Supporters"
-    },
-    {
-      "iso": "2026-11-29",
-      "date": "29 Nov 26",
-      "home": "Haydons Park",
-      "hs": 2,
-      "as": 5,
-      "away": "Brockwell Violets FC"
-    }
-  ],
-  "_scorersNote": "RE-READ 11 NOVEMBER 2026, AND THE BASIS CHANGED, WHICH MATTERS MORE THAN THE FIGURES. Both views of Full-Time's stat leaders page were sent, Summary and League Only, and the Summary one CANNOT BE CHECKED HERE. Summary counts the league's own cup football as well as the league, and this file holds no results for most of those ties, so the pool `compareScorers` reconciles against is smaller than the figures: merged from Summary, Three Little Birds came to 18 goals against a pool of 13 and Junction Elite to 11 against 10. Neither is a transcription error - both are cup goals with nowhere to be counted - and a check that fails on correct data is a check somebody turns off. League Only is the view the division's own results can answer, so it is the basis now, and every figure read today is a LEAGUE figure. \n\nTHE LIST IS THEREFORE MIXED, deliberately and visibly. Rows read today carry league goals; rows below today's cut still carry whatever the Summary read of 4 October left them, which can only ever be the same or higher. That is the merge rule doing its job rather than a lapse: the page shows 25 rows and the division has more, so replacing the list would delete every scorer below the cut. The reconciliation is what keeps the mixture honest - no club is credited with more than its results say it scored. \n\nTODAY'S CUT FALLS AT SURNAME D IN THE ONE-GOAL GROUP (Drew Daley, row 25), so the league figure of anybody with one goal and a later surname is unreadable. Three men the Summary view shows with goals are left OUT rather than guessed at - Kokulan Thananjeyan 3, Evan Hoblyn 2, Illo Sissoko 2 - because Summary cannot say how many of those were league goals and League Only hides them. Mamadou Barry is the same question answered: Summary gives him one goal and League Only, sorted by surname, would have printed him two rows above Boniface if it were a league goal. It does not, so it was a cup goal, and he is not a league scorer. \n\nMEDDY DESCHAMPS AND SAMUEL SAYER ARE RESTORED. Their rows were deleted on 27 October because their only goals came in the three Pure Football FC 1st Team matches the league expunged. The league put those results back in - the table published on 1 November carries the club and all three - so the goals stand again, at the figures held before the removal. Everybody else the removal touched is read fresh today and corrects itself. \n\nThe division's scorers, spelt as Full-Time prints them. `npm run verify` fails if a club's scorers add up to more goals than its results say it scored. Full-Time lists Drew Daley of Haydons Park with a goal and no appearance, which is its own figure and is kept as printed rather than corrected here. ASSISTS ARE STILL HELD EMPTY in `assisters` at the club's request; what a scorer's own row carries is what the page printed beside him, which is not a complete assist read because the chart is sorted by goals and a man with assists and no goals never appears on it.",
-  "_assistsNote": "Assists as of 4 October 2026, from the stat leaders page sorted by assists. That sort makes this list COMPLETE where the scorers' is not: the one-assist group ends at row 17 and rows 18 to 25 show none, so nothing is hidden below the 25-row cut. Reconciled against the club's own match records, which agree on every Sue's Angels goal, appearance and assist except two, both of them Full-Time counting one fewer than the club: Charlie Dunkley 3 against 2, and Leon Burnett 4 against 3. The club has confirmed its own four for Burnett and is asking the league to match both. They are listed in _clubAssists and reapplied after every transcription, because a figure defended only in prose is one the next re-read overwrites. Dean Knight's 5 agree on both sides, and both are counting the corner he delivered for the own goal at Barnes Stormers. Everybody else is as Full-Time prints them.",
-  "scorersNote": "Read from the league's chart on 11 November 2026, league goals only. The chart shows 25 rows and the division has more, so a player with one goal and a surname after D may be missing. Assists are being re-read and are not shown yet. The club's own players are counted from its match records and are current; every other club's figures are as the league's chart last read, so a player at another club may have scored since.",
-  "scorersAsOf": "2026-11-11",
-  "scorers": [
-    {
-      "name": "Victor Awosanya",
-      "club": "Three Little Birds FC",
-      "goals": 6,
-      "apps": 4,
-      "assists": 0
-    },
-    {
-      "name": "Vincent Narayna",
-      "club": "TSM Rovers",
-      "goals": 6,
-      "apps": 4,
-      "assists": 0
-    },
-    {
-      "name": "Makheyi Chilumbi",
-      "club": "TSM Rovers",
-      "goals": 5,
-      "apps": 4,
-      "assists": 0
-    },
-    {
-      "name": "Charlie Green",
-      "club": "Brockwell Violets FC",
-      "goals": 4,
-      "apps": 4,
-      "assists": 0
-    },
-    {
-      "name": "Ben Earle",
-      "club": "Bristol City (London) Supporters",
-      "goals": 3,
-      "apps": 3,
-      "assists": 1
-    },
-    {
-      "name": "Damilare Fadairo",
-      "club": "Junction Elite FC Sunday 3rd Team",
-      "goals": 2,
-      "apps": 4,
-      "assists": 0
-    },
-    {
-      "name": "Ben Harget",
-      "club": "Brockwell Violets FC",
-      "goals": 2,
-      "apps": 3,
-      "assists": 0
-    },
-    {
-      "name": "Manoch Kalaiselvan",
-      "club": "Three Little Birds FC",
-      "goals": 2,
-      "apps": 5,
-      "assists": 0
-    },
-    {
-      "name": "Oluwatimilehin Otudeko",
-      "club": "Brockwell Violets FC",
-      "goals": 2,
-      "apps": 3,
-      "assists": 0
-    },
-    {
-      "name": "Daniel Alexandre reis Pedrosa",
-      "club": "Haydons Park",
-      "goals": 2,
-      "apps": 3,
-      "assists": 0
-    },
-    {
-      "name": "Ganendran Visakaratnam",
-      "club": "Three Little Birds FC",
-      "goals": 2,
-      "apps": 4,
-      "assists": 0
-    },
-    {
-      "name": "Shaam Aravindhan",
-      "club": "Three Little Birds FC",
-      "goals": 1,
-      "apps": 2,
-      "assists": 0
-    },
-    {
-      "name": "Dino B",
-      "club": "Barnes Stormers FC",
-      "goals": 1,
-      "apps": 5,
-      "assists": 0
-    },
-    {
-      "name": "Aaron Boniface",
-      "club": "Brockwell Violets FC",
-      "goals": 1,
-      "apps": 6,
-      "assists": 0
-    },
-    {
-      "name": "Andrew Breach",
-      "club": "Junction Elite FC Sunday 3rd Team",
-      "goals": 1,
-      "apps": 3,
-      "assists": 0
-    },
-    {
-      "name": "Harry Cooper",
-      "club": "Barnes Stormers FC",
-      "goals": 1,
-      "apps": 3,
-      "assists": 0
-    },
-    {
-      "name": "Owen Dagnall",
-      "club": "Brockwell Violets FC",
-      "goals": 1,
-      "apps": 5,
-      "assists": 0
-    },
-    {
-      "name": "Drew Daley",
-      "club": "Haydons Park",
-      "goals": 1,
-      "apps": 0,
-      "assists": 0
-    },
-    {
-      "name": "Meddy Deschamps",
-      "club": "Bristol City (London) Supporters",
-      "goals": 1,
-      "apps": 3,
-      "assists": 0
-    },
-    {
-      "name": "James Hayes",
-      "club": "Bristol City (London) Supporters",
-      "goals": 1,
-      "apps": 2,
-      "assists": 1
-    },
-    {
-      "name": "Riley Jackson-Hughes",
-      "club": "Haydons Park",
-      "goals": 1,
-      "apps": 2,
-      "assists": 1
-    },
-    {
-      "name": "Liam O'mara leonard",
-      "club": "Junction Elite FC Sunday 3rd Team",
-      "goals": 1,
-      "apps": 1,
-      "assists": 0
-    },
-    {
-      "name": "Jack Lowe",
-      "club": "Bristol City (London) Supporters",
-      "goals": 1,
-      "apps": 2,
-      "assists": 0
-    },
-    {
-      "name": "Aaron McNamara",
-      "club": "Haydons Park",
-      "goals": 1,
-      "apps": 3,
-      "assists": 0
-    },
-    {
-      "name": "Gereli Mutolo",
-      "club": "Junction Elite FC Sunday 3rd Team",
-      "goals": 1,
-      "apps": 1,
-      "assists": 0
-    },
-    {
-      "name": "Keanu Reid",
-      "club": "Junction Elite FC Sunday 3rd Team",
-      "goals": 1,
-      "apps": 1,
-      "assists": 0
-    },
-    {
-      "name": "George Rixon",
-      "club": "Barnes Stormers FC",
-      "goals": 1,
-      "apps": 2,
-      "assists": 0
-    },
-    {
-      "name": "Samuel Sayer",
-      "club": "Bristol City (London) Supporters",
-      "goals": 1,
-      "apps": 1,
-      "assists": 0
-    },
-    {
-      "name": "Shrithananjayan Theivendran",
-      "club": "Three Little Birds FC",
-      "goals": 1,
-      "apps": 2,
-      "assists": 0
-    },
-    {
-      "name": "Omar Wing",
-      "club": "Haydons Park",
-      "goals": 1,
-      "apps": 1,
-      "assists": 0
-    }
-  ],
-  "assisters": [],
-  "fixtures": [
-    {
-      "iso": "2026-11-01",
-      "date": "01 Nov 26",
-      "kick": "10:30",
-      "home": "Barnes Stormers FC",
-      "away": "Junction Elite FC Sunday 3rd Team",
-      "venue": "Barn Elms Sports Centre"
-    },
-    {
-      "iso": "2026-11-01",
-      "date": "01 Nov 26",
-      "kick": "10:30",
-      "home": "Three Little Birds FC",
-      "away": "Brockwell Violets FC",
-      "venue": "Dundonald Recreation Ground, Pitch 2"
-    },
-    {
-      "iso": "2026-11-01",
-      "date": "01 Nov 26",
-      "kick": "11:00",
-      "home": "Sue's Angels FC",
-      "away": "TSM Rovers",
-      "venue": "The Reeves Sports Club"
-    },
-    {
-      "iso": "2026-11-08",
-      "date": "08 Nov 26",
-      "kick": "10:30",
-      "home": "Bristol City (London) Supporters",
-      "away": "Three Little Birds FC",
-      "venue": "Clapham Common, Pitch 9"
-    },
-    {
-      "iso": "2026-11-08",
-      "date": "08 Nov 26",
-      "kick": "10:30",
-      "home": "Brockwell Violets FC",
-      "away": "Sue's Angels FC",
-      "venue": "Clapham Common, Pitch 8"
-    }
-  ],
-  "_cancelledNote": "Mousa Mountain FC folded on 17 October 2026 and the league confirmed their removal from League Eight. They are out of `table` and out of `clubs`, and the 18 October fixture against them is cancelled in src/data/fixture-cancellations.json, which is what removes the club's own copy of it from the database. No points were awarded to anyone for the cancelled fixtures. The division is nine clubs now, so the published results and the derived table are reconciled over nine. Pure Football FC 1st Team collapsed on 25 October 2026 and were removed in turn: they are out of `table`, `clubs`, `results` and `fixtures`, and because their three played matches were EXPUNGED rather than left standing, Brockwell Violets, TSM Rovers and Bristol City all lost the record of a match they had played. Brockwell go 12 points to 9, TSM 6 to 3, Bristol City 4 to 3 - a draw taken away, not a win, which is why they drop a point rather than three. The division is eight clubs and the derived table reconciles over eight.",
-  "_tableNoteNote": "A `note` on a table row prints as an asterisk against that club with the sentence under the table, on every page that draws the division. Pure Football FC 1st Team carries one: the club was reported collapsed and expunged on 25 October and is back in the published table of 1 November with its record intact, which is the limbo the mark exists for - Mousa Mountain wore it in the same way and lost it when the league settled their case. The suite exercises the mechanism on a crafted row rather than on the shipped data, so it keeps testing after a mark is retired.",
-  "removed": [
-    {
-      "club": "Mousa Mountain FC",
-      "note": "Folded on 17 October 2026 and removed from League Eight by the league. Their fixture at Sue’s Angels on Sunday 18 October was not played, and no points were awarded."
-    }
-  ],
-  "_removedNote": "A club the league has taken OUT of the division, named under the table rather than deleted from the page. A removed club is not a row - it has no position and no record to stand on - but a reader who remembers the fixture is owed an explanation, and a table that simply has one fewer club than last week explains nothing. Rendered with the same tableFootnote() that draws a marked row's asterisk, on the three pages that draw the division.",
-  "_clubRowsNote": "WHAT FULL-TIME PRINTED FOR THE CLUB'S OWN PLAYERS, kept as transcription evidence and read by nothing. The club's rows in this chart are DERIVED from its own match records in clubChartRows(), because every published figure on this site comes from match records and a figure read off a screenshot is the one thing that can go stale without anybody touching it. On 29 Oct 2026 the two agree to the goal on every player, which is why the change was safe: Owolana 9, Dunkley 7, Burnett 3, Brumpton 1, Lloyd 1, Inman 1, and 23 attributable goals plus the own goal at Barnes against 20 league and 4 cup goals. APPEARANCES DISAGREE BY ONE and nothing here guesses why: Full-Time printed 5 on 28 Oct where the club has played 6 matches it counts (4 League Eight, the President's Cup tie at Peps, the Marcus Lipton tie at Juizo), so it had most likely not yet taken in the 25 Oct round. The site publishes the club's own count.",
-  "_clubRowsAsRead": {
-    "asOf": "2026-10-04",
-    "rows": [
-      {
-        "name": "Ade Owolana",
-        "club": "Sue's Angels FC",
-        "goals": 7,
-        "apps": 4,
-        "assists": 1
-      },
-      {
-        "name": "Charlie Dunkley",
-        "club": "Sue's Angels FC",
-        "goals": 7,
-        "apps": 4,
-        "assists": 3
-      },
-      {
-        "name": "Leon Burnett",
-        "club": "Sue's Angels FC",
-        "goals": 2,
-        "apps": 4,
-        "assists": 4
-      },
-      {
-        "name": "Alfie James Inman",
-        "club": "Sue's Angels FC",
-        "goals": 1,
-        "apps": 1,
-        "assists": 0
-      },
-      {
-        "name": "Elis Brumpton",
-        "club": "Sue's Angels FC",
-        "goals": 1,
-        "apps": 3,
-        "assists": 0
-      },
-      {
-        "name": "Jon Lloyd",
-        "club": "Sue's Angels FC",
-        "goals": 1,
-        "apps": 2,
-        "assists": 0
-      }
-    ]
-  },
-  "_clubAssistsRetired": "WAS _clubAssists: a hand-kept map of the two assist figures Full-Time counted one short of the club's own records, to be reapplied after every transcription or it reverted in silence. The club's own rows are derived now, so there is nothing to reapply and nothing to forget. Charlie Dunkley and Leon Burnett read 4 each off the records.",
-  "atRisk": {
-    "clubs": [
-      "Pure Football FC 1st Team"
-    ],
-    "note": "Have not played since 4 October and were reported to have collapsed on 25 October. The league expunged their results once and put them back; if they are expunged again, these are the standings the division is left with."
-  },
-  "_atRiskNote": "A SECOND TABLE ON THE LEAGUE PAGE ONLY, and it is a what-if, never the record. `table` stays exactly what Full-Time prints. This names the clubs whose results the league has already struck off once and may strike off again, and the page derives the standings without them from the division's own results. It is drawn nowhere else: the front page and the programme publish the league's table and nothing else. Empty the list and the second table disappears with no code change."
+  "note": "Have not played since 4 October and were reported to have collapsed on 25 October. The league expunged their results once and put them back; if they are expunged again, these are the standings the division is left with."
+ },
+ "_atRiskNote": "A SECOND TABLE ON THE LEAGUE PAGE ONLY, and it is a what-if, never the record. `table` stays exactly what Full-Time prints. This names the clubs whose results the league has already struck off once and may strike off again, and the page derives the standings without them from the division's own results. It is drawn nowhere else: the front page and the programme publish the league's table and nothing else. Empty the list and the second table disappears with no code change.",
+ "fixturesAsOf": "2026-12-06",
+ "_postponed": "Three Little Birds FC v TSM Rovers, 29 November 2026 at Dundonald, is POSTPONED and the league's fixture list still carries it on that date. So the 29 November round is two results and not three, which is a transcription that LOOKS short: it is recorded here rather than left to be rediscovered. There is nothing to put on the site - an undated postponement is neither a result nor a match still to come - and the row returns to the fixture list the day the league gives it a new date. Barnes Stormers v Haydons Park on 6 December carries no kick-off and no ground on Full-Time (it prints 00:00 and 'Venue Unknown'), so neither is invented here."
 }

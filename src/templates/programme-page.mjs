@@ -376,7 +376,15 @@ export function roundBand(d, m) {
 
 /* ================= AFTER THIS ONE ================= */
 export function nextBand(d, m) {
-  const after = (d.upcoming || []).filter((f) => !m || f.id !== m.id).sort(byIso)[0];
+  /* A FIXTURE WITH NO DATE CANNOT BE KNOWN TO COME NEXT. `byIso` sorts a
+     null to the front, so the President's Cup quarter-final - confirmed,
+     pitch given, date still to be set - arrived on 29 November 2026 and
+     displaced a league match a week away. `d.upcoming` already orders the
+     undated last and this re-sorted it with a rule that had never met one,
+     which is one question answered twice. An undated fixture is still shown
+     where there is nothing dated behind it, because it IS the next match. */
+  const rest = (d.upcoming || []).filter((f) => !m || f.id !== m.id);
+  const after = rest.filter((f) => f.iso).sort(byIso)[0] || rest[0];
   if (!after) return '';
   const [, mm, dd] = String(after.iso || '').split('-');
   const month = mm ? new Date(Date.UTC(2000, Number(mm) - 1, 1)).toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' }) : '';
@@ -389,10 +397,13 @@ export function nextBand(d, m) {
         ${rail('After this one', after.competition || 'Fixture')}
         <h2 class="h2 rv" id="pr-next-h">Then <span class="volt">next.</span></h2>
         <a class="pr-next rv" href="/fixtures.html">
-          <span class="pr-next__date" aria-hidden="true"><b>${esc(dd ? Number(dd) : '')}</b><span>${esc(month)}</span></span>
+          ${/* No plate rather than an empty one: a blank day over a blank
+                month reads as a graphic that failed to draw, and the line
+                below says it in words instead. */''}
+          ${dd ? `<span class="pr-next__date" aria-hidden="true"><b>${esc(Number(dd))}</b><span>${esc(month)}</span></span>` : ''}
           <span>
             <span class="pr-next__t">${team(after.home)}<span class="pr-next__vs">v</span>${team(after.away)}</span>
-            <span class="pr-next__m">${esc([fmtDate(after.date, { weekday: true }), after.kick, after.venue].filter(Boolean).join(' · '))}</span>
+            <span class="pr-next__m">${esc([after.iso ? fmtDate(after.date, { weekday: true }) : 'Date to be confirmed', after.kick, after.venue].filter(Boolean).join(' · '))}</span>
           </span>
           <span class="pr-next__go">Every fixture ${ARROW}</span>
         </a>

@@ -8660,6 +8660,27 @@ check('outbound links are https and safely targeted', badOutbound.length === 0,
   const missing = onDisk.filter((f) => !progHtml.includes(`/assets/programme/${f}`));
   check('every programme on disk is on the page, named by its match rather than its file',
     onDisk.length > 2 && missing.length === 0, missing.join(', ') || `${onDisk.length} on disk`);
+  /* AFTER THIS ONE IS THE NEXT MATCH IN TIME, and a fixture with no date is
+     not in time at all: `byIso` sorts a null to the front, so the undated
+     President's Cup quarter-final displaced a league match a week away. The
+     check is of the SHIPPED band against the next dated fixture, because the
+     ordering bug produces a band that draws perfectly and names the wrong
+     match - and of the plate, which was a blank day over a blank month and
+     read as a graphic that had failed. */
+  {
+    const dated = (dP.upcoming || [])
+      .filter((f) => f.iso && (!dP.nextFixture || f.id !== dP.nextFixture.id))
+      .sort((a, b) => String(a.iso).localeCompare(String(b.iso)));
+    const escP = (x) => String(x).replace(/&/g, '&amp;').replace(/'/g, '&#39;');
+    const band = /id="pr-next-h"[\s\S]*?<\/section>/.exec(progHtml);
+    check('the programme names the next DATED fixture after this one',
+      dated.length === 0 ? !band
+        : !!band && band[0].includes(escP(dated[0].away)) && band[0].includes(escP(dated[0].home)),
+      dated.length ? `${dated[0].home} v ${dated[0].away}` : 'nothing dated to come');
+    check('and never ships an empty date plate',
+      !/class="pr-next__date"[^>]*><b><\/b>/.test(progHtml));
+  }
+
   /* The preview is about THIS match. It took the newest article, so the week
      after the opener the next fixture's page linked the opener's preview. */
   const prevMatch = /pr-read__t">([^<]*)/.exec(outP.body);
@@ -11451,7 +11472,17 @@ console.log(`\n${'='.repeat(66)}`);
     check('every fixture event is declared as still to be played',
       evs.length > 0 && evs.every((e) => e.eventStatus === 'https://schema.org/EventScheduled'));
     check('a fixture event carries the instant the calendar carries',
-      evs.every((e) => (dE.upcoming || []).some((f) => (f.isoDateTime || f.iso) === e.startDate)));
+      evs.filter((e) => 'startDate' in e).every((e) => (dE.upcoming || [])
+        .some((f) => (f.isoDateTime || f.iso) === e.startDate)));
+    /* AND AN UNDATED ONE CARRIES NO startDate AT ALL. `null` is neither a
+       date nor an absent field, and that is what shipped the day the
+       President's Cup quarter-final arrived with a pitch and no date. The
+       test is `in`, not truthiness: a key present and null is the defect,
+       and `!e.startDate` is true of both the bug and the fix. */
+    const undatedEv = (dE.upcoming || []).filter((f) => !(f.isoDateTime || f.iso));
+    check('and a fixture the league has not dated carries no startDate, not a null one',
+      evs.every((e) => !('startDate' in e) || typeof e.startDate === 'string'),
+      `${undatedEv.length} undated, ${evs.filter((e) => 'startDate' in e && typeof e.startDate !== 'string').length} bad`);
     /* The front page is asked this more than any other, and the answer must
        be the NEXT fixture rather than the list. */
     const hg = eventsIn(ldOf('index.html'));
@@ -11608,9 +11639,21 @@ console.log(`\n${'='.repeat(66)}`);
   /* ---- WHAT IS IN IT: only what is still to come ---- */
   {
     const events = (raw.match(/BEGIN:VEVENT/g) || []).length;
-    check('one event per fixture still to be played, and no more',
-      events === (dI.upcoming || []).length && events > 0,
-      `${events} events, ${(dI.upcoming || []).length} fixtures`);
+    /* A CALENDAR ENTRY IS A TIME, so a fixture the league has confirmed and
+       not yet dated cannot be one. This read `upcoming` entire and was true
+       only while every fixture had a date: the President's Cup quarter-final
+       arrived on 29 November 2026 with a pitch and `tbc`, and a correct feed
+       failed. The other half is the one that matters and is asked next - an
+       undated fixture must be ABSENT rather than guessed onto a day, which is
+       the same trap as an unminuted substitution at minute zero. */
+    const dated = (dI.upcoming || []).filter((f) => /^\d{4}-\d{2}-\d{2}$/.test(String(f.iso || '')));
+    check('one event per DATED fixture still to be played, and no more',
+      events === dated.length && events > 0,
+      `${events} events, ${dated.length} dated of ${(dI.upcoming || []).length} fixtures`);
+    const undated = (dI.upcoming || []).filter((f) => !/^\d{4}-\d{2}-\d{2}$/.test(String(f.iso || '')));
+    check('and a fixture the league has not dated is in it nowhere',
+      undated.every((f) => !raw.includes(`UID:${f.id}@`)),
+      undated.filter((f) => raw.includes(`UID:${f.id}@`)).map((f) => f.id).join(', '));
     const uids = raw.match(/^UID:(.+)$/gm) || [];
     check('every event has its own stable identity',
       new Set(uids).size === uids.length && uids.length === events);

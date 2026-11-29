@@ -32,7 +32,7 @@ src/
   admin/*.js          the panel shell and its light modules -> control.js
   admin/lazy/*.js     one module per file, fetched when its panel is first opened
   data/               recovered evidence + runtime config
-  test/run.mjs        5,781-check suite against the generated output
+  test/run.mjs        5,785-check suite against the generated output
   test/dom.mjs        a small, strict DOM that throws rather than guessing
   test/panel-render.mjs  the panel, rendered, and asked what came out
 ```
@@ -2842,6 +2842,37 @@ club cancels in the panel leaves the calendar on the next publish.
 - The `text/calendar` header is **asserted against `vercel.json`, never
   generated into it**, for the reason the CSP is not.
 
+### A fixture the league has confirmed and has not dated
+
+`tbc: true` has been in `fixtures-2627.json` since the Celtic Swans tie, and
+the President's Cup quarter-final of 29 November 2026 is the first one to
+reach the parts that assume a date. Both were wrong, in opposite directions.
+
+- **The calendar leaves it out, which is right**, because a calendar entry is
+  a time. The CHECK was `one event per fixture still to be played`, true only
+  while every fixture had a date, so a correct feed failed. It counts the
+  DATED ones now, and the half that matters is asked beside it: an undated
+  fixture must be ABSENT rather than guessed onto a day, which is the
+  unminuted-substitution trap in another hat. Probed by dating it.
+- **The structured data shipped `"startDate": null`**, which is neither a date
+  nor an absent field - the one field on an Event that has to be a date,
+  telling a search engine nothing in the place it looks for when the club
+  plays. `programme.mjs` had written this rule down, for the same reason, on
+  the same kind of tie, and `build.mjs` never read it: two copies of one
+  question with one of them answered. The check tests `in`, not truthiness,
+  because `!e.startDate` is true of the bug and of the fix alike.
+- **AND IT SORTED TO THE FRONT, so the programme named the wrong match.**
+  `byIso` puts a null first, and `nextBand` re-sorted `d.upcoming` - which
+  already orders the undated last - so "After this one" displaced a league
+  match a week away with a tie that has no date at all. A fixture with no
+  date is not in time, so it is not what comes next; it is still shown where
+  nothing dated is behind it, because then it IS the next match. One question
+  answered twice, and the copy that had never met an undated fixture won.
+- **No date plate rather than an empty one.** A blank day over a blank month
+  reads as a graphic that failed to draw. The line underneath says
+  "Date to be confirmed" in words, which is what the fixtures page already
+  says.
+
 ### A fixture is a sports event too
 
 `SportsEvent` shipped on all 48 match pages and on **not one fixture** - and
@@ -2953,7 +2984,7 @@ npm run covers    # redraw the committed share cards (needs a local Chrome)
 npm run visual    # render every page family and panel screen in a headless Chrome
 npm run guard     # refuse to publish output that is broken (the deploy runs this)
 npm run verify    # assert derived stats against the published league table
-npm test          # 5,781 checks against the generated output and the rendered panel
+npm test          # 5,785 checks against the generated output and the rendered panel
 npm run serve     # local preview on :4321
 ```
 

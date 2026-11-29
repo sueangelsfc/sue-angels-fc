@@ -32,7 +32,7 @@ src/
   admin/*.js          the panel shell and its light modules -> control.js
   admin/lazy/*.js     one module per file, fetched when its panel is first opened
   data/               recovered evidence + runtime config
-  test/run.mjs        5,780-check suite against the generated output
+  test/run.mjs        5,781-check suite against the generated output
   test/dom.mjs        a small, strict DOM that throws rather than guessing
   test/panel-render.mjs  the panel, rendered, and asked what came out
 ```
@@ -2574,6 +2574,14 @@ ties that decide the round rather than a flat list of names.
   quarter-finals - so a step is a round and not a tie, and a tie with both
   sides still undecided says in words that the winners meet there rather than
   shipping an empty list.
+- **WHO THE WINNER THEN PLAYS IS A FACT ABOUT THE TIE**, which is why it is
+  not hung off the step: the other side of the draw has two quarter-finals in
+  one step leading to different clubs, so a sentence per round would send one
+  of them to the wrong match. It is the named club on the other side of the
+  PARENT tie, and the check compares the SET of clubs named rather than the
+  number of sentences - naming the tie's own club draws just as neatly and is
+  a different cup. Nothing is printed where the parent names nobody, because
+  that step's own line already says the two winners meet there.
 - **A tie is a grid, never a wrapping row.** Wrapped on a phone, the "v" stayed
   on the first line beside the club it was meant to sit between, which reads as
   a stray letter. `1fr auto 1fr` above 620 and stacked below it.
@@ -2945,7 +2953,7 @@ npm run covers    # redraw the committed share cards (needs a local Chrome)
 npm run visual    # render every page family and panel screen in a headless Chrome
 npm run guard     # refuse to publish output that is broken (the deploy runs this)
 npm run verify    # assert derived stats against the published league table
-npm test          # 5,780 checks against the generated output and the rendered panel
+npm test          # 5,781 checks against the generated output and the rendered panel
 npm run serve     # local preview on :4321
 ```
 

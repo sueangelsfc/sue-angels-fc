@@ -2467,6 +2467,30 @@ for (const [f, h] of pages) {
     check('and its rounds run earliest first down the page',
       blocks.length === withPath.length && badOrder.length === 0,
       `${blocks.length} blocks for ${withPath.length} paths, ${badOrder.length} out of order`);
+    /* AND WHO THE WINNER THEN PLAYS. The club asked for it in words: the
+       winner of the first round plays Brockwell, the winner of that plays
+       BPR. It is a fact about the TIE and not about the round - the other
+       side of the draw has two quarter-finals in one step leading to
+       different clubs - so the set of clubs named in those sentences is
+       compared, not their number. Naming the tie's own club instead of its
+       parent's draws just as neatly and sends a reader to the wrong match. */
+    const wantNext = [];
+    const follow = (node) => {
+      if (!node) return;
+      const mine = node.sides.filter((sd) => sd.club).map((sd) => sd.club);
+      node.sides.forEach((sd) => {
+        if (sd.club) return;
+        if (mine.length) wantNext.push(mine.join(' or '));
+        follow(sd.under);
+      });
+    };
+    withPath.forEach((x) => follow(x.path));
+    const gotNext = [...hF.matchAll(/class="cup-step__n">The winner plays ([^<]+)\./g)]
+      .map((m) => m[1]);
+    const a = [...wantNext].map(escd).sort().join(' | ');
+    const b = [...gotNext].sort().join(' | ');
+    check('and a tie says which club its winner then plays',
+      wantNext.length > 0 && a === b, `${b || 'none'} for ${a}`);
     /* The page, not the function: every club in a path is named on it, and
        the round that decides each tie is named with it. */
     const named = withPath.flatMap((x) => leaves(x.path));

@@ -609,10 +609,21 @@ function matchesPage(d, mode) {
            depth and reversed, it is the order the football happens in, every
            card the same width, one rail. */
         const byDepth = [];
+        /* WHO THE WINNER THEN PLAYS IS A FACT ABOUT THE TIE, not about the
+           round: the other side of the draw has two ties in one round and
+           they lead to different clubs, so a sentence hung off the step
+           would send one of them to the wrong opponent. It is the named
+           club on the other side of the PARENT tie. */
+        const playsOn = new Map();
         const walk = (n, d) => {
           if (!n) return;
           (byDepth[d] = byDepth[d] || []).push(n);
-          n.sides.forEach((sd) => { if (!sd.club) walk(sd.under, d + 1); });
+          const mine = n.sides.filter((sd) => sd.club).map((sd) => sd.club);
+          n.sides.forEach((sd) => {
+            if (sd.club) return;
+            playsOn.set(sd.under, mine);
+            walk(sd.under, d + 1);
+          });
         };
         walk(r.path, 0);
         const tieRow = (n) => {
@@ -620,8 +631,15 @@ function matchesPage(d, mode) {
           /* Both sides still to be decided: the clubs are a step below, so the
              row says what happens here rather than shipping an empty list. */
           if (!who.length) return '<p class="cup-step__w">The winners of those two meet here.</p>';
+          /* Nothing where the parent names nobody - both its sides are still
+             to be decided, and that step's own line already says the two
+             winners meet there. Printing it per tie would say the same thing
+             twice and then a third time. */
+          const next = playsOn.get(n) || [];
+          const then = next.length
+            ? `<p class="cup-step__n">The winner plays ${esc(next.join(' or '))}.</p>` : '';
           return `<ul class="cup-step__t${who.length > 1 ? ' cup-step__t--2' : ''}">${who.map((nm, k) => (k
-            ? '<li class="cup-step__v">v</li>' : '') + named(nm)).join('')}</ul>`;
+            ? '<li class="cup-step__v">v</li>' : '') + named(nm)).join('')}</ul>${then}`;
         };
         const path = r.path ? `<p class="cup-path__h">Who has to beat whom to get here, earliest round first.</p>
             <ol class="cup-path">${[...byDepth].reverse().map((lvl) => `

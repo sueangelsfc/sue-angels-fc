@@ -9788,6 +9788,505 @@
         "penaltiesConceded": 0
       },
       "updated_at": "2026-11-16T08:58:48.894+00:00"
+    },
+    {
+      "key": "r20261129-celtic",
+      "data": {
+        "as": 0,
+        "hs": 8,
+        "away": "Celtic Swans FC",
+        "date": "29 Nov 2026",
+        "home": "Sue's Angels FC",
+        "kick": "11:00",
+        "kind": "score",
+        "motm": 2,
+        "subs": [
+          {
+            "on": 11,
+            "off": 23,
+            "minute": 60
+          },
+          {
+            "on": 6,
+            "off": 25,
+            "minute": 60
+          },
+          {
+            "on": 38,
+            "off": 20,
+            "minute": 60
+          },
+          {
+            "on": 41,
+            "off": 30,
+            "minute": 70
+          },
+          {
+            "on": 30,
+            "off": 2,
+            "minute": 82
+          }
+        ],
+        "bench": [
+          {
+            "on": true,
+            "num": 11,
+            "onAt": 60,
+            "spells": [
+              {
+                "pos": "RCM",
+                "half": "2",
+                "role": ""
+              }
+            ],
+            "positions": [
+              "RCM"
+            ]
+          },
+          {
+            "on": true,
+            "num": 41,
+            "onAt": 70,
+            "role": "F9",
+            "spells": [
+              {
+                "pos": "ST",
+                "half": "2",
+                "role": "F9"
+              }
+            ],
+            "positions": [
+              "ST"
+            ]
+          },
+          {
+            "on": true,
+            "num": 6,
+            "onAt": 60,
+            "role": "BPD",
+            "spells": [
+              {
+                "pos": "LCB",
+                "half": "2",
+                "role": "BPD"
+              }
+            ],
+            "positions": [
+              "LCB"
+            ]
+          },
+          {
+            "on": true,
+            "num": 38,
+            "onAt": 60,
+            "role": "OFB",
+            "spells": [
+              {
+                "pos": "RWB",
+                "half": "2",
+                "role": "OFB"
+              }
+            ],
+            "positions": [
+              "RWB"
+            ]
+          }
+        ],
+        "cover": "https://hvbquuvxcswylyguplfb.supabase.co/storage/v1/object/public/gallery/cover-match-1795977392124.jpg",
+        "goals": [
+          {
+            "num": 2,
+            "spot": {
+              "x": 50,
+              "y": 10.4
+            },
+            "zone": null,
+            "assist": {
+              "num": 30,
+              "spot": {
+                "x": 62,
+                "y": 14.8
+              },
+              "type": "wonpenalty",
+              "zone": null
+            },
+            "minute": null,
+            "penalty": true,
+            "bodyPart": "left",
+            "situation": "penalty"
+          },
+          {
+            "num": 9,
+            "spot": {
+              "x": 30.7,
+              "y": 10.1
+            },
+            "zone": "box",
+            "assist": {
+              "num": 23,
+              "spot": {
+                "x": 58.2,
+                "y": 31.3
+              },
+              "type": "through",
+              "zone": "outside"
+            },
+            "minute": null,
+            "penalty": false,
+            "bodyPart": "left",
+            "situation": "open"
+          },
+          {
+            "num": 30,
+            "spot": {
+              "x": 75.1,
+              "y": 9.4
+            },
+            "zone": "box",
+            "assist": {
+              "num": 28,
+              "spot": {
+                "x": 53.4,
+                "y": 87.3
+              },
+              "type": "through",
+              "zone": "outside"
+            },
+            "minute": null,
+            "penalty": false,
+            "bodyPart": "left",
+            "situation": "open"
+          },
+          {
+            "num": null,
+            "spot": null,
+            "zone": null,
+            "assist": {
+              "num": 20,
+              "spot": {
+                "x": 79.9,
+                "y": 24.3
+              },
+              "type": "through",
+              "zone": "outside"
+            },
+            "minute": null,
+            "penalty": false,
+            "bodyPart": null,
+            "situation": null
+          },
+          {
+            "num": 30,
+            "spot": {
+              "x": 72.1,
+              "y": 13.9
+            },
+            "zone": "box",
+            "assist": {
+              "num": 2,
+              "spot": {
+                "x": 77.9,
+                "y": 23.4
+              },
+              "type": "pass",
+              "zone": null
+            },
+            "minute": null,
+            "penalty": false,
+            "bodyPart": "left",
+            "situation": "open"
+          },
+          {
+            "num": 6,
+            "spot": {
+              "x": 53.7,
+              "y": 8.1
+            },
+            "zone": "box",
+            "assist": {
+              "num": 12,
+              "spot": {
+                "x": 1.8,
+                "y": 1.1
+              },
+              "type": "corner",
+              "zone": null
+            },
+            "minute": null,
+            "penalty": false,
+            "bodyPart": "head",
+            "situation": "corner"
+          },
+          {
+            "num": 30,
+            "spot": null,
+            "zone": "box",
+            "assist": null,
+            "minute": null,
+            "penalty": false,
+            "bodyPart": "left",
+            "situation": "rebound"
+          },
+          {
+            "num": 21,
+            "spot": {
+              "x": 27,
+              "y": 7.3
+            },
+            "zone": "box",
+            "assist": {
+              "num": 6,
+              "spot": {
+                "x": 16.7,
+                "y": 58.5
+              },
+              "type": "pass",
+              "zone": "outside"
+            },
+            "minute": null,
+            "penalty": false,
+            "bodyPart": "left",
+            "situation": "open"
+          }
+        ],
+        "saves": 3,
+        "shape": "",
+        "venue": "The Reeves Sports Club",
+        "keeper": 28,
+        "assists": [
+          {
+            "num": 30,
+            "type": "wonpenalty",
+            "minute": null,
+            "forGoalBy": 2
+          },
+          {
+            "num": 23,
+            "type": "through",
+            "minute": null,
+            "forGoalBy": 9
+          },
+          {
+            "num": 28,
+            "type": "through",
+            "minute": null,
+            "forGoalBy": 30
+          },
+          {
+            "num": 20,
+            "type": "through",
+            "minute": null,
+            "forGoalBy": null
+          },
+          {
+            "num": 2,
+            "type": "pass",
+            "minute": null,
+            "forGoalBy": 30
+          },
+          {
+            "num": 12,
+            "type": "corner",
+            "minute": null,
+            "forGoalBy": 6
+          },
+          {
+            "num": 6,
+            "type": "pass",
+            "minute": null,
+            "forGoalBy": 21
+          }
+        ],
+        "captain": 25,
+        "savedAt": "2026-11-29T19:11:02.280Z",
+        "approach": {},
+        "redCards": [],
+        "starters": [
+          {
+            "num": 28,
+            "role": "LKG",
+            "spells": [
+              {
+                "pos": "GK",
+                "half": "1",
+                "role": "LKG"
+              }
+            ],
+            "positions": [
+              "GK"
+            ]
+          },
+          {
+            "num": 20,
+            "role": "OFB",
+            "spells": [
+              {
+                "pos": "RWB",
+                "half": "1",
+                "role": "OFB"
+              }
+            ],
+            "positions": [
+              "RWB"
+            ],
+            "subbedOff": true
+          },
+          {
+            "num": 43,
+            "role": "BPD",
+            "spells": [
+              {
+                "pos": "RCB",
+                "half": "1",
+                "role": "BPD"
+              }
+            ],
+            "positions": [
+              "RCB"
+            ]
+          },
+          {
+            "num": 40,
+            "role": "COV",
+            "spells": [
+              {
+                "pos": "CB",
+                "half": "1",
+                "role": "COV"
+              }
+            ],
+            "positions": [
+              "CB"
+            ]
+          },
+          {
+            "num": 25,
+            "role": "BPD",
+            "spells": [
+              {
+                "pos": "LCB",
+                "half": "1",
+                "role": "BPD"
+              }
+            ],
+            "positions": [
+              "LCB"
+            ],
+            "subbedOff": true
+          },
+          {
+            "num": 21,
+            "role": "OFB",
+            "spells": [
+              {
+                "pos": "LWB",
+                "half": "1",
+                "role": "OFB"
+              }
+            ],
+            "positions": [
+              "LWB"
+            ]
+          },
+          {
+            "num": 23,
+            "role": "BWM",
+            "spells": [
+              {
+                "pos": "RCM",
+                "half": "1",
+                "role": "BWM"
+              }
+            ],
+            "positions": [
+              "RCM"
+            ],
+            "subbedOff": true
+          },
+          {
+            "num": 2,
+            "role": "BWM",
+            "spells": [
+              {
+                "pos": "LCM",
+                "half": "1",
+                "role": "BWM"
+              }
+            ],
+            "positions": [
+              "LCM"
+            ],
+            "subbedOff": true
+          },
+          {
+            "num": 30,
+            "role": "RPM",
+            "spells": [
+              {
+                "pos": "CAM",
+                "half": "1",
+                "role": "RPM"
+              }
+            ],
+            "positions": [
+              "CAM"
+            ]
+          },
+          {
+            "num": 12,
+            "role": "F9",
+            "spells": [
+              {
+                "pos": "ST",
+                "half": "1",
+                "role": "F9"
+              }
+            ],
+            "positions": [
+              "ST"
+            ]
+          },
+          {
+            "num": 9,
+            "role": "CHR",
+            "spells": [
+              {
+                "pos": "ST",
+                "half": "1",
+                "role": "CHR"
+              }
+            ],
+            "positions": [
+              "ST"
+            ]
+          }
+        ],
+        "formation": "3-4-1-2",
+        "saveSpots": [
+          {
+            "x": 61.7,
+            "y": 21.9
+          },
+          {
+            "x": 31.5,
+            "y": 26.1
+          },
+          {
+            "x": 68.6,
+            "y": 20.5
+          }
+        ],
+        "commentary": "",
+        "cleanSheets": [],
+        "competition": "Brian Howard President's Cup",
+        "yellowCards": [],
+        "opponentGoals": [],
+        "penaltiesSaved": [],
+        "penaltiesMissed": [],
+        "opponentRedCards": [],
+        "penaltiesConceded": 0
+      },
+      "updated_at": "2026-11-29T19:11:02.281+00:00"
     }
   ],
   "articles": [
@@ -13208,19 +13707,6 @@
         "competition": "League Eight"
       },
       "updated_at": "2026-11-15T22:11:37.802+00:00"
-    },
-    {
-      "key": "f2627-pcup-r2-swans",
-      "data": {
-        "away": "Celtic Swans FC",
-        "date": "",
-        "home": "Sue's Angels FC",
-        "kick": "",
-        "kind": "fixture",
-        "venue": "The Reeves Sports Club",
-        "competition": "Brian Howard President's Cup"
-      },
-      "updated_at": "2026-10-19T22:39:05.176+00:00"
     }
   ],
   "team_badges": []

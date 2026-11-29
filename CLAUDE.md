@@ -32,7 +32,7 @@ src/
   admin/*.js          the panel shell and its light modules -> control.js
   admin/lazy/*.js     one module per file, fetched when its panel is first opened
   data/               recovered evidence + runtime config
-  test/run.mjs        5,785-check suite against the generated output
+  test/run.mjs        5,813-check suite against the generated output
   test/dom.mjs        a small, strict DOM that throws rather than guessing
   test/panel-render.mjs  the panel, rendered, and asked what came out
 ```
@@ -1130,6 +1130,17 @@ It does not fall back to something sensible: the whole declaration is invalid at
 ### League Eight as it is played
 
 - **The table, the results and the League Eight fixtures are transcribed** into `src/data/league-eight-2627.json` from FA Full-Time, which refuses automated requests, so the club sends them and they are typed in. `tableAsOf` is the day the table was copied. Only League Eight fixtures are kept: another club's cup tie is not this club's match.
+- **THE STAT LEADERS PAGE IS NOT LEAGUE-ONLY, AND LOOKS AS THOUGH IT IS.** It
+  says "Does not include County cup stats", which means it counts the league
+  AND the two cups, while `scorers` here is league goals and `compareScorers`
+  reconciles it against the division's own results. Established from the
+  club's own records rather than assumed - Ade Owolana's 12 on that page is
+  his league-and-cup total, and Charlie Dunkley's 9 is his 10 less the County
+  Cup tie - after the 29 November reading would have given Three Little Birds
+  17 goals from three men against a table row claiming 13. Merging it fails
+  `npm run verify`, which runs inside Vercel's `buildCommand`, so the club
+  could not have published anything. The page has to be read with the
+  competition set to League Eight.
 - **THE STAT LEADERS PAGE SHOWS 25 ROWS AND THE DIVISION HAS MORE**, so a re-read is MERGED, never a wholesale replacement. The cut falls inside the one-goal group at surname R, and replacing the list would have deleted three real scorers and taken a goal off Three Little Birds, Bristol City and Haydons Park - each of which reconciles exactly with them in it. **Reconciling every club's scorers against the goals its table row claims is how a transcription is checked**: eight of the ten matched to the goal, and the two that did not named their own reason (one own goal, which Full-Time credits to nobody, and three scorers below the cut).
 - **A transcribed fixture is a claim about who is playing.** The 4 October round was typed as Pure Football FC 1st Team v Sue's Angels when Full-Time has it as Pure Football v TSM Rovers, so the site carried a fixture the club is not in and the next-match card, the countdown and the programme all pointed at Barn Elms. A round that covers eight of ten clubs leaves two out, and nothing is invented for them.
 - **`npm run verify` checks the transcription against itself.** `compareDivision()` in `stats.mjs` derives the table from the results and compares every club, treating a club the results never mention as a row of noughts, because on the first weekend five of nine clubs have not played and `compareTable` alone would fail all five. A published row claiming a match nobody transcribed still fails, which is the typo it exists for. The suite runs the same function, with two probes.
@@ -2984,7 +2995,7 @@ npm run covers    # redraw the committed share cards (needs a local Chrome)
 npm run visual    # render every page family and panel screen in a headless Chrome
 npm run guard     # refuse to publish output that is broken (the deploy runs this)
 npm run verify    # assert derived stats against the published league table
-npm test          # 5,785 checks against the generated output and the rendered panel
+npm test          # 5,813 checks against the generated output and the rendered panel
 npm run serve     # local preview on :4321
 ```
 

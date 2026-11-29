@@ -539,9 +539,16 @@ export async function panelChecks() {
         ...chosen,
         data: {
           ...chosen.data,
+          /* `penalty` is cleared as well as `situation`, because the editor
+             reads one from the other: a penalty is struck from the spot, so
+             it is correctly offered no marker at all, and on 29 November the
+             newest qualifying match arrived with a penalty as its first
+             goal and this read as the button having disappeared. The same
+             conditioned-on-live-data trap as the one noted at `chosen`, one
+             field further in. */
           goals: (chosen.data.goals || []).map((g, i) => (i === 0
-            ? { ...g, og: false, situation: '', spot: { x: 38.5, y: 9.2 } }
-            : { ...g, og: false, situation: '', spot: undefined })),
+            ? { ...g, og: false, penalty: false, situation: '', spot: { x: 38.5, y: 9.2 } }
+            : { ...g, og: false, penalty: false, situation: '', spot: undefined })),
         },
       };
       const ctx3 = PR.boot({

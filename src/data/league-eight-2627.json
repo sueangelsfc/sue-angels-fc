@@ -22,7 +22,7 @@
   "Pure Football FC 1st Team",
   "Barnes Stormers FC"
  ],
- "tableAsOf": "2026-11-22",
+ "tableAsOf": "2026-11-29",
  "resultsAsOf": "2026-11-29",
  "table": [
   {
@@ -40,14 +40,14 @@
   {
    "p": 2,
    "c": "Brockwell Violets FC",
-   "pl": 8,
-   "w": 5,
+   "pl": 9,
+   "w": 6,
    "d": 0,
    "l": 3,
-   "gf": 14,
-   "ga": 10,
-   "gd": 4,
-   "pts": 15
+   "gf": 19,
+   "ga": 12,
+   "gd": 7,
+   "pts": 18
   },
   {
    "p": 3,
@@ -63,6 +63,18 @@
   },
   {
    "p": 4,
+   "c": "Bristol City (London) Supporters",
+   "pl": 7,
+   "w": 3,
+   "d": 1,
+   "l": 3,
+   "gf": 17,
+   "ga": 18,
+   "gd": -1,
+   "pts": 10
+  },
+  {
+   "p": 5,
    "c": "TSM Rovers",
    "pl": 5,
    "w": 3,
@@ -72,18 +84,6 @@
    "ga": 14,
    "gd": 4,
    "pts": 9
-  },
-  {
-   "p": 5,
-   "c": "Bristol City (London) Supporters",
-   "pl": 6,
-   "w": 2,
-   "d": 1,
-   "l": 3,
-   "gf": 11,
-   "ga": 15,
-   "gd": -4,
-   "pts": 7
   },
   {
    "p": 6,
@@ -100,13 +100,13 @@
   {
    "p": 7,
    "c": "Haydons Park",
-   "pl": 5,
+   "pl": 6,
    "w": 1,
    "d": 0,
-   "l": 4,
-   "gf": 11,
-   "ga": 22,
-   "gd": -11,
+   "l": 5,
+   "gf": 13,
+   "ga": 27,
+   "gd": -14,
    "pts": 3
   },
   {
@@ -125,13 +125,13 @@
   {
    "p": 9,
    "c": "Barnes Stormers FC",
-   "pl": 5,
+   "pl": 6,
    "w": 0,
    "d": 0,
-   "l": 5,
-   "gf": 3,
-   "ga": 16,
-   "gd": -13,
+   "l": 6,
+   "gf": 6,
+   "ga": 22,
+   "gd": -16,
    "pts": 0
   }
  ],
@@ -703,5 +703,6 @@
  },
  "_atRiskNote": "A SECOND TABLE ON THE LEAGUE PAGE ONLY, and it is a what-if, never the record. `table` stays exactly what Full-Time prints. This names the clubs whose results the league has already struck off once and may strike off again, and the page derives the standings without them from the division's own results. It is drawn nowhere else: the front page and the programme publish the league's table and nothing else. Empty the list and the second table disappears with no code change.",
  "fixturesAsOf": "2026-12-06",
- "_postponed": "Three Little Birds FC v TSM Rovers, 29 November 2026 at Dundonald, is POSTPONED and the league's fixture list still carries it on that date. So the 29 November round is two results and not three, which is a transcription that LOOKS short: it is recorded here rather than left to be rediscovered. There is nothing to put on the site - an undated postponement is neither a result nor a match still to come - and the row returns to the fixture list the day the league gives it a new date. Barnes Stormers v Haydons Park on 6 December carries no kick-off and no ground on Full-Time (it prints 00:00 and 'Venue Unknown'), so neither is invented here."
+ "_postponed": "Three Little Birds FC v TSM Rovers, 29 November 2026 at Dundonald, is POSTPONED and the league's fixture list still carries it on that date. So the 29 November round is two results and not three, which is a transcription that LOOKS short: it is recorded here rather than left to be rediscovered. There is nothing to put on the site - an undated postponement is neither a result nor a match still to come - and the row returns to the fixture list the day the league gives it a new date. Barnes Stormers v Haydons Park on 6 December carries no kick-off and no ground on Full-Time (it prints 00:00 and 'Venue Unknown'), so neither is invented here.",
+ "_scorersScope": "NOT RE-READ ON 29 NOVEMBER, DELIBERATELY. The stat leaders page read that day is a DIFFERENT SCOPE from this list: it says 'Does not include County cup stats', which means it counts the league AND the two cups, while `scorers` here is league goals only and `compareScorers` reconciles it against this division's results. Established rather than assumed, from the club's own records: Ade Owolana's 12 on that page equals his 12 league-and-cup goals and not his league total, and Charlie Dunkley's 9 is his 10 less the County Cup tie. Merging the two would have put a club's scorers above the goals its table row claims and failed `npm run verify`, which runs inside Vercel's buildCommand - so the club could not have published anything. What is needed is the same page with the competition set to League Eight; until somebody reads that, this list stays as it was on 11 November and says so."
 }

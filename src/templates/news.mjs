@@ -494,10 +494,10 @@ function runStrip(rows, badges) {
     return Number(m[1]) > Number(m[2]) ? 'W' : Number(m[1]) < Number(m[2]) ? 'L' : 'D';
   };
   const WORD = { W: 'Won', D: 'Drawn', L: 'Lost' };
-  return '<div class="nw-run">'
+  return '<div class="nw-run rv">'
     + body.map((r) => {
       const o = out(r[1]);
-      return `<div class="nw-run__m${o === 'W' ? ' nw-run__m--w' : ''}" aria-hidden="true">`
+      return `<div class="nw-run__m${o === 'W' ? ' nw-run__m--w' : ''}" style="--i:${body.indexOf(r)}" aria-hidden="true">`
         + `${oppBadge(r[0], badges, 30, 30) || '<span class="nw-run__gap"></span>'}`
         + `<b class="nw-run__s">${inline(r[1] || '')}</b>`
         + `<span class="nw-run__o">${inline(r[0])}</span>`
@@ -533,6 +533,58 @@ function runStrip(rows, badges) {
    wearing 3). An involvement total collides with neither.
 
    NO RANK COLUMN. The order is the rank and the bar is the figure. */
+/* THE SEASON, MATCH BY MATCH. A table headed exactly Match, For, Against
+   becomes one column per game: goals scored above the line, goals conceded
+   below it, drawn against a shared scale so an 8-1 and a 2-1 are the shapes
+   they actually were.
+
+   A CENTRE LINE RATHER THAN TWO CHARTS. Scored and conceded are the same
+   measure in opposite directions, and stacking them as two separate charts
+   is what makes a reader do arithmetic to find the margin. On one axis the
+   margin IS the picture.
+
+   WALKOVERS CARRY NO GOALS AND SAY SO. A column of nothing beside six real
+   ones reads as a chart that failed to draw, so a row with no figures gets a
+   marked gap and the word, rather than a pair of zero bars claiming a match
+   finished goalless.
+
+   IT MOVES WITHOUT A BYTE OF JAVASCRIPT. The columns grow out of the axis on
+   `.rv` going `.is-in`, which the home script already gives every page, one
+   after another off a per-column `--i`. With the script blocked, or under
+   reduced motion, they are simply drawn. */
+const SWING_HEAD = 'match|for|against';
+function swingChart(rows) {
+  const body = rows.slice(1).filter((r) => r[0]);
+  if (!body.length) return '';
+  const num = (v) => (/^\s*-?\d+\s*$/.test(v || '') ? Number(v) : null);
+  const cells = body.map((r) => ({ who: r[0], f: num(r[1]), a: num(r[2]) }));
+  const top = Math.max(1, ...cells.flatMap((c) => [c.f || 0, c.a || 0]));
+  const pc = (v) => `${Math.round(((v || 0) / top) * 100)}%`;
+  const col = (c, i, side) => {
+    const v = side === 'f' ? c.f : c.a;
+    if (v === null) return `<span class="nw-sw__b nw-sw__b--none" style="--i:${i}"></span>`;
+    return `<span class="nw-sw__b" style="--h:${pc(v)};--i:${i}">`
+      + `<b class="nw-sw__v">${v}</b>`
+      + `<i class="nw-sw__f${v === 0 ? ' nw-sw__f--0' : ''}"></i></span>`;
+  };
+  const n = cells.length;
+  return `<div class="nw-sw rv" style="--n:${n}" aria-hidden="true">`
+    + '<p class="nw-sw__key"><span class="nw-sw__sw"></span>Scored'
+    + '<span class="nw-sw__sw nw-sw__sw--a"></span>Conceded</p>'
+    + `<div class="nw-sw__row nw-sw__row--f">${cells.map((c, i) => col(c, i, 'f')).join('')}</div>`
+    + '<div class="nw-sw__ax"></div>'
+    + `<div class="nw-sw__row nw-sw__row--a">${cells.map((c, i) => col(c, i, 'a')).join('')}</div>`
+    + `<div class="nw-sw__labs">${cells.map((c, i) => `<span class="nw-sw__lab" style="--i:${i}">`
+      + `${inline(c.who)}</span>`).join('')}</div>`
+    + '</div>'
+    + '<table class="sr-only"><thead><tr><th scope="col">Match</th>'
+    + '<th scope="col">Scored</th><th scope="col">Conceded</th></tr></thead><tbody>'
+    + cells.map((c) => `<tr><th scope="row">${inline(c.who)}</th>`
+      + `<td>${c.f === null ? 'No goals, match awarded' : c.f}</td>`
+      + `<td>${c.a === null ? 'No goals, match awarded' : c.a}</td></tr>`).join('')
+    + '</tbody></table>';
+}
+
 const INVOLVE_HEAD = 'player|goals|assists';
 function involveChart(rows) {
   const body = rows.slice(1).filter((r) => r[0]);
@@ -540,12 +592,12 @@ function involveChart(rows) {
   const top = Math.max(1, ...body.map((r) => n(r[1]) + n(r[2])));
   const pc = (v) => `${Math.round((v / top) * 100)}%`;
   const say = (v, one, many) => (v === 1 ? `1 ${one}` : `${v} ${many}`);
-  return '<div class="nw-gi">'
+  return '<div class="nw-gi rv">'
     + '<p class="nw-gi__key" aria-hidden="true"><span class="nw-gi__sw"></span>Goals'
     + '<span class="nw-gi__sw nw-gi__sw--a"></span>Assists</p>'
     + body.map((r) => {
       const g = n(r[1]); const a = n(r[2]);
-      return `<div class="nw-gi__r" style="--g:${pc(g)};--a:${pc(a)}" aria-hidden="true">`
+      return `<div class="nw-gi__r" style="--g:${pc(g)};--a:${pc(a)};--i:${body.indexOf(r)}" aria-hidden="true">`
         + `<span class="nw-gi__n">${inline(r[0])}</span><b class="nw-gi__v">${g + a}</b>`
         + '<span class="nw-gi__t"><i class="nw-gi__g"></i><i class="nw-gi__a"></i></span>'
         + `<span class="nw-gi__d">${say(g, 'goal', 'goals')}, ${say(a, 'assist', 'assists')}</span></div>`;
@@ -573,6 +625,7 @@ function table(lines, opts = {}) {
   const headKey = rows[0].map((c) => c.trim().toLowerCase()).join('|');
   if (opts.badges && headKey === LEAGUE_HEAD) return leagueTable(rows, opts.badges);
   if (headKey === INVOLVE_HEAD) return involveChart(rows);
+  if (headKey === SWING_HEAD) return swingChart(rows);
   if (opts.badges && headKey === RUN_HEAD) return runStrip(rows, opts.badges);
   const width = Math.max(...rows.map((r) => r.length));
   const full = (r) => [...r, ...Array(width - r.length).fill('')];

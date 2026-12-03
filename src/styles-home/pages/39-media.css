@@ -640,3 +640,147 @@ html.js .nw-card[hidden]{display: none;}
   color: var(--ink-2); text-wrap: balance;
 }
 .nw-run__v{font-family: var(--ui); font-size: 11px; color: var(--ink-3);}
+
+
+/* THE SEASON, MATCH BY MATCH (`swingChart` in news.mjs). One column per game
+   off a shared centre line: scored above it, conceded below, both to one
+   scale, so the depth of a column IS the margin and a reader does no
+   arithmetic. Four grids of `--n` equal tracks, which is what keeps the
+   figures, the bars and the labels in column with each other without a
+   measurement anywhere. */
+.nw-sw{
+  display: grid; gap: 0; margin: 16px 0 20px;
+  --sw-h: clamp(56px, 9vw, 86px);
+}
+.nw-sw__key{
+  display: flex; align-items: center; gap: 7px; margin: 0 0 10px;
+  font-family: var(--ui); font-size: 12.5px; color: var(--ink-3);
+}
+.nw-sw__key .nw-sw__sw + .nw-sw__sw{margin-inline-start: 11px;}
+.nw-sw__sw{width: 13px; height: 7px; border-radius: 999px; background: var(--volt); flex: none;}
+.nw-sw__sw--a{background: var(--ink-3); opacity: 0.5;}
+.nw-sw__row, .nw-sw__labs{
+  display: grid; grid-template-columns: repeat(var(--n, 6), 1fr);
+  gap: clamp(3px, 0.8vw, 7px);
+}
+/* THE ROW'S HEIGHT IS THE SCALE, so it has to be DEFINITE: a percentage
+   resolves against nothing inside an auto-sized track, and a bar asking for
+   100% of an indefinite parent silently falls back to its own floor, which
+   draws every match as a 3px stub. `content-box` is what keeps `--sw-h` the
+   space the bars are measured in while the padding holds the figures. */
+.nw-sw__row{
+  box-sizing: content-box; height: var(--sw-h);
+  align-items: end; padding-top: 22px;
+}
+.nw-sw__row--a{align-items: start; padding: 0 0 22px;}
+.nw-sw__ax{height: 1px; background: var(--line-d); margin: 0;}
+.nw-sw__b{position: relative; height: 100%; min-width: 0;}
+.nw-sw__v{
+  position: absolute; left: 50%; translate: -50% 0;
+  bottom: calc(var(--h, 0%) + 4px);
+  font-family: var(--display); font-weight: 600;
+  font-size: clamp(13px, 1.8vw, 17px); line-height: 1; letter-spacing: -0.02em;
+  color: var(--volt-text, var(--volt)); font-variant-numeric: tabular-nums;
+  font-variation-settings: 'wdth' var(--wide-num, 100);
+}
+.nw-sw__row--a .nw-sw__v{
+  bottom: auto; top: calc(var(--h, 0%) + 4px); color: var(--ink-3);
+}
+.nw-sw__f{
+  position: absolute; bottom: 0; left: 50%; translate: -50% 0;
+  width: 100%; max-width: 34px; height: var(--h, 0%); min-height: 3px;
+  border-radius: 3px 3px 0 0; background: var(--volt);
+}
+.nw-sw__row--a .nw-sw__f{
+  bottom: auto; top: 0; border-radius: 0 0 3px 3px;
+  background: var(--ink-3); opacity: 0.5;
+}
+/* The 3px floor is so a single goal is visible. A nought is not a small
+   number, so it draws nothing and the figure sits on the axis. */
+.nw-sw__f--0{min-height: 0;}
+/* A walkover carries no goals, so the column is a marked gap rather than a
+   pair of noughts claiming a match finished goalless. */
+/* DRAWN UP THE COLUMN, NOT ALONG THE AXIS. A dash lying on the axis is
+   invisible against the axis, which is a gap nobody can see: a dashed stroke
+   standing where the bar would have been is the one that reads as a column
+   that is not there. */
+.nw-sw__b--none::after{
+  content: ''; position: absolute; bottom: 0; left: 50%; translate: -50% 0;
+  width: 0; height: 26px; border-left: 1px dashed var(--ink-3); opacity: 0.55;
+}
+.nw-sw__row--a .nw-sw__b--none::after{bottom: auto; top: 0;}
+.nw-sw__labs{margin-top: 2px;}
+/* `anywhere` breaks a word the moment it is a pixel too wide and leaves no
+   hyphen behind, so a 44px column on a phone printed "Brockwel / l Violets",
+   which reads as a typo. `break-word` breaks only what genuinely cannot fit
+   and lets `hyphens` mark it as a break. */
+.nw-sw__lab{
+  font-family: var(--ui); font-size: clamp(9.5px, 1.2vw, 11.5px); line-height: 1.2;
+  color: var(--ink-3); text-align: center; min-width: 0;
+  overflow-wrap: break-word; hyphens: auto;
+}
+
+
+/* THEY MOVE, AND NOT ONE BYTE OF IT IS JAVASCRIPT. `sa.js` has 92 bytes left
+   of its ceiling, so every one of these rides `.rv` going `.is-in`, which the
+   home script already does on every page of the site. Scoped under `html.js`
+   for the site's own rule: with the script blocked, or where the observer
+   never fires, the chart is simply drawn.
+
+   TRANSFORM AND OPACITY ONLY. A bar growing by its `height` would lay the
+   whole band out again on every frame of six columns at once; `scaleY` off
+   the axis is one composited layer. */
+html.js .nw-sw .nw-sw__f,
+html.js .nw-sw .nw-sw__b--none::after{
+  transform: scaleY(0.02); transform-origin: bottom;
+  transition: transform .62s cubic-bezier(.2,.85,.25,1) calc(var(--i, 0) * 55ms);
+}
+html.js .nw-sw .nw-sw__row--a .nw-sw__f,
+html.js .nw-sw .nw-sw__row--a .nw-sw__b--none::after{transform-origin: top;}
+html.js .nw-sw.is-in .nw-sw__f,
+html.js .nw-sw.is-in .nw-sw__b--none::after{transform: scaleY(1);}
+html.js .nw-sw .nw-sw__v,
+html.js .nw-sw .nw-sw__lab{
+  opacity: 0; transform: translateY(4px);
+  transition: opacity .45s ease calc(140ms + var(--i, 0) * 55ms),
+              transform .45s ease calc(140ms + var(--i, 0) * 55ms);
+}
+html.js .nw-sw.is-in .nw-sw__v,
+html.js .nw-sw.is-in .nw-sw__lab{opacity: 1; transform: none;}
+
+/* The involvement bars grow out of their own track, left to right, the
+   assists following the goals they sit beside rather than arriving with them:
+   the pair is the point, so the eye should see it as two things. */
+html.js .nw-gi .nw-gi__g,
+html.js .nw-gi .nw-gi__a{
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .7s cubic-bezier(.2,.85,.25,1) calc(var(--i, 0) * 90ms);
+}
+html.js .nw-gi .nw-gi__a{transition-delay: calc(140ms + var(--i, 0) * 90ms);}
+html.js .nw-gi.is-in .nw-gi__g,
+html.js .nw-gi.is-in .nw-gi__a{transform: scaleX(1);}
+html.js .nw-gi .nw-gi__v{
+  opacity: 0; transition: opacity .5s ease calc(var(--i, 0) * 90ms);
+}
+html.js .nw-gi.is-in .nw-gi__v{opacity: 1;}
+
+/* The results arrive in the order they were played, which is the one thing a
+   run of six tiles has to say. */
+html.js .nw-run .nw-run__m{
+  opacity: 0; transform: translateY(9px) scale(.97);
+  transition: opacity .5s ease calc(var(--i, 0) * 75ms),
+              transform .5s cubic-bezier(.2,.85,.25,1) calc(var(--i, 0) * 75ms);
+}
+html.js .nw-run.is-in .nw-run__m{opacity: 1; transform: none;}
+
+/* A REST, NOT A SLOWER VERSION. The script adds `is-in` immediately under
+   reduced motion, so these would land anyway; stating the final value with no
+   transition is what guarantees nothing animates at all. */
+@media (prefers-reduced-motion: reduce){
+  html.js .nw-sw .nw-sw__f, html.js .nw-sw .nw-sw__b--none,
+  html.js .nw-sw .nw-sw__v, html.js .nw-sw .nw-sw__lab,
+  html.js .nw-gi .nw-gi__g, html.js .nw-gi .nw-gi__a,
+  html.js .nw-gi .nw-gi__v, html.js .nw-run .nw-run__m{
+    transform: none; opacity: 1; transition: none;
+  }
+}

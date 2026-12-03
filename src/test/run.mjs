@@ -9008,9 +9008,9 @@ check('outbound links are https and safely targeted', badOutbound.length === 0,
       + '\n| B | 1 | 4 |\n| C | 1 | 0 |';
     const gi = ab(involveText);
     check('a goals-and-assists chart prints the total and sizes both segments against the leader',
-      /<div class="nw-gi">/.test(gi)
-        && /<div class="nw-gi__r" style="--g:80%;--a:20%"[\s\S]{0,120}<b class="nw-gi__v">10<\/b>/.test(gi)
-        && /<div class="nw-gi__r" style="--g:10%;--a:40%"[\s\S]{0,120}<b class="nw-gi__v">5<\/b>/.test(gi)
+      /<div class="nw-gi rv">/.test(gi)
+        && /<div class="nw-gi__r" style="--g:80%;--a:20%;--i:0"[\s\S]{0,120}<b class="nw-gi__v">10<\/b>/.test(gi)
+        && /<div class="nw-gi__r" style="--g:10%;--a:40%;--i:1"[\s\S]{0,120}<b class="nw-gi__v">5<\/b>/.test(gi)
         && /<table class="sr-only">[\s\S]*<th scope="row">A<\/th><td>10<\/td><td>8<\/td><td>2<\/td>/.test(gi), gi.slice(0, 400));
     check('a goals-and-assists chart says the split in words, singular where it is one',
       /<span class="nw-gi__d">8 goals, 2 assists<\/span>/.test(gi)
@@ -9018,6 +9018,55 @@ check('outbound links are https and safely targeted', badOutbound.length === 0,
         && /<span class="nw-gi__d">1 goal, 0 assists<\/span>/.test(gi), gi.slice(0, 600));
     check('a goals-and-assists chart prints no rank numeral beside a name',
       !/nw-gi__n">\s*\d/.test(gi), gi.slice(0, 300));
+    /* THE SEASON MATCH BY MATCH. Two measures off one centre line, so the
+       questions are the ones a single chart could not get wrong by accident:
+       every column is scaled against the DEEPEST figure on the chart rather
+       than against its own row, the two rows hold the same number of columns
+       as the labels (or the bars and the names they belong to part company),
+       and a row with no figures is a marked gap rather than a pair of noughts
+       claiming a match finished goalless. */
+    const swText = '| Match | For | Against |\n|---|---|---|\n| Haydons Park | 8 | 1 |'
+      + '\n| Junction Elite | 3 | 0 |\n| Brockwell, awarded | w/o | w/o |';
+    const sw = ab(swText);
+    check('a swing chart scales every column against the deepest figure on the chart',
+      /<div class="nw-sw rv" style="--n:3"/.test(sw)
+        && /<span class="nw-sw__b" style="--h:100%;--i:0"[\s\S]{0,80}<b class="nw-sw__v">8<\/b>/.test(sw)
+        && /<span class="nw-sw__b" style="--h:38%;--i:1"[\s\S]{0,80}<b class="nw-sw__v">3<\/b>/.test(sw)
+        /* conceded is on the same scale, so a 1 beside an 8 is an eighth of it */
+        && /<span class="nw-sw__b" style="--h:13%;--i:0"[\s\S]{0,80}<b class="nw-sw__v">1<\/b>/.test(sw),
+      sw.slice(0, 500));
+    check('a swing chart gives a row with no figures a marked gap, never two noughts',
+      (sw.match(/nw-sw__b--none/g) || []).length === 2
+        && !/<b class="nw-sw__v">0<\/b>[\s\S]{0,40}awarded/.test(sw)
+        && /<td>No goals, match awarded<\/td>/.test(sw), sw.slice(0, 600));
+    check('a swing chart holds as many labels as it holds columns',
+      (sw.match(/class="nw-sw__lab"/g) || []).length === 3
+        /* two rows of three columns, the awarded match taking a cell in each */
+        && (sw.match(/class="nw-sw__b[ "]/g) || []).length === 6
+        && (sw.match(/class="nw-sw__row/g) || []).length === 2, sw.slice(0, 300));
+    /* AND IT MOVES ON A HOOK THE SHIPPED SCRIPT ACTUALLY GIVES. `sa.js` has
+       92 bytes left of its ceiling, so every one of these animates off `.rv`
+       going `.is-in`, which `10-home.js` observes on every page. A band that
+       hid itself behind a class nothing ever adds is a chart drawn at nought
+       opacity for good, which this repository has shipped once already. So
+       the question is asked of the SHEET: a rule that hides one of these
+       must hang off a class the script hands out. */
+    {
+      const media = fs.readFileSync(path.join(ROOT, 'p-media.css'), 'utf8');
+      const hooks = /\.rv|\.is-in/;
+      const hidden = [/html\.js \.nw-sw/, /html\.js \.nw-gi/, /html\.js \.nw-run/];
+      check('every article chart animates off a class the shipped script adds',
+        hidden.every((re) => re.test(media))
+          && hooks.test(media)
+          && /nw-sw\.is-in/.test(media) && /nw-gi\.is-in/.test(media)
+          && /nw-run\.is-in/.test(media)
+          /* and it rests rather than running slower */
+          && /prefers-reduced-motion: reduce/.test(media),
+        media.length);
+      check('article chart movement is composited only, never a layout property',
+        !/html\.js \.nw-(sw|gi|run)[^{]*\{[^}]*(?:^|[;{\s])(?:height|width|top|left|margin)\s*:/m.test(media),
+        'a reveal animating a layout property lays the band out again on every frame');
+    }
     /* THE RESULTS STRIP. The outcome is DERIVED from the score, so the check
        that matters is the one a strip of six wins cannot ask: give it a draw
        and a defeat and watch them lose the accent the win keeps. A score that

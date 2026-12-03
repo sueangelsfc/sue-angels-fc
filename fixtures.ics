@@ -21,4 +21,18 @@ URL:https://www.suesangelsfc.co.uk/fixtures.html
 STATUS:CONFIRMED
 TRANSP:OPAQUE
 END:VEVENT
+BEGIN:VEVENT
+UID:f20261213-haydons@suesangelsfc.co.uk
+DTSTAMP:20261213T000000Z
+SEQUENCE:0
+DTSTART:20261213T103000Z
+DURATION:PT2H
+SUMMARY:Haydons Park v Sue's Angels FC
+LOCATION:Nursery Road Playing Fields
+DESCRIPTION:League Eight · Away · https://www.suesangelsfc.co.uk/fixtures
+ .html
+URL:https://www.suesangelsfc.co.uk/fixtures.html
+STATUS:CONFIRMED
+TRANSP:OPAQUE
+END:VEVENT
 END:VCALENDAR

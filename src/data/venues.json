@@ -33,6 +33,8 @@
   "DUNDONALD RECREATION GROUND Pitch 2": "Dundonald Recreation Ground",
   "Dulwich Park, Pitch 1": "Dulwich Park",
   "Dundonald Recreation Ground, Pitch 2": "Dundonald Recreation Ground",
+  "NURSERY ROAD PLAYING FIELDS Pitch 3": "Nursery Road Playing Fields",
+  "Nursery Road Playing Fields, Pitch 3": "Nursery Road Playing Fields",
   "Meadhurst Sports Clun": "Meadhurst Sports Club",
   "Prince Georges Playing Fields": "Prince George’s Playing Fields",
   "Tattenham Rovers Tattenham Rovers": "Tattenham Rovers",
@@ -54,7 +56,8 @@
   "Woking Veterans Sundays",
   "Richardson Evans Memorial Playing Fields",
   "Dulwich Park",
-  "Dundonald Recreation Ground"
+  "Dundonald Recreation Ground",
+  "Nursery Road Playing Fields"
  ],
  "_notGroundsNote": [
   "TWO OF THE NAMES IN `known` ARE NOT GROUNDS. They are the opponent's",

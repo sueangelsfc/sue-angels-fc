@@ -618,7 +618,7 @@
    "date": "06 Dec 26",
    "home": "Barnes Stormers FC",
    "away": "Haydons Park",
-   "venue": "Venue to be confirmed"
+   "venue": "Barn Elms Sports Centre"
   },
   {
    "iso": "2026-12-06",
@@ -635,6 +635,30 @@
    "home": "Brockwell Violets FC",
    "away": "Three Little Birds FC",
    "venue": "Clapham Common, Pitch 8"
+  },
+  {
+   "iso": "2026-12-13",
+   "date": "13 Dec 26",
+   "kick": "10:30",
+   "home": "Brockwell Violets FC",
+   "away": "TSM Rovers",
+   "venue": "Clapham Common, Pitch 9"
+  },
+  {
+   "iso": "2026-12-13",
+   "date": "13 Dec 26",
+   "kick": "10:30",
+   "home": "Haydons Park",
+   "away": "Sue's Angels FC",
+   "venue": "Nursery Road Playing Fields, Pitch 3"
+  },
+  {
+   "iso": "2026-12-13",
+   "date": "13 Dec 26",
+   "kick": "10:30",
+   "home": "Three Little Birds FC",
+   "away": "Barnes Stormers FC",
+   "venue": "Dundonald Recreation Ground, Pitch 2"
   }
  ],
  "_cancelledNote": "Mousa Mountain FC folded on 17 October 2026 and the league confirmed their removal from League Eight. They are out of `table` and out of `clubs`, and the 18 October fixture against them is cancelled in src/data/fixture-cancellations.json, which is what removes the club's own copy of it from the database. No points were awarded to anyone for the cancelled fixtures. The division is nine clubs now, so the published results and the derived table are reconciled over nine. Pure Football FC 1st Team collapsed on 25 October 2026 and were removed in turn: they are out of `table`, `clubs`, `results` and `fixtures`, and because their three played matches were EXPUNGED rather than left standing, Brockwell Violets, TSM Rovers and Bristol City all lost the record of a match they had played. Brockwell go 12 points to 9, TSM 6 to 3, Bristol City 4 to 3 - a draw taken away, not a win, which is why they drop a point rather than three. The division is eight clubs and the derived table reconciles over eight.",
@@ -702,7 +726,7 @@
   "note": "Have not played since 4 October and were reported to have collapsed on 25 October. The league expunged their results once and put them back; if they are expunged again, these are the standings the division is left with."
  },
  "_atRiskNote": "A SECOND TABLE ON THE LEAGUE PAGE ONLY, and it is a what-if, never the record. `table` stays exactly what Full-Time prints. This names the clubs whose results the league has already struck off once and may strike off again, and the page derives the standings without them from the division's own results. It is drawn nowhere else: the front page and the programme publish the league's table and nothing else. Empty the list and the second table disappears with no code change.",
- "fixturesAsOf": "2026-12-06",
+ "fixturesAsOf": "2026-12-13",
  "_postponed": "Three Little Birds FC v TSM Rovers, 29 November 2026 at Dundonald, is POSTPONED and the league's fixture list still carries it on that date. So the 29 November round is two results and not three, which is a transcription that LOOKS short: it is recorded here rather than left to be rediscovered. There is nothing to put on the site - an undated postponement is neither a result nor a match still to come - and the row returns to the fixture list the day the league gives it a new date. Barnes Stormers v Haydons Park on 6 December carries no kick-off and no ground on Full-Time (it prints 00:00 and 'Venue Unknown'), so neither is invented here.",
  "_scorersScope": "NOT RE-READ ON 29 NOVEMBER, DELIBERATELY. The stat leaders page read that day is a DIFFERENT SCOPE from this list: it says 'Does not include County cup stats', which means it counts the league AND the two cups, while `scorers` here is league goals only and `compareScorers` reconciles it against this division's results. Established rather than assumed, from the club's own records: Ade Owolana's 12 on that page equals his 12 league-and-cup goals and not his league total, and Charlie Dunkley's 9 is his 10 less the County Cup tie. Merging the two would have put a club's scorers above the goals its table row claims and failed `npm run verify`, which runs inside Vercel's buildCommand - so the club could not have published anything. What is needed is the same page with the competition set to League Eight; until somebody reads that, this list stays as it was on 11 November and says so."
 }

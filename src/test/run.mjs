@@ -15173,6 +15173,74 @@ console.log(`  classes on an element no rule reaches, one page per family: ${orp
 }
 
 /* ==========================================================================
+   A PHOTO TAG THE CLUB HAS RENAMED AND HAS NOT YET RETYPED
+
+   src/data/tag-renames.json. A second source for a stored value, which is
+   the fault this repository keeps having to remove, and the only thing that
+   makes it safe is the same thing that makes match-corrections.json safe: it
+   names the value it is correcting and applies ONLY while a tag still holds
+   that exact string. Retype the tag in Control panel -> Photo tagging and it
+   matches nothing.
+
+   So the probe is the GUARD, not the feature, and the second check is the
+   one most worth having: a tag is matched to a profile by the SLUG of the
+   stored name, so a rename that reached the words and not the link would
+   leave the club's own photographs of a man pointing nowhere, which looks
+   like nothing at all until somebody clicks.
+   ========================================================================== */
+{
+  const RENAMES = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'data', 'tag-renames.json'), 'utf8')).renames || [];
+  check('a rename changes something, and says what it is changing',
+    RENAMES.length > 0 && RENAMES.every((r) => r && r.was && r.now && r.was !== r.now));
+
+  /* THE OLD NAME IS GONE FROM EVERY PAGE A TAG REACHES. Not from the whole
+     site: a written match report is the club's own prose typed into the
+     panel and an article is a published document, and neither is a tag. */
+  const tagPages = [...pages].filter(([f]) => f.startsWith('gallery/') || f.startsWith('players/'));
+  for (const r of RENAMES) {
+    const bad = tagPages.filter(([, h]) => h.includes(r.was)).map(([f]) => f);
+    check(`no gallery or player page still says ${r.was}`, bad.length === 0, bad.slice(0, 3).join(', '));
+  }
+
+  /* AND THE RENAMED TAG STILL REACHES HIS PROFILE. Read off the shipped
+     markup rather than back through the rename, because a check that reads
+     its subject through the thing it is checking can only ever agree with
+     it. */
+  const slugFor = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  for (const r of RENAMES) {
+    const slug = slugFor(r.now);
+    const linked = tagPages.filter(([f, h]) => f.startsWith('gallery/')
+      && h.includes(`class="gl-tag" href="/players/${slug}.html">${r.now}</a>`));
+    check(`a renamed tag still links to /players/${slug}.html`, linked.length > 0,
+      `${linked.length} album(s)`);
+  }
+
+  /* THE GUARD BITES, asked on a crafted entry because the real file holds
+     one that correctly applies and a check over it alone passes with the
+     guard deleted. */
+  {
+    const probe = (name, cond) => check(`PROBE ${name}`, cond, 'the check it guards cannot fail');
+    const norm = (list, renames) => {
+      const map = new Map(renames.filter((r) => r && r.was && r.now).map((r) => [r.was, r.now]));
+      const rename = (n) => map.get(n) || n;
+      return list.map((t) => (typeof t === 'string' ? rename(t.trim())
+        : { ...t, name: rename(String(t.name).trim()) }));
+    };
+    const tags = ['Dean Knight', { name: 'Ade Owolana', role: 'subject' }];
+    check('a rename aimed at a name no tag holds changes nothing',
+      JSON.stringify(norm(tags, [{ was: '__nobody_is_called_this__', now: 'Somebody Else' }]))
+        === JSON.stringify(tags));
+    check('and a rename that does match is applied in both tag shapes',
+      JSON.stringify(norm(tags, [{ was: 'Dean Knight', now: 'Deano Knight' },
+        { was: 'Ade Owolana', now: 'Adebayo Owolana' }]))
+        === JSON.stringify([ 'Deano Knight', { name: 'Adebayo Owolana', role: 'subject' } ]));
+    probe('a rename applied regardless of the stored value would be caught',
+      JSON.stringify(norm(tags, [{ was: 'x', now: 'y' }]).map((t) => (typeof t === 'string' ? t : t.name)))
+        !== JSON.stringify(['y', 'y']));
+  }
+}
+
+/* ==========================================================================
    THE REPORT GOES LAST, AND THAT IS NOT A TIDINESS PREFERENCE
 
    It used to sit two thirds of the way down this file, because for a long

@@ -1627,14 +1627,39 @@ export function buildDataset(overrides = {}) {
      Nothing has to be filled in. A tag upgraded from a string to an object
      with role 'subject' immediately becomes eligible; until then the site
      behaves exactly as it does now. */
+  /* A NAME THE CLUB HAS CHANGED AND NOT YET RETYPED (src/data/tag-renames.json).
+     Photo tags live in the gallery table, which cannot be written from a
+     developer machine - an anonymous write is refused with 42501, the posture
+     working as designed - so renaming a player in the squad record would
+     otherwise leave him captioned with his old name under every photograph he
+     is in. Worse than the words: a tag is matched to a profile by the SLUG of
+     the stored name, in tagLinks() and in playerPhotos below, so his tags
+     would quietly stop reaching his own page.
+
+     Applied HERE because normaliseTag is the one gate every tag passes
+     through before anything reads it - the album pages, the player page
+     captions, the "who else is in the frame" list and the slug matching all
+     come through this function, and fixing it in one reader would have left
+     the others disagreeing.
+
+     IT RETIRES ITSELF, which is the only reason a second source for a stored
+     value is safe. An entry names the value it is correcting, in `was`, and
+     applies only while a tag still holds that exact string: retype the tag in
+     Control panel -> Photo tagging and it matches nothing, so it cannot drift,
+     cannot fight the panel, and forgetting to delete it costs nothing. Same
+     device as match-corrections.json. */
+  const tagRenames = new Map((read('tag-renames.json').renames || [])
+    .filter((r) => r && r.was && r.now).map((r) => [r.was, r.now]));
+  const renameTag = (n) => tagRenames.get(n) || n;
+
   const normaliseTag = (t) => {
-    if (typeof t === 'string') return t.trim() ? { name: t.trim(), role: 'present' } : null;
+    if (typeof t === 'string') return t.trim() ? { name: renameTag(t.trim()), role: 'present' } : null;
     if (!t || typeof t !== 'object' || !t.name) return null;
     const focus = Array.isArray(t.focus) && t.focus.length === 2
       ? [Number(t.focus[0]), Number(t.focus[1])].map((n) => (Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : 50))
       : null;
     return {
-      name: String(t.name).trim(),
+      name: renameTag(String(t.name).trim()),
       role: t.role === 'subject' ? 'subject' : 'present',
       focus,
       rating: Number.isFinite(Number(t.rating)) ? Math.min(5, Math.max(1, Number(t.rating))) : null,
@@ -1721,7 +1746,11 @@ export function buildDataset(overrides = {}) {
       src: d.src || '',
       photos: d.photos || [],
       photoCount: (d.photos || []).length,
-      tags: d.tags || [],
+      /* The ALBUM's own tag list, a separate field from photoTags and one
+         normaliseTag never sees, so the rename has to be applied here too.
+         Either shape, because both are in the database. */
+      tags: (d.tags || []).map((t) => (typeof t === 'string' ? renameTag(t)
+        : (t && t.name ? { ...t, name: renameTag(String(t.name)) } : t))),
       photographer: d.photographer || '',
       date: d.date || '',
       homeBadge: d.homeBadge || '',

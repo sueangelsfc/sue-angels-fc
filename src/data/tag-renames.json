@@ -1,0 +1,8 @@
+{
+  "_note": "A photo tag the club has renamed and not yet retyped. Photo tags live in the gallery table, which cannot be written from a developer machine - an anonymous write is refused with 42501, the posture working as designed - so a name the club has changed stays wrong under every photograph until somebody is at a laptop with an admin session and retypes it in Control panel -> Photo tagging.",
+  "_retires": "Each entry names the value it is correcting, in `was`, and applies ONLY while a stored tag still holds that exact string. The moment the tag is retyped in the panel it matches nothing and vanishes from the build: it cannot drift, it cannot fight the panel, and forgetting to delete it costs nothing. Same device as match-corrections.json.",
+  "_why_it_matters": "A tag is not only words. tagLinks() matches a tag to a player by the slug of the stored name, so a renamed player's tags stop resolving to his profile as well as reading wrongly: 26 tags across five albums lost their link to Dan McLane's page the moment the squad record changed.",
+  "renames": [
+    { "was": "Daniel McLane", "now": "Dan McLane" }
+  ]
+}

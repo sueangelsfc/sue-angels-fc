@@ -273,7 +273,12 @@ export function sponsors(d) {
   const seasonPlayers = (registered.players || []).filter((r) => r && r.name && r.sponsorship !== false)
     .map((r) => {
       const p = r.num != null ? squadByNum.get(String(r.num)) : null;
-      return { name: r.name, num: p ? p.num : null, slug: p ? p.slug : null, position: r.position || (p && p.position) || '' };
+      // The registration list decides WHO is in the squad; the squad record
+      // decides what he is CALLED. Printing the registered spelling beside a
+      // profile that says something else is two pages disagreeing about one
+      // man - the club registers Dan McLane as Daniel. A registered name with
+      // no record keeps its own, because there is nothing else to use.
+      return { name: (p && p.name) || r.name, num: p ? p.num : null, slug: p ? p.slug : null, position: r.position || (p && p.position) || '' };
     });
   const playersBand = seasonPlayers.length ? `<section class="sec sp-season" id="player-sponsorship" aria-labelledby="sp-season-h">
       <div class="wrap">

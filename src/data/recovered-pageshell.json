@@ -135,7 +135,7 @@
     {
       "num": 25,
       "last": "McLane",
-      "first": "Daniel",
+      "first": "Dan",
       "gk": false
     },
     {
@@ -887,7 +887,7 @@
       },
       {
         "pos": 9,
-        "name": "Daniel McLane",
+        "name": "Dan McLane",
         "club": "Sue's Angels FC",
         "g": 9,
         "a": 20,
@@ -1920,10 +1920,10 @@
       "clubCaptainPlayerId": 10,
       "clubCaptainName": "Jim El Bayati",
       "viceCaptainPlayerId": 25,
-      "viceCaptainName": "Daniel McLane",
+      "viceCaptainName": "Dan McLane",
       "thirdChoiceCaptainPlayerId": 2,
       "thirdChoiceCaptainName": "Andrew Allen",
-      "note": "Jim El Bayati served as club captain, supported by vice-captain Daniel McLane and third-choice captain Andrew Allen.",
+      "note": "Jim El Bayati served as club captain, supported by vice-captain Dan McLane and third-choice captain Andrew Allen.",
       "isDefault": true
     },
     {

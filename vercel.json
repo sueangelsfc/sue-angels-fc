@@ -245,6 +245,16 @@
       "permanent": true
     },
     {
+      "source": "/players/daniel-mclane.html",
+      "destination": "/players/dan-mclane.html",
+      "permanent": true
+    },
+    {
+      "source": "/players/daniel-mclane",
+      "destination": "/players/dan-mclane.html",
+      "permanent": true
+    },
+    {
       "source": "/news/angels-at-home-to-the-station-in-the-county-cup.html",
       "destination": "/news/back-at-the-reeves-and-back-in-the-county-cup.html",
       "permanent": true

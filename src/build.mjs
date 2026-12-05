@@ -1771,7 +1771,7 @@ for (const g of (groupLive('gallery') ? d.galleries : [])) {
 if (isLive('quiz.html')) {
   const quizOut = quiz(d);
   write('quiz.html', page({
-    title: `How well do you know ${quizOut.season}? · ${CLUB.name}`,
+    title: `Club trivia: how well do you know ${quizOut.season}? · ${CLUB.name}`,
     description: `Fifteen questions about ${CLUB.name}'s ${quizOut.season} season, counted from the club's own record. Answer as you go and see how well you know the Angels.`,
     path: '/quiz.html',
     body: quizOut.body,
@@ -1788,7 +1788,15 @@ if (isLive('quiz.html')) {
     assetV: homeV,
     jsV: assetV,
   }));
-  cat('/quiz.html', 'The quiz', 'main');
+  /* NAMED CLUB TRIVIA, AND THE ADDRESS STAYS /quiz.html. The club named the
+     section after the page went live, was indexed and was sent to IndexNow;
+     moving the address now would cost a permanent redirect in vercel.json to
+     buy nothing a reader can see, because nobody types a path. The label is
+     what the site says and the path is what it answers to, and they are
+     allowed to differ - /search.html is headed "Find anything" for the same
+     reason. One name, in `NAV`, the footer and here, so the nav, the footer
+     and the site index cannot drift. */
+  cat('/quiz.html', 'Club trivia', 'main');
 }
 
 /* ---- THE INDEX, WHICH IS THE LAST PAGE WRITTEN -------------------------

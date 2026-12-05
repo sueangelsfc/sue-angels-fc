@@ -75,11 +75,18 @@ export function quiz(d) {
      empty dataset the build renders on purpose. */
   const ask = Math.min(ASK, bank.length);
 
-  /* ---- 01 THE INVITATION ---------------------------------------------- */
+  /* ---- 01 THE INVITATION ----------------------------------------------
+     THE SECTION IS CALLED CLUB TRIVIA and the page is still /quiz.html. The
+     club named it after the page was live, indexed and sent to IndexNow, so
+     moving the address would buy a permanent redirect and nothing a reader
+     can see. The name lives in `NAV`, the footer and the build's catalogue
+     entry; this eyebrow and the rail say it too, because a reader who
+     clicked Club trivia and landed on a page that never uses the words has
+     no way of knowing they arrived. */
   const hero = `<section class="sec qz-hero" aria-labelledby="qz-h">
       <div class="wrap">
         <p class="eyebrow"><i class="eyebrow__dash" aria-hidden="true"></i>
-          ${esc(season)} · ${esc(String(bank.length))} questions, none of them typed</p>
+          Club trivia · ${esc(season)}</p>
         <h1 class="qz-hero__title" id="qz-h">How well do you know
           <span class="volt">this season?</span></h1>
         <p class="qz-hero__lede">Every question here is counted from the club's own record, and so is
@@ -264,7 +271,7 @@ export function quiz(d) {
 
   const list = `<section class="sec qz" aria-labelledby="qz-lh" data-qz>
       <div class="wrap wrap--narrow">
-        ${rail(2, 'The quiz')}
+        ${rail(2, 'Club trivia')}
         ${/* Two headings, one shown. The second is the true one once the
              player has taken over and the list below it has gone. */''}
         <h2 class="h2" id="qz-lh"><span class="qz__h--static">Every question, and every

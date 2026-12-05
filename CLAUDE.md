@@ -31,8 +31,9 @@ src/
   admin/05-record.js  does a match record add up? asked by the form AND the dashboard
   admin/*.js          the panel shell and its light modules -> control.js
   admin/lazy/*.js     one module per file, fetched when its panel is first opened
+  quiz/quiz.js        the quiz page's own player, linked by quiz.html alone
   data/               recovered evidence + runtime config
-  test/run.mjs        5,813-check suite against the generated output
+  test/run.mjs        5,907-check suite against the generated output
   test/dom.mjs        a small, strict DOM that throws rather than guessing
   test/panel-render.mjs  the panel, rendered, and asked what came out
 ```
@@ -2900,6 +2901,130 @@ the site knows; and the address was the literal **"London" on every match at
 every ground**, which is a fact about none of them. A **neutral ground** still
 names two sides and claims neither was at home.
 
+### A quiz the club's own record sets
+
+`/quiz.html`, `src/lib/quiz-bank.mjs`, `src/templates/quiz.mjs`,
+`src/quiz/quiz.js`, band `50-quiz.css`. Fifteen questions about this season,
+answered one at a time, with **every answer at the end and not one of them
+before it** - the club's decision, and three separate things rather than one.
+
+- **A verdict removed while a running score stayed would have moved the
+  marking, not removed it.** "4 right" above the question card is the answer
+  to the question just left, and the progress strip telling a right segment
+  from a wrong one is the whole marking in a bar two inches further up. The
+  verdict line, the score, the streak and the two strip states all went; one
+  filled state is left and it says how many, never how.
+- **So a pick is changeable until Next is pressed.** Committing the instant a
+  button goes down is only defensible when the reader is told something in
+  exchange; with nothing said, a mis-tap is a question thrown away for no
+  reason. The options stay enabled, all four carry `aria-pressed`, and focus
+  stays on the chosen one rather than jumping to Next - moving it would take
+  away the very keys that let them change their mind.
+- **The end screen reviews every question, not the misses.** It was "The ones
+  that got away", which was the right shape while each question had been
+  marked on the card a moment earlier. It is now the only place any answer is
+  given at all, so four rows after a fifteen-question quiz would withhold
+  eleven answers from somebody who has just earned them.
+- **The press is announced and not printed.** The chosen option fills, its
+  mark reads *Chosen*, and Next appears, so a fourth sentence saying "Answer
+  recorded" under them is the same fact a fourth time - the correction this
+  file already made to an interview printing its own length three ways. It is
+  clipped rather than deleted, because none of those three reaches a reader
+  who cannot see the card and a changed `aria-pressed` on one of four buttons
+  in a group is not reliably announced; clipped rather than `display:none`,
+  because a hidden live region is announced by nothing.
+- **AND IT IS PLAYED IN A BROWSER, because nothing static can ask this.** The
+  suite can ask whether the markup still ships a verdict element and whether
+  the stylesheet still has a rule that could draw an option orange for being
+  right; it cannot ask whether, after a press, the page actually says nothing.
+  `npm run visual` plays fifteen questions, answers two of every three wrong
+  on purpose so the review holds both kinds, reads the answers **off the
+  shipped list rather than out of the player** - a drive that read them
+  through the thing it is driving could only ever agree with it - changes its
+  mind on the first question, and reads the end screen back row by row. Three
+  probes: marking the right answer on the card, reviewing only the misses
+  (which comes back with ten healthy-looking rows, which is why the count is
+  against what was ASKED), and disabling the options on press.
+
+- **NOT ONE NUMBER IS TYPED, and neither is a single wrong option.** The
+  questions are counted out of the record, and so are the distractors: the
+  next three men down the same ranking, the other clubs' rows in the same
+  division, other real scorelines. Three wrong answers invented freehand give
+  the question away, because a reader does not need to know the club to rule
+  out "40" beside "12, 11, 5". The pool is 24 and a run is 15, so no two runs
+  are the same list.
+- **A TIE IS NOT A QUESTION**, and this is not hypothetical politeness: four
+  men share the lead in starts this season and two share Player of the Match,
+  so "who started most" has four right answers and the quiz would mark three
+  of them wrong. Any question whose answer sits level with the man behind him
+  is refused. Asked on **crafted** rankings, because whether today's data
+  happens to contain a tie is not the question and a check over real data
+  passes with the rule deleted on any season where nobody is level.
+- **The whole pool ships as markup, answers included**, so the script has
+  nothing to fetch and nothing to parse and the no-script page is a complete,
+  readable quiz with its answers behind a `<details>`. `sa.js` has 92 bytes
+  left of its 24KB ceiling, so this is the page's own script, the way
+  `search.js` is.
+- **The list is hidden by the script, as the last thing it does, not by
+  `html.js`.** `html.js` says the browser runs JavaScript; it does not say
+  this file arrived, parsed and built a working quiz. A 404 on the script, a
+  parse error or a throw all leave the complete page.
+- **The readable list does not telegraph its own answers.** The bank writes
+  the answer at index 0 because that is the one place it can be found without
+  a convention, and shipped unrotated every question led with it: the
+  no-script page taught the rule in four questions and the printed list was
+  useless as a quiz. Rotated by position and **sorted where the answer is a
+  number**, which is also what the browser does with those. Deterministic,
+  because the output of this site is committed and a shuffle at build time
+  would rewrite the page on a day nobody touched it, which is the trap
+  `DTSTAMP` in the calendar feed already fell into.
+- **Right and wrong are told apart by weight and structure**, never a second
+  hue, and every review row opens with a **word** before it is anything else -
+  a right row is lit down its left edge and a wrong one is not. Orange is the
+  only accent and win/draw/loss already follow that rule everywhere football
+  data is shown.
+- **The option keys are letters because nine of the answers are numbers.** A
+  chip reading 1 beside an option reading 2 asks the reader to work out which
+  of two digits is the answer, and several of these sit in exactly that range
+  (0, 4, 6, 7, 11, 12). The keyboard takes A to D *and* 1 to 4, because
+  somebody who has played a quiz before will reach for the digits.
+
+**Four faults a browser found and no amount of reading would have.**
+
+- **`.qz-opt.is-out{opacity:.4}` was correct, specific, and did nothing.** The
+  entrance animation fills with `both`, and a filled animation value outranks
+  every normal declaration in the cascade however specific it is. So the three
+  options a reader did not pick stayed at full strength and the one part of
+  the marking that says "these are out of it" never appeared; the pop on a
+  correct answer was dead the other way round, simply out-specified. **The
+  suite can never measure this** - `src/test/dom.mjs` has no cascade and
+  refuses `getComputedStyle` rather than inventing one - so what it asks
+  instead is whether the reset is still there. **The two states it was found
+  on went with the marking and the trap did not**: `is-pick` is the one state
+  left, its colours are safe because the entrance holds opacity and transform
+  and nothing else, and the pop on it is scoped to out-specify the entrance
+  exactly as before. Worth keeping rather than deleting, because the next
+  declaration added there is as likely to be an opacity as a background.
+- **Every explanation restated its own answer**, so the result screen read
+  *"League Ten League Ten, 25/26"* and so did the shipped list. The `why` is
+  the evidence alone now and the full stop belongs to the renderer. Writing
+  that check found a figure **typed** into the bank - "Eighteen played,
+  eighteen won" - in a file whose first paragraph says nothing is.
+- **Two questions leaned on the one before them** ("And how many has it
+  conceded?", "How many of them has the club lost?") in a list that is
+  shuffled and then cut to fifteen. `DANGLING` is the rule and the suite asks
+  it of every question.
+- **The index did not know the quiz existed.** `/search.html` is the last page
+  written on purpose, and the quiz was being written after it, so the page
+  about the pages listed 153 of 154.
+
+A question about the **heaviest pre-season defeat** refuses itself, and the
+rule is why: its wrong options have to be defeats too. The first version took
+the three next-worst results of any kind, which offered a 2-0 win away at Pure
+Football as *"2-0 to Pure Football FC 2.0"* - the opposite of what happened,
+and a wrong option that would have been marked wrong by accident. The club
+lost twice in pre-season, so it waits until there is an honest set.
+
 ### Finding anything
 
 `/search.html`, `src/templates/search.mjs`, `src/search/search.js`, band
@@ -2995,7 +3120,7 @@ npm run covers    # redraw the committed share cards (needs a local Chrome)
 npm run visual    # render every page family and panel screen in a headless Chrome
 npm run guard     # refuse to publish output that is broken (the deploy runs this)
 npm run verify    # assert derived stats against the published league table
-npm test          # 5,813 checks against the generated output and the rendered panel
+npm test          # 5,907 checks against the generated output and the rendered panel
 npm run serve     # local preview on :4321
 ```
 

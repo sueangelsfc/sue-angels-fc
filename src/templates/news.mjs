@@ -552,30 +552,71 @@ function runStrip(rows, badges) {
    `.rv` going `.is-in`, which the home script already gives every page, one
    after another off a per-column `--i`. With the script blocked, or under
    reduced motion, they are simply drawn. */
+/* THE FIGURES, BIG (`figureTiles`). A table headed exactly Figure, Label
+   becomes a row of oversized numbers.
+
+   IT RIDES THE SITE'S OWN COUNTER AND COSTS NO JAVASCRIPT. `sa.js` has 92
+   bytes left of its ceiling, and `10-home.js` already observes `.pf-tiles`
+   and ticks every `[data-count]` inside it - and sets `--i` on each
+   `.pf-stat` for the stagger while it is there. So the hook classes are the
+   feature: wear them and the figures count up, on the engine the player
+   profiles already use, with the reduced-motion guard already written. The
+   final value is in the markup, so a blocked script shows the number. */
+const FIGURE_HEAD = 'figure|label';
+function figureTiles(rows) {
+  const body = rows.slice(1).filter((r) => r[0]);
+  if (!body.length) return '';
+  return `<div class="nw-fig pf-tiles rv">`
+    + body.map((r) => {
+      const v = inline(r[0]);
+      const num = /\d/.test(r[0] || '');
+      return '<div class="nw-fig__t pf-stat">'
+        + `<b class="nw-fig__v"${num ? ` data-count="${v}"` : ''}>${v}</b>`
+        + `<span class="nw-fig__l">${inline(r[1] || '')}</span></div>`;
+    }).join('')
+    + '</div>';
+}
+
 const SWING_HEAD = 'match|for|against';
-function swingChart(rows) {
+function swingChart(rows, badges) {
   const body = rows.slice(1).filter((r) => r[0]);
   if (!body.length) return '';
   const num = (v) => (/^\s*-?\d+\s*$/.test(v || '') ? Number(v) : null);
   const cells = body.map((r) => ({ who: r[0], f: num(r[1]), a: num(r[2]) }));
-  const top = Math.max(1, ...cells.flatMap((c) => [c.f || 0, c.a || 0]));
-  const pc = (v) => `${Math.round(((v || 0) / top) * 100)}%`;
+  const top = Math.max(1, ...cells.map((c) => c.f || 0));
+  const low = Math.max(0, ...cells.map((c) => c.a || 0));
+  /* ONE SCALE, TWO ROWS, AND THE LOWER ONE ONLY AS DEEP AS IT NEEDS. Giving
+     the conceded row the full height to draw a single goal left eighty pixels
+     of nothing between the axis and the labels. The row is scaled by its own
+     deepest figure against the chart's (`--ah`) and each bar measured within
+     it, which is the same arithmetic in two steps: a goal conceded is still
+     drawn an eighth of the height of eight scored. */
+  const pcOf = (v, m) => `${Math.round(((v || 0) / (m || 1)) * 100)}%`;
   const col = (c, i, side) => {
     const v = side === 'f' ? c.f : c.a;
     if (v === null) return `<span class="nw-sw__b nw-sw__b--none" style="--i:${i}"></span>`;
-    return `<span class="nw-sw__b" style="--h:${pc(v)};--i:${i}">`
-      + `<b class="nw-sw__v">${v}</b>`
+    return `<span class="nw-sw__b" style="--h:${pcOf(v, side === 'f' ? top : low)};--i:${i}">`
+      + `<b class="nw-sw__v" data-count="${v}">${v}</b>`
       + `<i class="nw-sw__f${v === 0 ? ' nw-sw__f--0' : ''}"></i></span>`;
   };
   const n = cells.length;
-  return `<div class="nw-sw rv" style="--n:${n}" aria-hidden="true">`
+  return `<div class="nw-sw pf-charts rv" style="--n:${n};--ah:${Math.round((low / top) * 100)}%" aria-hidden="true">`
     + '<p class="nw-sw__key"><span class="nw-sw__sw"></span>Scored'
     + '<span class="nw-sw__sw nw-sw__sw--a"></span>Conceded</p>'
     + `<div class="nw-sw__row nw-sw__row--f">${cells.map((c, i) => col(c, i, 'f')).join('')}</div>`
     + '<div class="nw-sw__ax"></div>'
     + `<div class="nw-sw__row nw-sw__row--a">${cells.map((c, i) => col(c, i, 'a')).join('')}</div>`
-    + `<div class="nw-sw__labs">${cells.map((c, i) => `<span class="nw-sw__lab" style="--i:${i}">`
-      + `${inline(c.who)}</span>`).join('')}</div>`
+    /* THE LABEL IS THE CREST. Seven columns of club name is seven columns of
+       small grey text, and the one thing a reader recognises instantly is the
+       badge. The name stays underneath it, and `oppBadge` already falls back
+       through the uploaded row, the extras file, the registry and a needle,
+       so a club with no crest of its own simply shows its name. */
+    + `<div class="nw-sw__labs">${cells.map((c, i) => {
+      const crest = badges ? oppBadge(c.who, badges, 40, 40) : '';
+      return `<span class="nw-sw__lab" style="--i:${i}">`
+        + (crest ? `<span class="nw-sw__crest">${crest}</span>` : '')
+        + `<span class="nw-sw__who">${inline(c.who)}</span></span>`;
+    }).join('')}</div>`
     + '</div>'
     + '<table class="sr-only"><thead><tr><th scope="col">Match</th>'
     + '<th scope="col">Scored</th><th scope="col">Conceded</th></tr></thead><tbody>'
@@ -592,13 +633,13 @@ function involveChart(rows) {
   const top = Math.max(1, ...body.map((r) => n(r[1]) + n(r[2])));
   const pc = (v) => `${Math.round((v / top) * 100)}%`;
   const say = (v, one, many) => (v === 1 ? `1 ${one}` : `${v} ${many}`);
-  return '<div class="nw-gi rv">'
+  return '<div class="nw-gi pf-bars rv">'
     + '<p class="nw-gi__key" aria-hidden="true"><span class="nw-gi__sw"></span>Goals'
     + '<span class="nw-gi__sw nw-gi__sw--a"></span>Assists</p>'
     + body.map((r) => {
       const g = n(r[1]); const a = n(r[2]);
-      return `<div class="nw-gi__r" style="--g:${pc(g)};--a:${pc(a)};--i:${body.indexOf(r)}" aria-hidden="true">`
-        + `<span class="nw-gi__n">${inline(r[0])}</span><b class="nw-gi__v">${g + a}</b>`
+      return `<div class="nw-gi__r pf-bar" style="--g:${pc(g)};--a:${pc(a)};--i:${body.indexOf(r)}" aria-hidden="true">`
+        + `<span class="nw-gi__n">${inline(r[0])}</span><b class="nw-gi__v" data-count="${g + a}">${g + a}</b>`
         + '<span class="nw-gi__t"><i class="nw-gi__g"></i><i class="nw-gi__a"></i></span>'
         + `<span class="nw-gi__d">${say(g, 'goal', 'goals')}, ${say(a, 'assist', 'assists')}</span></div>`;
     }).join('')
@@ -625,7 +666,8 @@ function table(lines, opts = {}) {
   const headKey = rows[0].map((c) => c.trim().toLowerCase()).join('|');
   if (opts.badges && headKey === LEAGUE_HEAD) return leagueTable(rows, opts.badges);
   if (headKey === INVOLVE_HEAD) return involveChart(rows);
-  if (headKey === SWING_HEAD) return swingChart(rows);
+  if (headKey === SWING_HEAD) return swingChart(rows, opts.badges);
+  if (headKey === FIGURE_HEAD) return figureTiles(rows);
   if (opts.badges && headKey === RUN_HEAD) return runStrip(rows, opts.badges);
   const width = Math.max(...rows.map((r) => r.length));
   const full = (r) => [...r, ...Array(width - r.length).fill('')];

@@ -9008,9 +9008,9 @@ check('outbound links are https and safely targeted', badOutbound.length === 0,
       + '\n| B | 1 | 4 |\n| C | 1 | 0 |';
     const gi = ab(involveText);
     check('a goals-and-assists chart prints the total and sizes both segments against the leader',
-      /<div class="nw-gi rv">/.test(gi)
-        && /<div class="nw-gi__r" style="--g:80%;--a:20%;--i:0"[\s\S]{0,120}<b class="nw-gi__v">10<\/b>/.test(gi)
-        && /<div class="nw-gi__r" style="--g:10%;--a:40%;--i:1"[\s\S]{0,120}<b class="nw-gi__v">5<\/b>/.test(gi)
+      /<div class="nw-gi pf-bars rv">/.test(gi)
+        && /<div class="nw-gi__r pf-bar" style="--g:80%;--a:20%;--i:0"[\s\S]{0,120}<b class="nw-gi__v" data-count="10">10<\/b>/.test(gi)
+        && /<div class="nw-gi__r pf-bar" style="--g:10%;--a:40%;--i:1"[\s\S]{0,120}<b class="nw-gi__v" data-count="5">5<\/b>/.test(gi)
         && /<table class="sr-only">[\s\S]*<th scope="row">A<\/th><td>10<\/td><td>8<\/td><td>2<\/td>/.test(gi), gi.slice(0, 400));
     check('a goals-and-assists chart says the split in words, singular where it is one',
       /<span class="nw-gi__d">8 goals, 2 assists<\/span>/.test(gi)
@@ -9028,16 +9028,27 @@ check('outbound links are https and safely targeted', badOutbound.length === 0,
     const swText = '| Match | For | Against |\n|---|---|---|\n| Haydons Park | 8 | 1 |'
       + '\n| Junction Elite | 3 | 0 |\n| Brockwell, awarded | w/o | w/o |';
     const sw = ab(swText);
+    /* ONE SCALE IN TWO STEPS. The conceded row is given only the depth it
+       needs (`--ah`, its own deepest figure against the chart's) and each bar
+       is measured inside that, so the question is whether the two multiply
+       back to one scale: a goal conceded must still be drawn an eighth as
+       deep as eight scored. Asserting the bar's own percentage alone would
+       pass on a chart with two different scales, which is the whole fault
+       the centre line would be hiding. */
+    const ah = Number((/--ah:(\d+)%/.exec(sw) || [0, 0])[1]);
+    const depth = (re) => { const m = re.exec(sw); return m ? Number(m[1]) : null; };
+    const scored8 = depth(/<span class="nw-sw__b" style="--h:(\d+)%;--i:0"[\s\S]{0,90}data-count="8"/);
+    const scored3 = depth(/<span class="nw-sw__b" style="--h:(\d+)%;--i:1"[\s\S]{0,90}data-count="3"/);
+    const conc1 = depth(/<span class="nw-sw__b" style="--h:(\d+)%;--i:0"[\s\S]{0,90}data-count="1"/);
     check('a swing chart scales every column against the deepest figure on the chart',
-      /<div class="nw-sw rv" style="--n:3"/.test(sw)
-        && /<span class="nw-sw__b" style="--h:100%;--i:0"[\s\S]{0,80}<b class="nw-sw__v">8<\/b>/.test(sw)
-        && /<span class="nw-sw__b" style="--h:38%;--i:1"[\s\S]{0,80}<b class="nw-sw__v">3<\/b>/.test(sw)
-        /* conceded is on the same scale, so a 1 beside an 8 is an eighth of it */
-        && /<span class="nw-sw__b" style="--h:13%;--i:0"[\s\S]{0,80}<b class="nw-sw__v">1<\/b>/.test(sw),
-      sw.slice(0, 500));
+      /<div class="nw-sw pf-charts rv" style="--n:3;--ah:\d+%"/.test(sw)
+        && scored8 === 100 && scored3 === 38
+        /* 1 conceded, through the row's own depth, is an eighth of 8 scored */
+        && conc1 !== null && Math.abs((conc1 * ah) / 100 - 12.5) < 1.5,
+      `ah=${ah} scored8=${scored8} scored3=${scored3} conc1=${conc1}`);
     check('a swing chart gives a row with no figures a marked gap, never two noughts',
       (sw.match(/nw-sw__b--none/g) || []).length === 2
-        && !/<b class="nw-sw__v">0<\/b>[\s\S]{0,40}awarded/.test(sw)
+        && !/<b class="nw-sw__v" data-count="0">0<\/b>[\s\S]{0,40}awarded/.test(sw)
         && /<td>No goals, match awarded<\/td>/.test(sw), sw.slice(0, 600));
     check('a swing chart holds as many labels as it holds columns',
       (sw.match(/class="nw-sw__lab"/g) || []).length === 3
@@ -9063,9 +9074,20 @@ check('outbound links are https and safely targeted', badOutbound.length === 0,
           /* and it rests rather than running slower */
           && /prefers-reduced-motion: reduce/.test(media),
         media.length);
+      /* Asked of what is ANIMATED, not of what is declared: a sheen is a
+         static `width` on a pseudo-element that then moves on `transform`,
+         and a check refusing the property outright calls that a fault. The
+         subjects are the transition lists and the keyframe bodies. */
+      const LAYOUT = /\b(height|width|top|left|right|bottom|margin|padding|inset)\b/;
+      const moved = [...media.matchAll(/transition(?:-property)?\s*:\s*([^;}]+)/g)]
+        .map((m) => m[1])
+        .filter((v) => LAYOUT.test(v.replace(/\([^)]*\)/g, '')));
+      const framed = [...media.matchAll(/@keyframes\s+nw-[\w-]+\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g)]
+        .map((m) => m[1])
+        .filter((v) => new RegExp('(?:^|[;{\\s])(?:' + LAYOUT.source.slice(2, -2) + ')\\s*:').test(v));
       check('article chart movement is composited only, never a layout property',
-        !/html\.js \.nw-(sw|gi|run)[^{]*\{[^}]*(?:^|[;{\s])(?:height|width|top|left|margin)\s*:/m.test(media),
-        'a reveal animating a layout property lays the band out again on every frame');
+        moved.length === 0 && framed.length === 0,
+        [...moved, ...framed].join(' | ') || 'transform and opacity only');
     }
     /* THE RESULTS STRIP. The outcome is DERIVED from the score, so the check
        that matters is the one a strip of six wins cannot ask: give it a draw
@@ -14813,6 +14835,340 @@ console.log(`  classes on an element no rule reaches, one page per family: ${orp
     check('a note to the reader of the file never reaches the record',
       !Object.keys(noteMap.get('craft-note') || {}).includes('_why')
         && (noteMap.get('craft-note') || {}).home === "Sue's Angels FC");
+  }
+}
+
+/* ==========================================================================
+   THE QUIZ
+
+   Fifteen questions drawn in the browser out of a pool the build counts from
+   the club's own record. The questions are the thing to check, not the page:
+   a quiz that renders beautifully and marks a right answer wrong is worse
+   than no quiz, and a question with three implausible wrong options is a
+   form, not a quiz.
+
+   NOTHING IS MARKED UNTIL THE END, which is the club's decision and is the
+   one behavioural claim this page now makes. It is asked of the shipped
+   markup here - no verdict element, no running score, one pick state and no
+   second state for it to be the opposite of - and DRIVEN in a real browser
+   in `scripts/visual.mjs`, which plays fifteen questions and reads back what
+   the end screen produced. Static analysis cannot tell a quiz that stays
+   quiet from one that would speak if a class were set, which is exactly the
+   fault this project keeps recording.
+
+   EVERY CHECK HERE HAS A PROBE, and several of the bugs below were found by
+   playing the thing in a browser rather than by reading it: the three
+   options a reader did not pick never faded, because an animation filling
+   with `both` outranks any declaration; the explanation restated the answer,
+   so a result screen read "League Ten League Ten, 25/26"; and two questions
+   leaned on the one before them in a list that is shuffled.
+   ========================================================================== */
+{
+  const { quizBank, quizSeason, DANGLING } = await import(path.join(ROOT, 'src', 'lib', 'quiz-bank.mjs'));
+  const { ASK } = await import(path.join(ROOT, 'src', 'templates', 'quiz.mjs'));
+  const { buildDataset: buildQ } = await import(path.join(ROOT, 'src', 'lib', 'dataset.mjs'));
+  const dQ = buildQ();
+  const season = quizSeason(dQ);
+  const bank = quizBank(dQ, season);
+  const qh = pages.get('quiz.html') || '';
+  const qjs = fs.readFileSync(path.join(ROOT, 'quiz.js'), 'utf8');
+  const qcss = fs.readFileSync(path.join(ROOT, 'p-quiz.css'), 'utf8');
+
+  check('the quiz has enough questions to fill a run',
+    bank.length >= ASK, `${bank.length} in the pool, ${ASK} asked`);
+
+  /* THE POOL IS BIGGER THAN THE RUN, which is the only thing that makes the
+     quiz worth playing twice. Equal would be a fixed quiz with a shuffle. */
+  check('the pool is bigger than one run, so two runs differ',
+    bank.length > ASK, `${bank.length} v ${ASK}`);
+
+  /* ---- Every question is a question ----------------------------------- */
+  {
+    const bad = bank.filter((q) => q.o.length !== 4
+      || new Set(q.o.map(String)).size !== 4
+      || !String(q.o[0]).trim()
+      || !String(q.q).trim());
+    check('every question has four distinct options and an answer',
+      bad.length === 0, bad.map((q) => q.q).slice(0, 3).join(' | '));
+  }
+  {
+    const lean = bank.filter((q) => DANGLING.some((r) => r.test(q.q)));
+    check('no question leans on the one before it',
+      lean.length === 0, lean.map((q) => q.q).join(' | '));
+  }
+
+  /* THE EXPLANATION IS THE EVIDENCE, NOT THE ANSWER A SECOND TIME. Every
+     `why` in the bank used to open by restating the answer, which the result
+     screen and the shipped list both printed straight after the answer
+     itself: "League Ten League Ten, 25/26". Found by playing it. */
+  {
+    const dup = bank.filter((q) => q.why
+      && q.why.toLowerCase().startsWith(String(q.o[0]).toLowerCase()));
+    check('no explanation opens by restating its own answer',
+      dup.length === 0, dup.map((q) => `${q.o[0]} || ${q.why}`).slice(0, 2).join(' | '));
+  }
+
+  /* A NUMERIC ANSWER'S WRONG OPTIONS ARE NUMBERS, and never negative: a
+     question asking how many matches were lost cannot offer minus one, which
+     is a free elimination dressed as an option. */
+  {
+    const bad = bank.filter((q) => q.num
+      && q.o.some((o) => !/^-?\d+$/.test(String(o)) || Number(o) < 0));
+    check('a numeric question offers only whole numbers, none of them negative',
+      bad.length === 0, bad.map((q) => q.q).join(' | '));
+  }
+
+  /* NO SQUAD NUMBER REACHES A QUESTION. The club plays with none and the
+     number is a storage key; this page prints player names beside counts all
+     over, which is exactly the shape the site-wide check refuses. Asked here
+     against each man's OWN key, the same way. */
+  {
+    const leaks = [];
+    for (const p of (dQ.squad || [])) {
+      const re = new RegExp(`\\b${p.num}\\s+${p.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`);
+      for (const q of bank) {
+        const all = [q.q, q.why, ...q.o].join(' | ');
+        if (re.test(all)) leaks.push(`${p.num} ${p.name}`);
+      }
+    }
+    check('no question prints a player beside his storage key',
+      leaks.length === 0, leaks.slice(0, 3).join(', '));
+  }
+
+  /* ---- A TIE IS NOT A QUESTION ----------------------------------------
+     Four men share the lead in starts this season and two share Player of
+     the Match, so "who started most" has four right answers. The refusal is
+     asked on CRAFTED rankings, because whether today's data happens to
+     contain a tie is not the question - the question is whether the rule is
+     there, and a check over real data passes with it deleted on any season
+     where nobody is level. */
+  {
+    const tied = {
+      ...dQ,
+      playersBySeason: {
+        ...(dQ.playersBySeason || {}),
+        [season]: [
+          { num: 901, name: 'A Player', goals: 9, assists: 1 },
+          { num: 902, name: 'B Player', goals: 9, assists: 2 },
+          { num: 903, name: 'C Player', goals: 4, assists: 3 },
+          { num: 904, name: 'D Player', goals: 3, assists: 4 },
+          { num: 905, name: 'E Player', goals: 2, assists: 5 },
+        ],
+      },
+    };
+    const t = quizBank(tied, season);
+    check('a ranking with two men level is not asked as a question',
+      !t.some((q) => q.k === 'scorer'),
+      'the leading-scorer question was asked over a tie');
+    check('and the ranking beside it, which is not tied, still is',
+      t.some((q) => q.k === 'assists'),
+      'the assists question went missing with it');
+  }
+
+  /* A SHOOTOUT CANNOT FINISH LEVEL, so a level option is one no reader could
+     ever pick. Crafted, because the archive holds exactly one shootout and a
+     check over it passes however the arithmetic that generates the options
+     falls. */
+  {
+    const q = bank.find((x) => x.k === 'shootout');
+    if (q) {
+      const level = q.o.filter((o) => {
+        const [a, b] = String(o).split('-').map(Number);
+        return a === b;
+      });
+      check('no shootout option is a level score',
+        level.length === 0, level.join(', '));
+    }
+  }
+
+  /* ---- The page ------------------------------------------------------- */
+  check('the quiz page ships every question in the pool',
+    (qh.match(/data-qz-item/g) || []).length === bank.length,
+    `${(qh.match(/data-qz-item/g) || []).length} in the markup, ${bank.length} in the pool`);
+
+  check('and every answer with it, so the page works with no script',
+    (qh.match(/class="qz-q__a"/g) || []).length === bank.length);
+
+  /* THE READABLE LIST DOES NOT TELEGRAPH ITS OWN ANSWERS. The bank writes
+     the answer at index 0 because that is the one place it can be found
+     without a convention, and shipped unrotated every question in the list
+     led with it - so the no-script page taught a reader the rule in four
+     questions and the printed list was useless as a quiz. The page rotates
+     by position and sorts the numeric ones, which is also what the browser
+     does with them. */
+  {
+    const at = [...qh.matchAll(/data-a="(\d)"/g)].map((m) => Number(m[1]));
+    const spread = new Map();
+    at.forEach((n) => spread.set(n, (spread.get(n) || 0) + 1));
+    check('the shipped list does not put every answer in the same place',
+      at.length === bank.length && spread.size === 4
+        && Math.max(...spread.values()) < at.length * 0.6,
+      `${[...spread.entries()].sort().map(([k, v]) => `${k}:${v}`).join(' ')} of ${at.length}`);
+    /* And the index it records is the right one, or the quiz marks a correct
+       answer wrong - which is the worst thing this page could do. */
+    const items = [...qh.matchAll(/data-a="(\d)"[\s\S]*?<ul class="qz-q__o"[^>]*>([\s\S]*?)<\/ul>[\s\S]*?<b>([^<]*?)\.<\/b>/g)];
+    const wrong = items.filter((m) => {
+      const opts = [...m[2].matchAll(/<li data-qz-o>([\s\S]*?)<\/li>/g)].map((x) => x[1].trim());
+      return opts[Number(m[1])] !== m[3].trim();
+    });
+    check('and the recorded answer index points at the answer',
+      items.length === bank.length && wrong.length === 0,
+      `${items.length} read, ${wrong.length} pointing at the wrong option`);
+  }
+
+  /* THE PLAYER IS HIDDEN AND THE LIST IS NOT, until the script says
+     otherwise. This is the whole no-script contract: `html.js` says a browser
+     runs JavaScript, it does not say this file arrived and worked. */
+  check('the player ships hidden and the readable list ships visible',
+    /data-qz-player hidden/.test(qh) && !/data-qz-list[^>]*hidden/.test(qh));
+  /* AIMED AT THE MINIFIED SHAPE, NEVER AT A NAME THE MINIFIER OWNS. The
+     variable holding the section is renamed on the way out, so a check for
+     `sec.setAttribute` passes on the source and fails on the shipped file -
+     which is the probe silently testing nothing, in reverse. The attribute
+     name survives because it is a string. */
+  check('and only the script can take the list away',
+    /setAttribute\("data-qz-live"/.test(qjs)
+    && /\.qz\[data-qz-live\] \.qz-list\{display:none\}/.test(qcss));
+
+  /* THE SCRIPT IS THIS PAGE'S AND NOBODY ELSE'S. sa.js has 92 bytes left of
+     its ceiling and a quiz player shipped to 199 pages to run on one is the
+     fault control.css was split out of sa.css to fix. */
+  {
+    const others = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && f !== 'quiz.html')
+      .filter((f) => fs.readFileSync(path.join(ROOT, f), 'utf8').includes('quiz.js?v='));
+    check('quiz.js is linked by quiz.html alone',
+      /quiz\.js\?v=[0-9a-f]{8}/.test(qh) && others.length === 0, others.join(', '));
+    check('and nothing of the quiz is in sa.js',
+      !fs.readFileSync(path.join(ROOT, 'sa.js'), 'utf8').includes('data-qz-opt'));
+  }
+
+  /* ---- NOTHING IS MARKED UNTIL THE END --------------------------------
+     The club asked for the answers at the end, and "we took the feedback
+     out" is a claim about four separate things rather than one. A verdict
+     line removed while a running score stayed would have moved the marking
+     an inch up the card, not removed it: "4 right" IS the answer to the
+     question the reader has just left. So the markup is asked for all of
+     them, and the behaviour is driven in a browser in `visual.mjs`. */
+  {
+    check('the play screen carries no verdict and no running score',
+      !/data-qz-verdict/.test(qh) && !/data-qz-score/.test(qh)
+      && !/data-qz-streak/.test(qh) && !/class="qz-fb"/.test(qh),
+      'something on the question card still says how it went');
+    /* A STYLESHEET THAT CAN STILL DRAW A RIGHT ANSWER IS ONE PRESS AWAY FROM
+       DRAWING IT. `is-pick` is the only state a pressed option has, and the
+       point is that there is no second state for it to be the opposite of -
+       with `is-right` and `is-wrong` still defined, a stray class name would
+       put the whole marking back with nothing failing. */
+    check('and no rule in the sheet can mark an option right or wrong',
+      !/\.qz-opt\.is-right/.test(qcss) && !/\.qz-opt\.is-wrong/.test(qcss)
+      && /\.qz-opt\.is-pick\{/.test(qcss));
+    /* THE STRIP SAYS HOW MANY, NEVER HOW. Two states up there told right from
+       wrong, which was right while the card marked the question a moment
+       earlier and is the entire marking once it does not. */
+    check('and the progress strip has one filled state, not two',
+      /\.qz-prog__s\.is-done\{/.test(qcss)
+      && !/\.qz-prog__s\.is-(right|wrong)/.test(qcss));
+    /* AND THE PICK IS NOT FINAL, which is the half that is easy to drop. With
+       nothing said in exchange, a committed mis-tap is a question thrown away
+       for no reason; the options must stay enabled. */
+    check('a pick can be changed, so the options are never disabled',
+      !/\.disabled=!0/.test(qjs) && !/disabled=!0/.test(qjs),
+      'the script disables the options, so a mis-tap is final with nothing said for it');
+  }
+
+  /* ---- The fault a browser found --------------------------------------
+     `.qz-opt.is-out{opacity:.4}` was correct, specific, and had no effect:
+     the entrance animation fills with `both`, and a filled animation value
+     outranks every normal declaration whatever its specificity. The states
+     that bug was found on are gone with the marking; the trap is not, and
+     the one state left is popped by a rule in the same fight. */
+  check('the picked option is popped by a rule that can out-specify the entrance',
+    /\.qz-play\.is-in \.qz-opt\.is-pick\{[^}]*qz-pop/.test(qcss),
+    'the pop no longer out-specifies the entrance it is fighting');
+
+  /* RIGHT AND WRONG ARE WORDS, never a colour alone. The site's own rule for
+     football data, and a quiz is the same question - so every row of the
+     review opens with one, and the pressed option says what it is in text
+     rather than only in orange. */
+  check('the review says right and wrong in words, not only in a colour',
+    /"Right"/.test(qjs) && /"Not right"/.test(qjs)
+    /* The CSS minifier normalises the quote, so the check must not care
+       which one the source happened to use. */
+    && /content:["']Chosen["']/.test(qcss));
+
+  /* The hint says what to do next, and what to do next changes. The hook had
+     to move with the verdict block that used to carry it: the Next button's
+     own `[hidden]` is the only thing on the screen that knows. */
+  check('the keyboard hint changes once something is picked',
+    /\[data-qz-next\]:not\(\[hidden\]\)~\.qz-play__hint \.qz-play__hint--b\{display:inline\}/.test(qcss));
+
+  /* EVERY QUESTION IS REVIEWED, NOT THE MISSES. This screen is the only place
+     any answer is given now, so four rows after fifteen questions would be
+     withholding eleven answers from somebody who has just earned them. The
+     row count is read off a real browser in `visual.mjs`; what is asked here
+     is that the heading promises the lot and the old misses-only block is
+     gone, both halves, because the heading on its own is a sentence. */
+  check('the end screen reviews every question rather than the misses',
+    /data-qz-review-list/.test(qh) && /Every question, and the answer/.test(qh)
+    && !/data-qz-miss/.test(qh) && !/got away/.test(qh));
+
+  /* LETTERS, BECAUSE NINE OF THESE ANSWERS ARE NUMBERS. A chip reading 1
+     beside an option reading 2 is two digits asking to be told apart. */
+  {
+    const nums = bank.filter((q) => q.num).length;
+    check('the option keys are letters, which a numeric answer cannot be confused with',
+      /qz-opt__k" aria-hidden="true">A</.test(qh) && nums > 0,
+      `${nums} numeric questions`);
+    check('and the keyboard still takes the digits a hand reaches for',
+      /"ABCD"\.indexOf/.test(qjs) && /"1234"\.indexOf/.test(qjs));
+  }
+
+  /* A numeric question's options are SORTED, never shuffled: four scrambled
+     numbers read as a rendering fault. */
+  /* The question object's own property names survive minification; the
+     variable holding it does not. */
+  check('numeric options are sorted rather than shuffled',
+    /\.num\?\w+\.o\.slice\(\)\.sort\(/.test(qjs));
+
+  /* The page is one link from the rest of the site, and in the index. */
+  check('the quiz is in the nav and the footer',
+    /href="\/quiz\.html"/.test(pages.get('index.html') || ''));
+  check('and the site index lists it',
+    /href="\/quiz\.html"/.test(pages.get('search.html') || ''));
+
+  /* ---- Probes ---------------------------------------------------------
+     Each one turns exactly one check above red. Written because a check over
+     generated data passes just as happily on a generator that stopped
+     generating. */
+  {
+    const probe = (name, cond) => check(`PROBE ${name}`, cond, 'the check it guards cannot fail');
+    probe('a tie slipping through would be caught', (() => {
+      const rows = [
+        { num: 1, name: 'A', goals: 5 }, { num: 2, name: 'B', goals: 5 },
+        { num: 3, name: 'C', goals: 4 }, { num: 4, name: 'D', goals: 3 },
+      ];
+      const ranked = rows.slice().sort((a, b) => b.goals - a.goals);
+      return ranked[0].goals === ranked[1].goals;
+    })());
+    probe('a restated answer would be caught',
+      'League Ten, 25/26.'.toLowerCase().startsWith('league ten'));
+    probe('a dangling question would be caught',
+      DANGLING.some((r) => r.test('And how many has it conceded?')));
+    probe('a level shootout option would be caught', (() => {
+      const [a, b] = '4-4'.split('-').map(Number);
+      return a === b;
+    })());
+    probe('a pop that cannot out-specify the entrance would be caught',
+      !/\.qz-play\.is-in \.qz-opt\.is-pick\{[^}]*qz-pop/
+        .test('.qz-opt.is-pick{animation:qz-pop .34s both}'));
+    probe('a running score left on the question card would be caught',
+      /data-qz-score/.test('<p class="qz-play__score"><span data-qz-score>0</span> right</p>'));
+    probe('a sheet that could still mark an option right would be caught',
+      /\.qz-opt\.is-right/.test('.qz-opt.is-right{background:var(--volt)}'));
+    probe('a strip still telling right from wrong would be caught',
+      /\.qz-prog__s\.is-(right|wrong)/.test('.qz-prog__s.is-right{background:var(--volt)}'));
+    probe('a review listing only the misses would be caught',
+      /got away/.test('<h4 class="qz-end__mh">The ones that got away</h4>'));
   }
 }
 

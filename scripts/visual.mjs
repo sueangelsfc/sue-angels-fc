@@ -389,6 +389,171 @@ async function main() {
   if (potm.bad) fail('awards.html', `${potm.bad} Player of the Month band(s) show other than exactly one panel`);
   if (potm.empty) fail('awards.html', `${potm.empty} image(s) with an empty src, which re-request the page`);
 
+  /* ---- THE QUIZ, PLAYED ------------------------------------------------
+     The club asked for the answers at the END and nothing before them, and
+     that is a claim nothing static can check. The suite can ask whether the
+     markup still ships a verdict element and whether the stylesheet still
+     has a rule that could mark an option right; it cannot ask whether, after
+     a press, the page actually says nothing - which is the question. Its DOM
+     has no cascade and runs no scripts, and the four bugs this page has had
+     were every one of them found by playing it.
+
+     So this plays it: fifteen questions, two of every three answered WRONG on
+     purpose so the review has both kinds in it, the answers read off the
+     shipped list rather than guessed, and the end screen read back row by
+     row. It also changes its mind on the first question, because a pick being
+     changeable is the half of this that is easy to drop - with nothing said
+     in exchange, a committed mis-tap throws a question away for no reason. */
+  await resize(1280);
+  await goto(`http://localhost:${PORT}/quiz.html`);
+  for (const l of log) fail('quiz.html', l);
+  const quiz = await ask(`(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const sec = document.querySelector('[data-qz]');
+    const player = document.querySelector('[data-qz-player]');
+    if (!sec || !player) return { err: 'no quiz player in the page' };
+    if (!sec.hasAttribute('data-qz-live')) return { err: 'the script never claimed the page' };
+    const list = document.querySelector('.qz-list');
+    if (!list || getComputedStyle(list).display !== 'none') {
+      return { err: 'the readable list is still on screen underneath the player' };
+    }
+
+    /* THE ANSWERS COME OFF THE SHIPPED LIST, never out of the player. A drive
+       that read the answer through the thing it is driving could only ever
+       agree with it. */
+    const key = {};
+    for (const it of document.querySelectorAll('[data-qz-item]')) {
+      const os = [...it.querySelectorAll('[data-qz-o]')].map((o) => o.textContent.trim());
+      const h = it.querySelector('.qz-q__h');
+      if (h) key[h.textContent.trim()] = os[Number(it.getAttribute('data-a'))];
+    }
+
+    const begin = player.querySelector('[data-qz-begin]');
+    if (!begin) return { err: 'no way to start the quiz' };
+    begin.click();
+    await wait(80);
+    const card = player.querySelector('[data-qz-screen="play"]');
+    const end = player.querySelector('[data-qz-screen="end"]');
+    const opts = [...player.querySelectorAll('[data-qz-opt]')];
+    const next = player.querySelector('[data-qz-next]');
+    if (card.hidden) return { err: 'the quiz did not start' };
+
+    const want = [];
+    const leaks = [];
+    const seen = new Set();
+    let n = 0;
+    const text = (b) => (b.querySelector('[data-qz-opt-t]') || {}).textContent.trim();
+
+    for (let g = 0; g < 40 && !card.hidden; g += 1) {
+      n += 1;
+      const q = (player.querySelector('[data-qz-q]') || {}).textContent.trim();
+      if (seen.has(q)) leaks.push('Q' + n + ': the same question came round twice');
+      seen.add(q);
+      const right = opts.findIndex((b) => text(b) === key[q]);
+      if (right < 0) {
+        leaks.push('Q' + n + ': the answer is not among the four options offered');
+        break;
+      }
+      /* BEFORE THE PRESS, NEXT MUST NOT BE THERE. A run that could be skipped
+         through would reach a review saying "You did not answer this one"
+         fifteen times, which reads as the quiz having lost the answers. */
+      if (!next.hidden) leaks.push('Q' + n + ': Next is offered before anything is picked');
+
+      const take = n % 3 === 0 ? right : (right + 1) % 4;
+      opts[take].click();
+      await wait(30);
+
+      /* NOTHING ON THE CARD MAY SAY HOW IT WENT. */
+      const marked = opts.filter((b) => /is-(right|wrong|out)/.test(b.className));
+      if (marked.length) {
+        leaks.push('Q' + n + ': ' + marked.length + ' option(s) marked right or wrong on the card');
+      }
+      const picked = opts.filter((b) => b.className.indexOf('is-pick') > -1);
+      if (picked.length !== 1 || picked[0] !== opts[take]) {
+        leaks.push('Q' + n + ': ' + picked.length + ' option(s) show as picked, and not the pressed one');
+      }
+      const pressed = opts.filter((b) => b.getAttribute('aria-pressed') === 'true');
+      if (pressed.length !== 1 || pressed[0] !== opts[take]) {
+        leaks.push('Q' + n + ': aria-pressed does not name the pressed option alone');
+      }
+      if (opts.some((b) => b.disabled)) {
+        leaks.push('Q' + n + ': the options were disabled, so a mis-tap is final');
+      }
+      const strip = [...player.querySelectorAll('[data-qz-seg]')]
+        .filter((e) => !e.hidden).map((e) => e.className.replace('qz-prog__s', '').trim());
+      if (strip.filter(Boolean).some((c) => c !== strip.filter(Boolean)[0])) {
+        leaks.push('Q' + n + ': the progress strip tells its segments apart, so it is the marking');
+      }
+
+      /* A SECOND THOUGHT, ON THE FIRST QUESTION ONLY. */
+      if (n === 1) {
+        const other = (take + 2) % 4;
+        opts[other].click();
+        await wait(30);
+        if (opts[other].className.indexOf('is-pick') < 0
+          || opts[take].className.indexOf('is-pick') > -1) {
+          leaks.push('a pick cannot be changed, and nothing was said in exchange for committing it');
+        }
+        opts[take].click();
+        await wait(30);
+      }
+
+      want.push({ v: take === right ? 'Right' : 'Not right', a: key[q], q: q });
+      if (next.hidden) {
+        leaks.push('Q' + n + ': Next never appeared, so the quiz cannot be finished');
+        break;
+      }
+      next.click();
+      await wait(60);
+    }
+
+    await wait(120);
+    const rows = [...player.querySelectorAll('.qz-rev__r')];
+    return {
+      asked: n,
+      endUp: !end.hidden,
+      rows: rows.length,
+      got: rows.map((r) => ({
+        v: ((r.querySelector('.qz-rev__v') || {}).textContent || '').trim(),
+        a: ((r.querySelector('.qz-rev__a b') || {}).textContent || '').trim().replace(/\.$/, ''),
+        q: ((r.querySelector('.qz-rev__q') || {}).textContent || '').trim(),
+      })),
+      sum: ((player.querySelector('[data-qz-sum]') || {}).textContent || '').trim(),
+      want: want,
+      leaks: leaks,
+    };
+  })()`);
+
+  if (quiz.err) fail('quiz.html', quiz.err);
+  else {
+    for (const l of quiz.leaks.slice(0, 5)) fail('quiz.html', l);
+    if (quiz.asked < 5) fail('quiz.html', `only ${quiz.asked} question(s) were asked, so this drive proves nothing`);
+    if (!quiz.endUp) fail('quiz.html', 'the end screen never appeared');
+    /* EVERY QUESTION, NOT THE MISSES. Ten of the fifteen are answered wrong
+       on purpose, so a misses-only review would come back with ten rows and
+       look perfectly healthy - which is why the count is against what was
+       ASKED and not against what went wrong. */
+    if (quiz.rows !== quiz.asked) {
+      fail('quiz.html', `the review lists ${quiz.rows} of the ${quiz.asked} questions asked`);
+    }
+    const wrongV = quiz.got.filter((g, i) => quiz.want[i] && g.v !== quiz.want[i].v);
+    if (wrongV.length) {
+      fail('quiz.html', `${wrongV.length} review row(s) mark the answer wrongly: "${wrongV[0].q}" reads ${wrongV[0].v}`);
+    }
+    /* AND THE ANSWER IT PRINTS IS THE ANSWER, which is the worst thing this
+       page could get wrong: a quiz confidently telling a reader the wrong
+       figure is worse than no quiz. */
+    const wrongA = quiz.got.filter((g, i) => quiz.want[i] && g.a !== quiz.want[i].a);
+    if (wrongA.length) {
+      fail('quiz.html', `${wrongA.length} review row(s) print the wrong answer: "${wrongA[0].q}" gives ${wrongA[0].a}`);
+    }
+    const scored = quiz.want.filter((w) => w.v === 'Right').length;
+    if (quiz.sum.indexOf(`${scored} of ${quiz.asked} right`) !== 0) {
+      fail('quiz.html', `the score reads "${quiz.sum}" over ${scored} of ${quiz.asked} right`);
+    }
+    notes.push(`quiz: ${quiz.asked} played, ${quiz.rows} reviewed, scored ${quiz.sum.split(',')[0]}`);
+  }
+
   /* ---- THIS BROWSER MUST NOT BE COUNTED AS A READER ---------------------
 
      Over September and October, 8,520 of the 10,533 views in the club's

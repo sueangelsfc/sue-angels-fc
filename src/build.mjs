@@ -47,6 +47,7 @@ import { plainText } from './lib/prose.mjs';
 import { playerPage } from './templates/player.mjs';
 import { coachPage } from './templates/coach.mjs';
 import { search } from './templates/search.mjs';
+import { quiz } from './templates/quiz.mjs';
 import { fixturesIcs } from './lib/ics.mjs';
 import { control } from './templates/control.mjs';
 import { VOCAB } from './lib/football.mjs';
@@ -246,6 +247,14 @@ const searchJs = minifyJs(fs.readFileSync(path.join(ROOT, 'src', 'search', 'sear
 const searchV = crypto.createHash('sha256').update(searchJs).digest('hex').slice(0, 8);
 write('search.js', searchJs);
 
+/* The quiz's own script, for the reason search.js is its own script: `sa.js`
+   has 92 bytes left of its 24KB ceiling, and a quiz player shipped to all 199
+   pages to run on one is the fault `control.css` was split out of `sa.css` to
+   fix. It is linked by quiz.html alone. */
+const quizJs = minifyJs(fs.readFileSync(path.join(ROOT, 'src', 'quiz', 'quiz.js'), 'utf8'));
+const quizV = crypto.createHash('sha256').update(quizJs).digest('hex').slice(0, 8);
+write('quiz.js', quizJs);
+
 /* The service worker, stamped with the same content hash the pages carry, so
    a deploy renames the cache and `activate` drops every older one. The
    retired site hard-coded its cache name and relied on somebody remembering
@@ -333,6 +342,7 @@ const PAGE_CSS = {
   'contact.html': 'contact',
   'programme.html': 'programme',
   'search.html': 'search',
+  'quiz.html': 'quiz',
   '404.html': 'notfound',
 };
 const bandFor = (file) => {
@@ -1748,6 +1758,37 @@ for (const g of (groupLive('gallery') ? d.galleries : [])) {
     ],
   }));
   cat(`/gallery/${g.slug}.html`, g.title, 'gallery', g.date);
+}
+
+/* ---- THE QUIZ ----------------------------------------------------------
+   Fifteen questions drawn in the browser from a pool the build counts out of
+   the club's own record. It ships every question, every option and every
+   answer as markup, so the page works with no script at all - and the script
+   it does load is this page's own, never sa.js.
+
+   Catalogued like any other page, so the index lists it: a quiz nobody can
+   find is a quiz nobody plays. */
+if (isLive('quiz.html')) {
+  const quizOut = quiz(d);
+  write('quiz.html', page({
+    title: `How well do you know ${quizOut.season}? · ${CLUB.name}`,
+    description: `Fifteen questions about ${CLUB.name}'s ${quizOut.season} season, counted from the club's own record. Answer as you go and see how well you know the Angels.`,
+    path: '/quiz.html',
+    body: quizOut.body,
+    bodyClass: quizOut.bodyClass,
+    schema: quizOut.schema,
+    ogImage: ogCard('og-default'),
+    ogImageAlt: `${CLUB.name} club crest`,
+    css: 'home.css',
+    pageCss: bandFor('quiz.html'),
+    shell: quizOut.shell,
+    footerHtml: quizOut.footerHtml,
+    preMain: quizOut.preMain,
+    preScript: `quiz.js?v=${quizV}`,
+    assetV: homeV,
+    jsV: assetV,
+  }));
+  cat('/quiz.html', 'The quiz', 'main');
 }
 
 /* ---- THE INDEX, WHICH IS THE LAST PAGE WRITTEN -------------------------

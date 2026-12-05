@@ -642,145 +642,331 @@ html.js .nw-card[hidden]{display: none;}
 .nw-run__v{font-family: var(--ui); font-size: 11px; color: var(--ink-3);}
 
 
-/* THE SEASON, MATCH BY MATCH (`swingChart` in news.mjs). One column per game
-   off a shared centre line: scored above it, conceded below, both to one
-   scale, so the depth of a column IS the margin and a reader does no
-   arithmetic. Four grids of `--n` equal tracks, which is what keeps the
-   figures, the bars and the labels in column with each other without a
-   measurement anywhere. */
+/* ===================================================================
+   THE ARTICLE CHARTS
+
+   THEY BREAK OUT OF THE TEXT COLUMN. An article body is 746px of
+   reading measure and a chart sized to it is a small grey box in a
+   wall of prose, which is what these were. `.sec` clips at the
+   viewport and the wrap's overflow is visible, so widening into the
+   margin is free and cannot make the page scroll. Capped, and only
+   above 880 where there is margin to take: below that the measure IS
+   the screen.
+
+   NOT ONE BYTE OF NEW JAVASCRIPT. `sa.js` has 92 bytes left of its
+   ceiling. Everything here rides two things the shipped script already
+   does - `.rv` gains `.is-in`, and `[data-count]` inside a `.pf-tiles`
+   / `.pf-bars` / `.pf-charts` ticks up - plus `animation-timeline`,
+   which is the browser's own scroll and needs nobody's script. The
+   match report already uses it for its reading line.
+   =================================================================== */
+
+.nw-fig, .nw-sw, .nw-run{--bleed: 0px;}
+@media (min-width: 880px){
+  .nw-fig, .nw-sw, .nw-run{
+    --bleed: clamp(0px, 6vw, 150px);
+    margin-inline: calc(var(--bleed) * -1);
+    width: calc(100% + var(--bleed) * 2);
+  }
+}
+
+/* ---- THE FIGURES (`figureTiles`) --------------------------------
+   A scoreboard rule, not a row of cards. The cards were six grey
+   boxes of equal weight saying nothing about which figure mattered;
+   a hairline strip with the numbers very large and the words very
+   small is the shape a scoreboard actually has. */
+.nw-fig{
+  display: grid; margin: clamp(22px, 3.4vw, 34px) 0;
+  grid-template-columns: repeat(2, 1fr);
+  border-block: 1px solid color-mix(in srgb, var(--volt) 34%, var(--line-d));
+  background:
+    radial-gradient(140% 120% at 50% 0%, color-mix(in srgb, var(--volt) 7%, transparent), transparent 70%);
+}
+.nw-fig__t{
+  position: relative; overflow: hidden;
+  display: grid; gap: 2px; justify-items: center; text-align: center;
+  padding: clamp(18px, 2.6vw, 26px) 10px clamp(14px, 2vw, 20px);
+}
+.nw-fig__t + .nw-fig__t{box-shadow: inset 1px 0 0 var(--line-d);}
+.nw-fig__t:nth-child(odd){box-shadow: none;}
+@media (min-width: 620px){
+  .nw-fig{grid-template-columns: repeat(3, 1fr);}
+  .nw-fig__t:nth-child(odd){box-shadow: inset 1px 0 0 var(--line-d);}
+  .nw-fig__t:nth-child(3n+1){box-shadow: none;}
+}
+@media (min-width: 880px){
+  .nw-fig{grid-template-columns: repeat(6, 1fr);}
+  .nw-fig__t:nth-child(3n+1){box-shadow: inset 1px 0 0 var(--line-d);}
+  .nw-fig__t:first-child{box-shadow: none;}
+}
+.nw-fig__v{
+  font-family: var(--display); font-weight: 600;
+  font-size: clamp(44px, 7vw, 76px); line-height: 0.86; letter-spacing: -0.045em;
+  color: var(--volt-text, var(--volt)); font-variant-numeric: tabular-nums;
+  font-variation-settings: 'wdth' var(--wide-num, 100);
+}
+.nw-fig__l{
+  font-family: var(--ui); font-size: 11px; line-height: 1.2;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3);
+}
+
+/* ---- THE SEASON, MATCH BY MATCH (`swingChart`) ------------------ */
 .nw-sw{
-  display: grid; gap: 0; margin: 16px 0 20px;
-  --sw-h: clamp(56px, 9vw, 86px);
+  display: grid; gap: 0; margin: clamp(20px, 3vw, 30px) 0 clamp(24px, 3.4vw, 36px);
+  --sw-h: clamp(84px, 13vw, 152px);
 }
 .nw-sw__key{
-  display: flex; align-items: center; gap: 7px; margin: 0 0 10px;
-  font-family: var(--ui); font-size: 12.5px; color: var(--ink-3);
+  display: flex; align-items: center; gap: 7px; margin: 0 0 14px;
+  font-family: var(--ui); font-size: 12px; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--ink-3);
 }
-.nw-sw__key .nw-sw__sw + .nw-sw__sw{margin-inline-start: 11px;}
-.nw-sw__sw{width: 13px; height: 7px; border-radius: 999px; background: var(--volt); flex: none;}
+.nw-sw__key .nw-sw__sw + .nw-sw__sw{margin-inline-start: 13px;}
+.nw-sw__sw{width: 14px; height: 7px; border-radius: 999px; background: var(--volt); flex: none;}
 .nw-sw__sw--a{background: var(--ink-3); opacity: 0.5;}
 .nw-sw__row, .nw-sw__labs{
   display: grid; grid-template-columns: repeat(var(--n, 6), 1fr);
-  gap: clamp(3px, 0.8vw, 7px);
+  gap: clamp(4px, 1vw, 12px);
 }
-/* THE ROW'S HEIGHT IS THE SCALE, so it has to be DEFINITE: a percentage
-   resolves against nothing inside an auto-sized track, and a bar asking for
-   100% of an indefinite parent silently falls back to its own floor, which
-   draws every match as a 3px stub. `content-box` is what keeps `--sw-h` the
-   space the bars are measured in while the padding holds the figures. */
+/* THE ROW'S HEIGHT IS THE SCALE, so it has to be DEFINITE: a
+   percentage resolves against nothing inside an auto-sized track, and
+   a bar asking for 100% of an indefinite parent silently falls back to
+   its own floor, which draws every match as a 3px stub. */
 .nw-sw__row{
   box-sizing: content-box; height: var(--sw-h);
-  align-items: end; padding-top: 22px;
+  align-items: end; padding-top: 28px; position: relative;
 }
-.nw-sw__row--a{align-items: start; padding: 0 0 22px;}
-.nw-sw__ax{height: 1px; background: var(--line-d); margin: 0;}
+/* ONE SCALE, AND THE LOWER ROW ONLY AS DEEP AS IT NEEDS. Giving the
+   conceded row the full height to draw a single goal left eighty
+   pixels of nothing between the axis and the crests. */
+.nw-sw__row--a{
+  align-items: start; padding: 0 0 20px;
+  height: calc(var(--sw-h) * (var(--ah, 100%) / 100%));
+}
+/* A rule every two goals, so a column can be read and not only
+   compared. Behind the bars, never over them. */
+.nw-sw__row--f::before{
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0;
+  height: var(--sw-h); pointer-events: none; opacity: 0.45;
+  background: repeating-linear-gradient(to top, var(--line-d) 0 1px, transparent 1px 25%);
+}
+.nw-sw__ax{
+  height: 1px; background: linear-gradient(90deg,
+    transparent, color-mix(in srgb, var(--volt) 55%, var(--line-d)) 25% 75%, transparent);
+}
 .nw-sw__b{position: relative; height: 100%; min-width: 0;}
 .nw-sw__v{
-  position: absolute; left: 50%; translate: -50% 0;
-  bottom: calc(var(--h, 0%) + 4px);
+  position: absolute; left: 50%; translate: -50% 0; bottom: calc(var(--h, 0%) + 6px);
   font-family: var(--display); font-weight: 600;
-  font-size: clamp(13px, 1.8vw, 17px); line-height: 1; letter-spacing: -0.02em;
+  font-size: clamp(17px, 2.6vw, 30px); line-height: 1; letter-spacing: -0.03em;
   color: var(--volt-text, var(--volt)); font-variant-numeric: tabular-nums;
   font-variation-settings: 'wdth' var(--wide-num, 100);
 }
 .nw-sw__row--a .nw-sw__v{
-  bottom: auto; top: calc(var(--h, 0%) + 4px); color: var(--ink-3);
+  bottom: auto; top: calc(var(--h, 0%) + 5px); color: var(--ink-3);
+  font-size: clamp(11px, 1.5vw, 14px);
 }
 .nw-sw__f{
   position: absolute; bottom: 0; left: 50%; translate: -50% 0;
-  width: 100%; max-width: 34px; height: var(--h, 0%); min-height: 3px;
-  border-radius: 3px 3px 0 0; background: var(--volt);
+  width: 100%; max-width: 54px; height: var(--h, 0%); min-height: 3px;
+  border-radius: 5px 5px 0 0; overflow: hidden;
+  background: linear-gradient(to top,
+    color-mix(in srgb, var(--volt) 58%, #000), var(--volt) 88%);
 }
 .nw-sw__row--a .nw-sw__f{
-  bottom: auto; top: 0; border-radius: 0 0 3px 3px;
-  background: var(--ink-3); opacity: 0.5;
+  bottom: auto; top: 0; border-radius: 0 0 5px 5px;
+  background: linear-gradient(to bottom,
+    color-mix(in srgb, var(--ink-3) 72%, transparent),
+    color-mix(in srgb, var(--ink-3) 38%, transparent));
 }
-/* The 3px floor is so a single goal is visible. A nought is not a small
-   number, so it draws nothing and the figure sits on the axis. */
+/* The 3px floor is so a single goal is visible. A nought is not a
+   small number, so it draws nothing and the figure sits on the axis. */
 .nw-sw__f--0{min-height: 0;}
-/* A walkover carries no goals, so the column is a marked gap rather than a
-   pair of noughts claiming a match finished goalless. */
 /* DRAWN UP THE COLUMN, NOT ALONG THE AXIS. A dash lying on the axis is
-   invisible against the axis, which is a gap nobody can see: a dashed stroke
-   standing where the bar would have been is the one that reads as a column
-   that is not there. */
+   invisible against the axis, which is a gap nobody can see. */
 .nw-sw__b--none::after{
   content: ''; position: absolute; bottom: 0; left: 50%; translate: -50% 0;
-  width: 0; height: 26px; border-left: 1px dashed var(--ink-3); opacity: 0.55;
+  width: 0; height: 34px; border-left: 1px dashed var(--ink-3); opacity: 0.5;
 }
 .nw-sw__row--a .nw-sw__b--none::after{bottom: auto; top: 0;}
-.nw-sw__labs{margin-top: 2px;}
-/* `anywhere` breaks a word the moment it is a pixel too wide and leaves no
-   hyphen behind, so a 44px column on a phone printed "Brockwel / l Violets",
-   which reads as a typo. `break-word` breaks only what genuinely cannot fit
-   and lets `hyphens` mark it as a break. */
-.nw-sw__lab{
-  font-family: var(--ui); font-size: clamp(9.5px, 1.2vw, 11.5px); line-height: 1.2;
+.nw-sw__labs{margin-top: 10px; align-items: start;}
+.nw-sw__lab{display: grid; justify-items: center; gap: 6px; min-width: 0;}
+.nw-sw__crest{
+  display: grid; place-items: center;
+  width: clamp(30px, 4.4vw, 46px); aspect-ratio: 1;
+  border-radius: 50%; background: color-mix(in srgb, #fff 5%, transparent);
+  border: 1px solid var(--line-d);
+}
+.nw-sw__crest img{width: 72%; height: 72%; object-fit: contain;}
+.nw-sw__who{
+  font-family: var(--ui); font-size: clamp(9.5px, 1.1vw, 11.5px); line-height: 1.2;
   color: var(--ink-3); text-align: center; min-width: 0;
   overflow-wrap: break-word; hyphens: auto;
 }
 
 
-/* THEY MOVE, AND NOT ONE BYTE OF IT IS JAVASCRIPT. `sa.js` has 92 bytes left
-   of its ceiling, so every one of these rides `.rv` going `.is-in`, which the
-   home script already does on every page of the site. Scoped under `html.js`
-   for the site's own rule: with the script blocked, or where the observer
-   never fires, the chart is simply drawn.
+/* ================= MOVEMENT ====================================== */
 
-   TRANSFORM AND OPACITY ONLY. A bar growing by its `height` would lay the
-   whole band out again on every frame of six columns at once; `scaleY` off
-   the axis is one composited layer. */
-html.js .nw-sw .nw-sw__f,
-html.js .nw-sw .nw-sw__b--none::after{
+@keyframes nw-grow{from{transform: scaleY(0.02);} to{transform: scaleY(1);}}
+@keyframes nw-fill{from{transform: scaleX(0);} to{transform: scaleX(1);}}
+@keyframes nw-rise{from{opacity: 0; transform: translateY(14px) scale(.96);}
+  to{opacity: 1; transform: none;}}
+@keyframes nw-sheen{from{transform: translateY(115%);} to{transform: translateY(-115%);}}
+@keyframes nw-sheen-x{from{transform: translateX(-120%);} to{transform: translateX(320%);}}
+@keyframes nw-pop{0%{transform: scale(.7); opacity: 0;}
+  62%{transform: scale(1.08); opacity: 1;} 100%{transform: scale(1); opacity: 1;}}
+
+/* THE BORROWED HOOK CLASSES. `10-home.js` observes `.pf-tiles`,
+   `.pf-bars` and `.pf-charts` and ticks every `[data-count]` inside
+   one, setting `--i` on each `.pf-stat` while it is there. That is the
+   whole reason these figures count up with no new JavaScript. They are
+   NAMED in the selectors below rather than left unstyled, for the
+   reason 40-report.css gives for doing the same: a class a page uses
+   and no sheet it loads defines is how a screen renders correct markup
+   and looks like nothing, and the suite asks that question. */
+
+/* ---- the one-shot reveal, which is also the fallback ------------- */
+html.js .nw-sw.pf-charts .nw-sw__f,
+html.js .nw-sw.pf-charts .nw-sw__b--none::after{
   transform: scaleY(0.02); transform-origin: bottom;
-  transition: transform .62s cubic-bezier(.2,.85,.25,1) calc(var(--i, 0) * 55ms);
+  transition: transform .72s cubic-bezier(.16,1.1,.3,1) calc(var(--i, 0) * 70ms);
 }
 html.js .nw-sw .nw-sw__row--a .nw-sw__f,
 html.js .nw-sw .nw-sw__row--a .nw-sw__b--none::after{transform-origin: top;}
-html.js .nw-sw.is-in .nw-sw__f,
-html.js .nw-sw.is-in .nw-sw__b--none::after{transform: scaleY(1);}
-html.js .nw-sw .nw-sw__v,
-html.js .nw-sw .nw-sw__lab{
-  opacity: 0; transform: translateY(4px);
-  transition: opacity .45s ease calc(140ms + var(--i, 0) * 55ms),
-              transform .45s ease calc(140ms + var(--i, 0) * 55ms);
+html.js .nw-sw.pf-charts.is-in .nw-sw__f,
+html.js .nw-sw.pf-charts.is-in .nw-sw__b--none::after{transform: scaleY(1);}
+html.js .nw-sw .nw-sw__v, html.js .nw-sw .nw-sw__lab{
+  opacity: 0; transform: translateY(6px);
+  transition: opacity .45s ease calc(180ms + var(--i, 0) * 70ms),
+              transform .45s ease calc(180ms + var(--i, 0) * 70ms);
 }
-html.js .nw-sw.is-in .nw-sw__v,
-html.js .nw-sw.is-in .nw-sw__lab{opacity: 1; transform: none;}
-
-/* The involvement bars grow out of their own track, left to right, the
-   assists following the goals they sit beside rather than arriving with them:
-   the pair is the point, so the eye should see it as two things. */
-html.js .nw-gi .nw-gi__g,
-html.js .nw-gi .nw-gi__a{
+html.js .nw-sw.is-in .nw-sw__v, html.js .nw-sw.is-in .nw-sw__lab{opacity: 1; transform: none;}
+html.js .nw-sw .nw-sw__ax{transform: scaleX(0); transform-origin: left;
+  transition: transform .7s cubic-bezier(.2,.85,.25,1);}
+html.js .nw-sw.is-in .nw-sw__ax{transform: scaleX(1);}
+html.js .nw-fig.pf-tiles .nw-fig__t.pf-stat{
+  opacity: 0; transform: translateY(14px) scale(.96);
+  transition: opacity .5s ease calc(var(--i, 0) * 85ms),
+              transform .55s cubic-bezier(.16,1.1,.3,1) calc(var(--i, 0) * 85ms);
+}
+html.js .nw-fig.pf-tiles.is-in .nw-fig__t.pf-stat{opacity: 1; transform: none;}
+html.js .nw-gi.pf-bars .nw-gi__g, html.js .nw-gi.pf-bars .nw-gi__a{
   transform: scaleX(0); transform-origin: left;
-  transition: transform .7s cubic-bezier(.2,.85,.25,1) calc(var(--i, 0) * 90ms);
+  transition: transform .8s cubic-bezier(.16,1.05,.3,1) calc(var(--i, 0) * 95ms);
 }
-html.js .nw-gi .nw-gi__a{transition-delay: calc(140ms + var(--i, 0) * 90ms);}
-html.js .nw-gi.is-in .nw-gi__g,
-html.js .nw-gi.is-in .nw-gi__a{transform: scaleX(1);}
-html.js .nw-gi .nw-gi__v{
-  opacity: 0; transition: opacity .5s ease calc(var(--i, 0) * 90ms);
-}
-html.js .nw-gi.is-in .nw-gi__v{opacity: 1;}
-
-/* The results arrive in the order they were played, which is the one thing a
-   run of six tiles has to say. */
+html.js .nw-gi.pf-bars .nw-gi__a{transition-delay: calc(170ms + var(--i, 0) * 95ms);}
+html.js .nw-gi.pf-bars.is-in .nw-gi__g, html.js .nw-gi.pf-bars.is-in .nw-gi__a{transform: scaleX(1);}
+html.js .nw-gi .nw-gi__n, html.js .nw-gi .nw-gi__v, html.js .nw-gi .nw-gi__d{
+  opacity: 0; transition: opacity .5s ease calc(var(--i, 0) * 95ms);}
+html.js .nw-gi.is-in .nw-gi__n, html.js .nw-gi.is-in .nw-gi__v,
+html.js .nw-gi.is-in .nw-gi__d{opacity: 1;}
 html.js .nw-run .nw-run__m{
-  opacity: 0; transform: translateY(9px) scale(.97);
-  transition: opacity .5s ease calc(var(--i, 0) * 75ms),
-              transform .5s cubic-bezier(.2,.85,.25,1) calc(var(--i, 0) * 75ms);
+  opacity: 0; transform: translateY(14px) scale(.95);
+  transition: opacity .5s ease calc(var(--i, 0) * 85ms),
+              transform .6s cubic-bezier(.16,1.1,.3,1) calc(var(--i, 0) * 85ms),
+              border-color .25s ease, box-shadow .25s ease;
 }
 html.js .nw-run.is-in .nw-run__m{opacity: 1; transform: none;}
 
-/* A REST, NOT A SLOWER VERSION. The script adds `is-in` immediately under
-   reduced motion, so these would land anyway; stating the final value with no
-   transition is what guarantees nothing animates at all. */
-@media (prefers-reduced-motion: reduce){
-  html.js .nw-sw .nw-sw__f, html.js .nw-sw .nw-sw__b--none,
-  html.js .nw-sw .nw-sw__v, html.js .nw-sw .nw-sw__lab,
-  html.js .nw-gi .nw-gi__g, html.js .nw-gi .nw-gi__a,
-  html.js .nw-gi .nw-gi__v, html.js .nw-run .nw-run__m{
-    transform: none; opacity: 1; transition: none;
+/* ---- SCRUBBED BY THE SCROLL WHERE THE BROWSER HAS IT -------------
+   A reveal that plays once is over before a reader has finished
+   arriving at it, and it is the same half second whether they creep
+   down the page or throw it. `animation-timeline: view()` hands the
+   clock to the scroll position, so the columns rise as the chart comes
+   up the screen and the reader is driving. The stagger becomes a
+   stagger in RANGE rather than in delay, which is what makes it read
+   as a wave rather than a queue. Absent rather than broken where a
+   browser has not got it: the transitions above still run. */
+@supports (animation-timeline: view()){
+  @media (prefers-reduced-motion: no-preference){
+    html.js .nw-sw.pf-charts .nw-sw__f,
+    html.js .nw-sw.pf-charts .nw-sw__b--none::after{
+      transition: none;
+      animation: nw-grow linear both;
+      animation-timeline: view();
+      animation-range: entry calc(8% + var(--i, 0) * 3%) entry calc(62% + var(--i, 0) * 3%);
+    }
+    html.js .nw-fig.pf-tiles .nw-fig__t.pf-stat{
+      transition: none;
+      animation: nw-rise linear both;
+      animation-timeline: view();
+      animation-range: entry calc(5% + var(--i, 0) * 4%) entry calc(48% + var(--i, 0) * 4%);
+    }
+    html.js .nw-gi.pf-bars .nw-gi__g, html.js .nw-gi.pf-bars .nw-gi__a{
+      transition: none;
+      animation: nw-fill linear both;
+      animation-timeline: view();
+      animation-range: entry calc(6% + var(--i, 0) * 5%) entry calc(58% + var(--i, 0) * 5%);
+    }
+    html.js .nw-gi.pf-bars .nw-gi__a{
+      animation-range: entry calc(16% + var(--i, 0) * 5%) entry calc(70% + var(--i, 0) * 5%);
+    }
+    html.js .nw-run .nw-run__m{
+      transition: border-color .25s ease, box-shadow .25s ease;
+      animation: nw-rise linear both;
+      animation-timeline: view();
+      animation-range: entry calc(5% + var(--i, 0) * 4%) entry calc(50% + var(--i, 0) * 4%);
+    }
+    /* the crest drifts up behind its own column as the chart arrives */
+    html.js .nw-sw .nw-sw__crest{
+      animation: nw-pop linear both;
+      animation-timeline: view();
+      animation-range: entry calc(20% + var(--i, 0) * 3%) entry calc(74% + var(--i, 0) * 3%);
+    }
   }
+}
+
+/* ---- the one-shot flourishes, which stop ------------------------- */
+html.js .nw-sw.is-in .nw-sw__row--f .nw-sw__f::after{
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to top, transparent,
+    color-mix(in srgb, #fff 44%, transparent), transparent);
+  animation: nw-sheen .9s ease-out calc(640ms + var(--i, 0) * 70ms) 1 both;
+}
+html.js .nw-fig.pf-tiles.is-in .nw-fig__t.pf-stat::after{
+  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 38%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent,
+    color-mix(in srgb, var(--volt) 16%, transparent), transparent);
+  animation: nw-sheen-x 1.1s ease-out calc(380ms + var(--i, 0) * 85ms) 1 both;
+}
+html.js .nw-gi .nw-gi__t{position: relative; overflow: hidden;}
+html.js .nw-gi.is-in .nw-gi__t::after{
+  content: ''; position: absolute; inset: 0; width: 34%; pointer-events: none;
+  background: linear-gradient(90deg, transparent,
+    color-mix(in srgb, #fff 38%, transparent), transparent);
+  animation: nw-sheen-x 1s ease-out calc(760ms + var(--i, 0) * 95ms) 1 both;
+}
+html.js .nw-run.is-in .nw-run__m img{
+  animation: nw-pop .5s cubic-bezier(.16,1.2,.3,1) calc(240ms + var(--i, 0) * 85ms) 1 both;
+}
+
+/* ---- reading one column, one row, one result -------------------- */
+@media (hover: hover) and (pointer: fine){
+  .nw-sw__b:hover .nw-sw__f{filter: brightness(1.14);
+    box-shadow: 0 0 22px 0 color-mix(in srgb, var(--volt) 45%, transparent);}
+  .nw-sw__b:hover .nw-sw__v{color: #fff;}
+  .nw-gi__r.pf-bar{transition: transform .25s ease;}
+  .nw-gi__r.pf-bar:hover{transform: translateX(3px);}
+  .nw-gi__r.pf-bar:hover .nw-gi__v{color: #fff;}
+  .nw-run__m:hover{border-color: color-mix(in srgb, var(--volt) 70%, transparent);
+    box-shadow: 0 6px 22px -10px color-mix(in srgb, var(--volt) 60%, transparent);}
+}
+
+/* A REST, NOT A SLOWER VERSION. The script adds `is-in` immediately
+   under reduced motion and refuses to tick a counter at all, and the
+   scroll-driven block above is already inside a no-preference query,
+   so stating the final value with no transition is what is left. */
+@media (prefers-reduced-motion: reduce){
+  html.js .nw-sw .nw-sw__f, html.js .nw-sw .nw-sw__b--none::after,
+  html.js .nw-sw .nw-sw__v, html.js .nw-sw .nw-sw__lab,
+  html.js .nw-sw .nw-sw__ax, html.js .nw-fig .nw-fig__t,
+  html.js .nw-gi .nw-gi__g, html.js .nw-gi .nw-gi__a,
+  html.js .nw-gi .nw-gi__n, html.js .nw-gi .nw-gi__v, html.js .nw-gi .nw-gi__d,
+  html.js .nw-run .nw-run__m{transform: none; opacity: 1; transition: none; animation: none;}
+  html.js .nw-sw.is-in .nw-sw__row--f .nw-sw__f::after,
+  html.js .nw-fig.pf-tiles.is-in .nw-fig__t.pf-stat::after,
+  html.js .nw-gi.is-in .nw-gi__t::after,
+  html.js .nw-sw .nw-sw__crest,
+  html.js .nw-run.is-in .nw-run__m img{animation: none; opacity: 0;}
+  html.js .nw-sw .nw-sw__crest, html.js .nw-run.is-in .nw-run__m img{opacity: 1;}
 }

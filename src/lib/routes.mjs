@@ -41,6 +41,7 @@ export const LIVE_ROUTES = new Set([
   'contact.html',
   'privacy.html',
   'search.html',
+  'quiz.html',
   '404.html',
 ]);
 

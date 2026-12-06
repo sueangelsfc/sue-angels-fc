@@ -27,7 +27,7 @@
    ========================================================================== */
 import { esc, attr } from '../lib/html.mjs';
 import { CLUB } from '../lib/club.mjs';
-import { teamSummary, fmtDate, isUs, byCompetition } from '../lib/stats.mjs';
+import { teamSummary, fmtDate, isUs, byCompetition, thisWeekInHistory } from '../lib/stats.mjs';
 import { cupRoutes } from '../lib/cups.mjs';
 import { seasonViews, defaultView, seasonBar, seasonPanels, matchNote } from '../lib/seasons.mjs';
 import { siteFooter, sitePreMain, siteHeader, oppBadge } from './home.mjs';
@@ -714,6 +714,43 @@ function matchesPage(d, mode) {
      when no ids are on record - and only where the league is the authority:
      the club's own record is the authority for a cup tie or a friendly, and
      Full-Time's division page carries neither. */
+  /* ---- THIS WEEK IN THE CLUB'S HISTORY --------------------------------
+     The afternoons the club has had at this time of year before. The window
+     is the NEXT FIXTURE'S week, never the build clock's, for the reason set
+     out beside `thisWeekInHistory` in stats.mjs: the generated output of this
+     site is committed, so a band that read the clock would rewrite its own
+     page on every build and show up as a diff on a day nobody touched the
+     repository, and on a static site "this week" would quietly mean the week
+     of whenever somebody last deployed. Anchored to the fixture it moves when
+     the fixture moves, which is a change to real data.
+
+     IT EMPTIES ITSELF. A heading over no matches is worse than no heading,
+     and most weeks of the year the club has never played in - so the band is
+     absent rather than apologetic, and the same question decides whether it
+     draws and what it draws. */
+  const weekAnchor = (d.nextFixture && d.nextFixture.iso)
+    || played.map((m) => m.iso).filter(Boolean).sort().pop() || '';
+  const weekBack = isFixtures ? [] : thisWeekInHistory(d.matches, weekAnchor);
+  const weekBand = weekBack.length ? `<section class="sec mt-week" aria-labelledby="mt-week-h">
+      <div class="wrap">
+        ${rail(4, 'This week', `${weekBack.length} match${weekBack.length === 1 ? '' : 'es'}`)}
+        <h2 class="h2" id="mt-week-h">This week in the club's history<span class="volt">.</span></h2>
+        <p class="mt-week__lede">The same few days of the year, in the seasons before. Taken from the
+          week of ${esc(fmtDate(weekAnchor))}${d.nextFixture && d.nextFixture.iso === weekAnchor
+    ? ', which is the next match' : ''}.</p>
+        <ul class="mt-week__l" role="list">
+          ${weekBack.map((m) => `<li class="mt-week__i">
+            ${oppBadge(m.opponent, d.badges, 38, 38, 'mt-week__b', true)}
+            <a class="mt-week__a" href="/matches/${attr(m.slug || m.id)}.html">
+              <span class="mt-week__s">${esc(m.isWalkover ? 'W/O' : m.ourScoreline || '')}</span>
+              <span class="mt-week__o">${esc(m.homeAway)} to ${esc(m.opponent)}</span>
+            </a>
+            <span class="mt-week__m">${esc(fmtDate(m.date))}${m.competition ? ` · ${esc(shortComp(m.competition))}` : ''}</span>
+          </li>`).join('\n          ')}
+        </ul>
+      </div>
+    </section>` : '';
+
   const ft = d.fulltime;
   const liveBand = ft ? `<section class="sec mt-live">
       <div class="wrap">
@@ -727,7 +764,8 @@ function matchesPage(d, mode) {
 
   return {
     body: siteHeader(isFixtures ? '/fixtures.html' : '/results.html')
-      + (isFixtures ? fixHero + fixBand + calBand + cupBand : hero + recordBand + awaitingBand + listBand)
+      + (isFixtures ? fixHero + fixBand + calBand + cupBand
+        : hero + recordBand + awaitingBand + listBand + weekBand)
       + liveBand
       + sourceNote(['fulltime', 'surreyfa'])
       + ctaBand,

@@ -33,7 +33,7 @@ src/
   admin/lazy/*.js     one module per file, fetched when its panel is first opened
   quiz/quiz.js        the quiz page's own player, linked by quiz.html alone
   data/               recovered evidence + runtime config
-  test/run.mjs        5,907-check suite against the generated output
+  test/run.mjs        5,977-check suite against the generated output
   test/dom.mjs        a small, strict DOM that throws rather than guessing
   test/panel-render.mjs  the panel, rendered, and asked what came out
 ```
@@ -3025,6 +3025,152 @@ Football as *"2-0 to Pure Football FC 2.0"* - the opposite of what happened,
 and a wrong option that would have been marked wrong by accident. The club
 lost twice in pre-season, so it waits until there is an honest set.
 
+### A tag on a profile is earned against the whole squad
+
+The chips in a player's hero. The per-season ones ran off a table of seven
+categories with a joint rule; **the All seasons ones were four hand-written
+tests of `pr.goalRank === 1`** and friends. So the two scopes disagreed about
+what counts as leading the squad, and the career set was much the poorer:
+
+- no minutes, no starts, no appearances and nothing off the bench, so **the
+  man who holds the club record for starts carried no chip saying so** while
+  a man who led one season carried one;
+- no notion of a shared lead at all, so a career chip could only ever be
+  awarded outright.
+
+`leadChips(pool, scope)` in `player.mjs` is the one derivation now, and a
+category added to it appears in both scopes or in neither. The pool is the
+whole squad over the same matches - `d.playersBySeason[sn]` for a season,
+`d.players` for the career - which is what makes a chip mean anything: it is
+won by comparison with everybody the club has, not against a figure somebody
+decided was good.
+
+- **Most appearances off the bench is career-only**, and it is the one figure
+  on the list a start can never hold, which is why it is there. It is already
+  a club record on `/records.html`. Said per season it would be the same man
+  most years and would stop reading as a record and start reading as a label,
+  which is the care this file already takes over that figure.
+- **A career chip is dropped where it is the season chip a second time.**
+  Conditioned on HIS seasons, not the club's: a man who has played one season
+  has a career that IS that season, and most of this squad is in that
+  position, so without the drop the change would have printed a duplicate on
+  the majority of the profiles. A two-season player leading the career table
+  has beaten everybody over a longer run than any one season, which is a
+  different claim and keeps its chip.
+- **Clean sheets are still offered to a goalkeeper only**, which is the
+  existing decision and is now visibly costing somebody: Dean Knight ties
+  Luke Munns on 17 credited clean sheets and gets no chip for it, though this
+  site credits the back line the club names and publishes his figure on his
+  own page. Left alone rather than reversed quietly - it is the club's call.
+- **The checks read the shipped page**, never back through the template, and
+  the probe is the old rule put back: it names Luke Munns on minutes and
+  Stewart Luwawa on starts, which are the two the four-category rule could
+  never have reached.
+
+**Cost: the heaviest profile went 23.4 to 23.5KB gzipped of its 24KB
+ceiling**, measured, and the ceiling did not move.
+
+### Five games the quiz cannot ask
+
+`/games.html`, `src/lib/games-bank.mjs`, `src/templates/games.mjs`,
+`src/games/games.js`, band `52-games.css`. Same contract as the quiz in every
+respect that matters - not one figure typed, not one wrong option invented,
+the whole pool shipped as markup so the page works with no script, and the
+script it does load linked by this page alone.
+
+**IT EXISTS BECAUSE THE QUIZ'S SHAPE REFUSES THINGS THE RECORD KNOWS.** Four
+options with one right cannot ask anything whose answer ties, because three
+right answers would be marked wrong, and it cannot ask for a figure nobody
+could rule out by implausibility, because the three wrong options would give
+it away. Each game trades that shape for something:
+
+- **Higher or lower** needs no wrong options, so it compares any two men on
+  any figure and never runs out. **The pool is the men, not the pairs**: 34
+  players and five metrics is four thousand questions, so the browser draws
+  the pair out of the table on the page. A metric is only offered where at
+  least six men have a figure in it, both men in a pair must have one (a
+  defender on no goals against a striker on thirty is not a question about
+  football, and most of a squad has never scored), a level pair is refused,
+  and **a close pair is tried for first** - one start against thirty-nine is
+  a round nobody has to know anything to win.
+- **Guess the score** takes its wrong options from the matches either side in
+  the archive, not from the archive's commonest scorelines: commonest is
+  correct and reads as a template, the same three under every card.
+- **How close can you get** is a slider, so it carries the questions the quiz
+  refuses for want of three honest wrong options. **The top of the track is a
+  real ceiling, never a multiple of the answer** - twice-the-figure puts the
+  answer at the dead centre every time.
+- **Guess the player** is the record read backwards, scored by how few clues
+  it took. The other three names are his nearest neighbours by starts, so no
+  clue is wasted.
+- **Two truths and a lie** holds the only made-up number on the site, and it
+  is made by moving a real one by about two fifths rather than invented, so
+  the answer screen can always say what the figure actually is.
+
+**THESE MARK IMMEDIATELY, AND THAT IS NOT THE QUIZ'S DECISION RELAXED.** The
+quiz withholds every answer until the end at the club's request, because
+being told the answer to question four spoils question four. Copying that
+here would break three of the five outright: higher or lower with the result
+withheld is two names and no game, "how close can you get" is a mechanic made
+entirely of the feedback, and guess the player scores by clues used, which
+the reader has to see to play the next round differently. The page says so on
+the way in.
+
+**Nothing is kept.** No sign-in, no stored score, no leaderboard: a stored
+result needs a table in the database and only an admin session can create
+one, so a board would be a promise the site cannot keep.
+
+**THREE REAL BUGS WERE FOUND BY PLAYING IT AND NONE COULD HAVE BEEN READ.**
+The slider topped out exactly on the answer for whichever season holds the
+record it asks about, so that question was free. Higher or lower said "1
+awards" at the reader, because the singular was derived by dropping an "s".
+And two truths and a lie shuffles its three statements, so a round opened on
+"It has conceded 32." with nothing on the screen for "it" to mean - the
+quiz's own DANGLING rule arriving by a different door, as `LEANS`. So
+`npm run visual` plays all five, **answers every round correctly** (one wrong
+answer ends higher or lower, and the thing a game can get worse than wrong is
+telling somebody who was right that they were not), and reads the answers off
+the SHIPPED list rather than out of the player - a drive that asks the game
+for the right answer and hands it back can only ever agree with it.
+
+### This week in the club's history
+
+`thisWeekInHistory()` in `stats.mjs`, a band on `/results.html`. The
+afternoons the club has played at this time of year before.
+
+**THE WEEK IS THE NEXT FIXTURE'S, NOT THE BUILD CLOCK'S.** The obvious anchor
+is today and it is the one anchor this site cannot use: the generated output
+is committed, so a band reading the clock rewrites its page on every build
+and shows as a diff on a day nobody touched the repository - the trap
+`DTSTAMP` in the calendar feed already fell into - and on a static site "this
+week" would quietly mean the week of whenever somebody last deployed.
+Anchored to the fixture it moves when the fixture moves, which is a change to
+real data, and it answers a better question: these are the afternoons the
+club has had on the weekend it is about to play. With nothing to come it
+falls back to the last match played. A match in the SAME calendar year is
+excluded, which is what stops last Sunday appearing as history, and the band
+empties itself rather than printing a heading over nothing.
+
+### A 9:16 story of the table, and of the quiz
+
+`scripts/make-stories.mjs` draws `table` and `quiz` alongside the match and
+article cards. Neither is committed and nothing on the site links them: a
+share card is an `og:image`, this is a picture somebody posts.
+
+- **The table carries the day it was READ**, `tableAsOf`, not the day the card
+  was drawn: the rows are the transcription exactly as typed off Full-Time
+  and `npm run verify` is what reconciles them. A card that re-derived the
+  table would be a second standing nobody could check.
+- **The badge comes from `oppBadgeSrc`**, the site's own resolver. This script
+  carried a reduced-name map of its own and it silently could not find two
+  clubs the website draws crests for, because the qualifier survives
+  reduction: Junction Elite FC Sunday 3rd Team and Pure Football FC 1st Team
+  went out blank.
+- **The quiz card prints questions and no answers**, from `quizBank` rather
+  than written here, and takes **one per subject**: shortest-first alone put
+  three "Who is the club's..." questions on it, which reads as one question
+  asked three times and makes the quiz look thinner than it is.
+
 ### Finding anything
 
 `/search.html`, `src/templates/search.mjs`, `src/search/search.js`, band
@@ -3120,7 +3266,7 @@ npm run covers    # redraw the committed share cards (needs a local Chrome)
 npm run visual    # render every page family and panel screen in a headless Chrome
 npm run guard     # refuse to publish output that is broken (the deploy runs this)
 npm run verify    # assert derived stats against the published league table
-npm test          # 5,907 checks against the generated output and the rendered panel
+npm test          # 5,977 checks against the generated output and the rendered panel
 npm run serve     # local preview on :4321
 ```
 

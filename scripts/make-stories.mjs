@@ -18,6 +18,9 @@ import os from 'node:os';
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { buildDataset } from '../src/lib/dataset.mjs';
+import { oppBadgeSrc } from '../src/templates/home.mjs';
+import { quizBank, quizSeason } from '../src/lib/quiz-bank.mjs';
+import { gamesBank } from '../src/lib/games-bank.mjs';
 
 const ROOT = process.cwd();
 const PROFILE = path.join(os.tmpdir(), 'sa-stories-profile');
@@ -54,14 +57,54 @@ const esc = (s) => String(s == null ? '' : s)
    badge: the registry's shield is the old volt crest. */
 const reduce = (s) => String(s || '').toLowerCase()
   .replace(/\b(fc|afc|football club|men's|mens)\b/g, '').replace(/[^a-z0-9]/g, '');
-const BADGES = new Map(Object.entries(d.badges || {}).map(([k, v]) => [reduce(k), v]));
 function badgeFor(club) {
   if (reduce(club) === reduce("Sue's Angels FC")) return 'assets/badge/sue-angels-badge-orange.png';
-  const b = BADGES.get(reduce(club));
-  return b && b.src;
+  /* THE SITE'S OWN RESOLVER, not a lookup of our own. This script carried a
+     reduced-name map, and reduction alone does not find the badge the site
+     finds: `oppBadgeSrc` tries the exact name, then a needle, then the
+     reduced form, which is how "Woking Veterans Sundays" reaches the Woking
+     Vets crest. The table card went out with two clubs missing a crest the
+     website draws for them - Junction Elite FC Sunday 3rd Team and Pure
+     Football FC 1st Team - because the qualifier survives reduction. A
+     second copy of a badge lookup is a second set of clubs it silently
+     cannot find. */
+  const src = oppBadgeSrc(club, d.badges);
+  return src ? src.replace(/^\//, '') : '';
 }
 
 function cardFor(key) {
+  /* THE DIVISION TABLE, as the league publishes it. A standing is the one
+     thing a club posts that is not about a single afternoon, and it is the
+     post people screenshot - so it carries the day the table was READ, not
+     the day the card was drawn: `tableAsOf` is a fact about the
+     transcription and "today" would be a claim the league has not made.
+
+     The club's own row is lit and everything else is not, which is the only
+     decoration on it. Nothing is derived here: these are the rows in
+     `league-eight-2627.json` exactly as they were typed off Full-Time, and
+     `npm run verify` is what reconciles them against the results they are
+     made of. A card that re-derived the table would be a second standing
+     nobody could check. */
+  if (key === 'table') {
+    const t = d.nextDivisionTable || {};
+    const rows = t.rows || t.table || [];
+    if (!rows.length) return null;
+    return {
+      file: `table-${t.tableAsOf || 'latest'}.jpg`,
+      eyebrow: esc(t.division || 'The table'),
+      table: rows.map((r) => ({
+        pos: r.pos,
+        club: esc(String(r.club).replace(/\s+FC$/, '').replace(/ Sunday 3rd Team$/, '')),
+        badge: badgeFor(r.club),
+        p: r.played, gd: r.goalDifference, pts: r.points, us: !!r.us,
+      })),
+      sub: t.tableAsOf
+        ? `As of ${new Date(`${t.tableAsOf}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })}`
+        : '',
+      foot: 'suesangelsfc.co.uk/league.html',
+      date: 'FA Full-Time',
+    };
+  }
   /* THE PROGRAMME. Not a report and not an article: the news is that a file
      exists to download, so the card carries the fixture rather than a result,
      and what is inside it is read from the same file the programme PAGE reads
@@ -87,6 +130,82 @@ function cardFor(key) {
       date: esc(f.date || ''),
     };
   }
+  /* CLUB TRIVIA. The story is the invitation, so it carries real questions
+     and NOT their answers: a card that prints the answer is a card nobody
+     has a reason to tap. The questions come out of `quizBank`, the same pool
+     the page itself is built from, rather than being written here - a story
+     advertising a question the quiz does not ask is the two-sources fault
+     this repository keeps having, in a place nobody would ever check.
+
+     Three, and ONE PER SUBJECT. Shortest-first alone put "Who captains the
+     club", "Who is the club's vice-captain" and "Who is the club's leading
+     scorer" on the card - three questions of one shape, which reads as one
+     question asked three times and makes the quiz look thinner than it is.
+     The shortest within each of the first three tags instead: short, because
+     a forty-word question set at this size is a paragraph, and varied,
+     because the card is an advertisement for the range.
+
+     Derived rather than picked, so the card does not change on a day nobody
+     touched anything - the output of this repository is committed and a
+     shuffle here would be a diff with no cause. */
+  if (key === 'quiz') {
+    const season = quizSeason(d);
+    const pool = quizBank(d, season);
+    if (!pool.length) return null;
+    const byTag = new Map();
+    for (const q of pool.slice().sort((a, b) => a.q.length - b.q.length)) {
+      if (!byTag.has(q.tag)) byTag.set(q.tag, q);
+    }
+    const three = [...byTag.values()].slice(0, 3);
+    if (three.length < 3) return null;
+    return {
+      file: 'quiz.jpg',
+      eyebrow: 'Club trivia',
+      /* GENERAL, NOT PINNED TO THE SEASON. It read "Club trivia · 26/27" over
+         "How well do you know 26/27?", which dates a card the club may post
+         any week and says the season three times before the first question -
+         and the questions underneath already say which season they are
+         about, because they are the quiz's own words. The filename lost the
+         season with it: a story is posted and forgotten, so a folder filling
+         up with one card per season is a folder nobody can find today's in. */
+      title: esc('How well do you know the Angels?'),
+      asks: three.map((q) => esc(q.q)),
+      sub: esc(`${pool.length} questions, counted out of the club's own record. Fifteen a go, a different fifteen each time, and every answer at the end.`),
+      foot: 'suesangelsfc.co.uk/quiz.html',
+      /* THE ADDRESS IS NOT PRINTED, which is this file's rule for every card
+         and is not an oversight here either: a story carries a link STICKER,
+         which the club places and which Instagram draws over the bottom of
+         the frame, so a typed URL is both unclickable and the thing most
+         likely to be covered up. */
+      date: '',
+    };
+  }
+
+  /* THE FIVE GAMES. The names are read off `gamesBank` rather than typed, so
+     a game that stops being built cannot go on being advertised, and each
+     carries the size of its own pool - "20 matches" says more about whether
+     it is worth a tap than any adjective would. */
+  if (key === 'games') {
+    const g = gamesBank(d);
+    const items = [
+      ['Higher or lower', g.hilo.rows.length, 'players, and it never runs out'],
+      ['Guess the score', g.score.length, 'real afternoons'],
+      ['How close can you get', g.close.length, 'figures, on a slider'],
+      ['Guess the player', g.who.length, 'rounds, a clue at a time'],
+      ['Two truths and a lie', g.lie.length, 'rounds, one lie each'],
+    ].filter((x) => x[1] > 0);
+    if (items.length < 3) return null;
+    return {
+      file: 'games.jpg',
+      eyebrow: 'Games',
+      title: esc('Five games, built from the record.'),
+      asks: items.map(([t, n, tail]) => esc(`${t} \u2014 ${n} ${tail}`)),
+      sub: esc('Not a figure typed in, and no wrong answer invented either. Nothing to sign in to.'),
+      foot: 'suesangelsfc.co.uk/games.html',
+      date: '',
+    };
+  }
+
   const m = (d.played || []).find((x) => x.id === key || x.slug === key);
   if (m) {
     const nameOf = (n) => (d.players || []).find((p) => p.num === n);
@@ -158,6 +277,12 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
 .in{position:absolute;inset:0;display:flex;flex-direction:column;
   padding:132px 96px 96px}
 .mid{flex:1;display:flex;flex-direction:column;justify-content:center}
+/* A CARD WITH A LIST UNDER ITS HEADLINE RUNS TOP TO BOTTOM, not centred.
+   Centring works while the middle is shorter than the space; a headline of
+   four lines over five list rows fills it, the slack goes to nought, and the
+   headline ends up touching the eyebrow above it. */
+.mid--list{justify-content:flex-start;padding-top:64px}
+.mid--list .title{font-size:88px}
 .crest{width:150px;height:auto;display:block}
 .eyebrow{margin-top:54px;font-family:Geist;font-weight:700;font-size:28px;
   letter-spacing:.24em;text-transform:uppercase;color:#FF7034}
@@ -189,6 +314,7 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
 .sc--them{color:rgba(255,248,243,.56)}
 .nums--v{font-size:120px;font-weight:500;color:#FF7034;text-transform:lowercase}
 .venue{margin-top:48px;font-family:Geist;font-size:32px;color:rgba(255,248,243,.5)}
+.tbl+.venue{margin-top:0}
 /* THE FIGURES AN ARTICLE LEADS ON, under the headline. Three at most, in a
    row, each a numeral and the words that say what it counts - the same pair
    the piece prints, at the size a story is read at. The hairline above every
@@ -201,13 +327,56 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
 .fig i{font-family:Geist;font-style:normal;font-weight:700;font-size:25px;
   line-height:1.32;letter-spacing:.11em;text-transform:uppercase;
   color:rgba(255,248,243,.62)}
+/* THE TABLE. Five columns and not nine: a story is read at arm's length on
+   a phone, and W/D/L and the two goal columns are four numerals nobody can
+   take in at that size - the goal difference carries what they add up to.
+   Tabular figures, so the columns line up down the card. */
+.tbl{display:flex;flex-direction:column;gap:4px;margin:40px 0}
+/* THE QUESTIONS, WITHOUT THE ANSWERS. Numbered, because three sentences in
+   a column with no marker read as a paragraph that has been broken up. */
+.asks{display:flex;flex-direction:column;gap:40px;margin-top:76px}
+.ask{display:grid;grid-template-columns:76px 1fr;gap:0 26px;align-items:start}
+.ask b{font-family:Archivo;font-weight:600;font-size:58px;line-height:.9;
+  letter-spacing:-.04em;color:#FF7034}
+.ask span{font-family:Geist;font-size:42px;line-height:1.28;
+  color:rgba(255,248,243,.92)}
+.tr{display:grid;grid-template-columns:62px 76px 1fr 72px 88px 108px;
+  align-items:center;gap:0 14px;padding:10px 18px;border-radius:14px;
+  min-height:104px;font-family:Geist;font-size:36px;color:rgba(255,248,243,.86);
+  font-variant-numeric:tabular-nums}
+.tr--h{padding:0 18px 14px;min-height:0;font-weight:700;font-size:22px;letter-spacing:.18em;
+  text-transform:uppercase;color:rgba(255,248,243,.42)}
+.tr--us{background:#FF7034;color:#1a0a02;font-weight:700}
+.tr--us .tc{color:rgba(26,10,2,.72)}
+.tr img{width:58px;height:58px;object-fit:contain}
+.tp{font-family:Archivo;font-weight:600;font-size:40px;letter-spacing:-.02em}
+.tn{font-family:Archivo;font-weight:500;font-size:37px;letter-spacing:-.02em;
+  line-height:1.08;font-variation-settings:'wdth' 92;overflow:hidden}
+.tc{text-align:right;color:rgba(255,248,243,.6)}
+.tpts{text-align:right;font-family:Archivo;font-weight:700;font-size:46px;
+  letter-spacing:-.02em;color:#FFF8F3}
+.tr--us .tpts{color:#1a0a02}
 </style></head><body>
 <div class="bg"></div><div class="grain"></div>
 <div class="in">
   <div><img class="crest" src="/assets/badge/sue-angels-badge-orange.png" alt="">
     <div class="eyebrow">${c.eyebrow}</div></div>
-  <div class="mid">
-    ${c.vs ? `
+  <div class="mid${(c.asks || []).length ? ' mid--list' : ''}">
+    ${c.table ? `
+      <div class="tbl">
+        <div class="tr tr--h"><span>Pos</span><span></span><span>Club</span>
+          <span class="tc">P</span><span class="tc">GD</span><span class="tpts">Pts</span></div>
+        ${c.table.map((r) => `<div class="tr${r.us ? ' tr--us' : ''}">
+          <span class="tp">${r.pos}</span>
+          ${r.badge ? `<img src="/${r.badge}" alt="">` : '<span></span>'}
+          <span class="tn">${r.club}</span>
+          <span class="tc">${r.p}</span>
+          <span class="tc">${r.gd > 0 ? '+' : ''}${r.gd}</span>
+          <span class="tpts">${r.pts}</span>
+        </div>`).join('')}
+      </div>
+      ${c.sub ? `<div class="venue">${c.sub}</div>` : ''}`
+    : c.vs ? `
       <div class="score">
         <div class="side"><img class="badge" src="/${c.homeBadge}" alt=""><div class="club">${c.home}</div></div>
         <div class="nums nums--v">v</div>
@@ -217,7 +386,7 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
         ${c.inside.length ? `<div class="sc"><i>Inside the issue</i>${c.inside.join('<br>')}</div>` : ''}
       </div>
       ${c.sub ? `<div class="venue">${c.sub}</div>` : ''}`
-    : c.hs == null ? `<div class="title">${c.title}</div><div class="rule"></div>${(c.figs || []).length ? `<div class="figs">${c.figs.map((f) => `<div class="fig"><b>${f.v}</b><i>${f.k}</i></div>`).join('')}</div>` : ''}` : `
+    : c.hs == null ? `<div class="title">${c.title}</div><div class="rule"></div>${(c.asks || []).length ? `<div class="asks">${c.asks.map((q, i) => `<div class="ask"><b>${i + 1}</b><span>${q}</span></div>`).join('')}</div>` : ''}${(c.figs || []).length ? `<div class="figs">${c.figs.map((f) => `<div class="fig"><b>${f.v}</b><i>${f.k}</i></div>`).join('')}</div>` : ''}${c.asks && c.sub ? `<div class="venue">${c.sub}</div>` : ''}` : `
       <div class="score">
         <div class="side"><img class="badge" src="/${c.homeBadge}" alt=""><div class="club">${c.home}</div></div>
         <div class="nums">${c.hs}&ndash;${c.as}</div>

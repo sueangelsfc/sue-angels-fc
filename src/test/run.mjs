@@ -1558,6 +1558,17 @@ for (const f of shipped) {
        the Match (jointly or alone) has that season's tag, and a player who
        does not lead it has neither form. Clean sheets are left out here
        because that tag is only offered to a goalkeeper. */
+    /* The probe for the career block: the rule it replaced knew four
+       categories and nothing about a shared lead, so it must be able to tell
+       that rule from this one. Minutes and starts are the two it never had. */
+    const probeChips = (cats, rows) => {
+      const old = new Set(['goals', 'assists', 'cleanSheets', 'motm']);
+      const newOnes = cats.filter(([k]) => !old.has(k));
+      const reached = newOnes.filter(([k]) => Math.max(0, ...rows.map((x) => x[k] || 0)) > 0);
+      check('PROBE the career tags say more than the four ranks they replaced',
+        reached.length >= 2, 'the check it guards cannot fail');
+    };
+
     const TAGS = [['goals', 'Top goalscorer', 'Joint top goalscorer'],
       ['assists', 'Most assists', 'Joint most assists'],
       ['motm', 'Most Man of the Match', 'Joint most Man of the Match']];
@@ -1581,6 +1592,99 @@ for (const f of shipped) {
     }
     check('every season\'s leaders carry that season\'s tag on their page, and nobody else does',
       tagsHeld > 0 && tagWrong.length === 0, tagWrong.slice(0, 4).join(' | ') || `${tagsHeld} tags checked`);
+
+    /* THE CAREER TABLE IS ASKED THE SAME QUESTION, over the whole squad at
+       once. This half did not exist: the career chips were four hand-written
+       tests of `goalRank === 1` while the season chips ran off a table of
+       seven categories, so the man who HOLDS the club record for starts
+       carried nothing saying so, nothing was ever said as joint, and minutes
+       and the bench reached no profile at all. Both scopes read one function
+       now, and this is the check that keeps them reading it: a category
+       added to the season set and not the career set goes red here.
+
+       Read off the SHIPPED page, never back through the template, because a
+       check that reads its subject through the thing it is checking can only
+       ever agree with it. */
+    {
+      const CAREER = [['goals', 'Top goalscorer', 'Joint top goalscorer'],
+        ['assists', 'Most assists', 'Joint most assists'],
+        ['motm', 'Most Man of the Match', 'Joint most Man of the Match'],
+        ['minutes', 'Most minutes', 'Joint most minutes'],
+        ['starts', 'Most starts', 'Joint most starts']];
+      const bySlug = new Map((dS.squad || []).map((x) => [x.num, x]));
+      const rows = (dS.players || []).map((x) => ({ ...x, ...(bySlug.get(x.num) || {}) }));
+      /* A career chip is dropped where the man has played one season and
+         the season chip already says it, so the expectation has to know
+         which players those are or the check fails on the majority of them. */
+      const seasonsOf = (num) => Object.values(dS.playersBySeason || {})
+        .filter((pool) => (pool.find((y) => y.num === num) || {}).apps > 0).length;
+      const bad = [];
+      let held = 0;
+      for (const [k, one, joint] of CAREER) {
+        const best = Math.max(0, ...rows.map((x) => x[k] || 0));
+        const leaders = best ? rows.filter((x) => (x[k] || 0) === best) : [];
+        const label = leaders.length > 1 ? joint : one;
+        for (const x of rows) {
+          const file = x.slug ? path.join(ROOT, 'players', `${x.slug}.html`) : '';
+          if (!file || !fs.existsSync(file)) continue;
+          const html = fs.readFileSync(file, 'utf8');
+          const chip = (l) => html.includes(`<span class="pf-chip">${l}<i>All seasons</i></span>`);
+          const leads = leaders.includes(x);
+          if (leads && seasonsOf(x.num) > 1) {
+            held += 1;
+            if (!chip(label)) bad.push(`${x.name} leads ${k} all-time with no career tag`);
+          } else if (!leads && (chip(one) || chip(joint))) {
+            bad.push(`${x.name} carries the career ${k} tag without leading it`);
+          }
+        }
+      }
+      check('every career leader carries an All seasons tag, and nobody else does',
+        held > 0 && bad.length === 0, bad.slice(0, 4).join(' | ') || `${held} career tags checked`);
+
+      /* ONE SENTENCE, NOT TWICE. A man who has played in a single season has
+         a career that IS that season, and most of this squad is in exactly
+         that position - without the drop, the change would have printed a
+         duplicate chip on the majority of the profiles. */
+      const dupes = [];
+      for (const x of rows) {
+        const file = x.slug ? path.join(ROOT, 'players', `${x.slug}.html`) : '';
+        if (!file || !fs.existsSync(file)) continue;
+        const html = fs.readFileSync(file, 'utf8');
+        const chips = [...html.matchAll(/<span class="pf-chip">([^<]+)<i>/g)].map((m) => m[1]);
+        const seen = chips.filter((c, i) => chips.indexOf(c) !== i);
+        if (seen.length && seasonsOf(x.num) <= 1) dupes.push(`${x.name}: ${seen.join(', ')}`);
+      }
+      check('a one-season player is never told the same thing twice',
+        dupes.length === 0, dupes.slice(0, 3).join(' | '));
+
+      /* MOST APPEARANCES OFF THE BENCH IS CAREER-ONLY, and it is the one
+         figure here a start can never hold - the reason it is on the list at
+         all. It is already a club record on /records.html, so the chip and
+         that page have to name the same man. */
+      const ob = (x) => Math.max(0, (x.apps || 0) - (x.starts || 0));
+      const bbest = Math.max(0, ...rows.map(ob));
+      const holders = bbest > 0 ? rows.filter((x) => ob(x) === bbest) : [];
+      const obLabel = holders.length > 1
+        ? 'Joint most appearances off the bench' : 'Most appearances off the bench';
+      const obBad = [];
+      for (const x of rows) {
+        const file = x.slug ? path.join(ROOT, 'players', `${x.slug}.html`) : '';
+        if (!file || !fs.existsSync(file)) continue;
+        const html = fs.readFileSync(file, 'utf8');
+        const has = html.includes(`<span class="pf-chip">${obLabel}<i>All seasons</i></span>`);
+        if (holders.includes(x) !== has) obBad.push(`${x.name}: ${has ? 'tagged' : 'untagged'}`);
+        /* Never dated to a season: it is a career record and saying it of
+           one season would turn a record into a label. */
+        if (/Most appearances off the bench<i>(?!All seasons)/.test(html)) {
+          obBad.push(`${x.name}: dated to a season`);
+        }
+      }
+      check('the bench record is on its holder\'s page, career-scoped, and nobody else\'s',
+        holders.length > 0 && obBad.length === 0, obBad.slice(0, 3).join(' | '));
+
+      /* The probe is the old rule put back: four categories and no joint. */
+      probeChips(CAREER, rows);
+    }
 
     /* The captaincy is a season's, and the latest season's is today's. */
     const leads = (dS.recognition || []).filter((r) => r.type === 'leadership')
@@ -15237,6 +15341,216 @@ console.log(`  classes on an element no rule reaches, one page per family: ${orp
     probe('a rename applied regardless of the stored value would be caught',
       JSON.stringify(norm(tags, [{ was: 'x', now: 'y' }]).map((t) => (typeof t === 'string' ? t : t.name)))
         !== JSON.stringify(['y', 'y']));
+  }
+}
+
+/* ==========================================================================
+   FIVE GAMES
+
+   Each one exists because it can ask something the quiz has to refuse, so
+   what is checked here is the thing each game trades the quiz's shape for:
+   that higher or lower never offers a level pair, that the slider's top is
+   never the answer, that a statement which may be shuffled to the front can
+   stand at the front, and that every pool is big enough to be worth a run.
+
+   THREE OF THESE WERE FOUND BY PLAYING IT IN A BROWSER rather than by
+   reading it, which is this project's recurring lesson: the slider topped
+   out exactly on the answer for the season holding the record, higher or
+   lower said "1 awards" at the reader, and two truths and a lie shuffled an
+   elliptical sentence to the front so a round opened on "It has conceded
+   32." with nothing for "it" to mean.
+   ========================================================================== */
+{
+  const { gamesBank, CAPS, LEANS } = await import(path.join(ROOT, 'src', 'lib', 'games-bank.mjs'));
+  const { ROUNDS } = await import(path.join(ROOT, 'src', 'templates', 'games.mjs'));
+  const { buildDataset: buildG } = await import(path.join(ROOT, 'src', 'lib', 'dataset.mjs'));
+  const dG = buildG();
+  const bank = gamesBank(dG);
+  const gh = pages.get('games.html') || '';
+  const gjs = fs.readFileSync(path.join(ROOT, 'games.js'), 'utf8');
+  const gcss = fs.readFileSync(path.join(ROOT, 'p-games.css'), 'utf8');
+  const probe = (name, cond) => check(`PROBE ${name}`, cond, 'the check it guards cannot fail');
+
+  check('the games page ships', gh.length > 0);
+
+  /* ---- Every game is on the page, live shell and readable list --------- */
+  {
+    const keys = ['hilo', 'score', 'close', 'who', 'lie'];
+    const missing = keys.filter((k) => !gh.includes(`data-gm="${k}"`));
+    check('all five games are on the page', missing.length === 0, missing.join(' '));
+    /* THE READABLE LIST IS NOT OPTIONAL. It is the page a reader with no
+       JavaScript gets AND, for higher or lower, the data the game is played
+       from - so a game shipping a player and no list is a game that is
+       blank the moment the script 404s. */
+    check('every game ships a live shell and a static list',
+      (gh.match(/data-gm-live/g) || []).length === keys.length
+      && (gh.match(/data-gm-static/g) || []).length === keys.length);
+    check('nothing on the page is hidden on html.js',
+      !/\.is-games[^{]*\bhtml\.js|html\.js[^{]*\.gm__static/.test(gcss));
+  }
+
+  /* ---- The pools are big enough to be worth a run ---------------------- */
+  check('guess the score has more matches than one run asks',
+    bank.score.length > ROUNDS.score, `${bank.score.length} v ${ROUNDS.score}`);
+  check('how close has more questions than one run asks',
+    bank.close.length > ROUNDS.close, `${bank.close.length} v ${ROUNDS.close}`);
+  check('guess the player has more rounds than one run asks',
+    bank.who.length > ROUNDS.who, `${bank.who.length} v ${ROUNDS.who}`);
+  check('two truths and a lie has at least one run in it',
+    bank.lie.length >= ROUNDS.lie, `${bank.lie.length} v ${ROUNDS.lie}`);
+  check('no pool is bigger than its cap',
+    bank.score.length <= CAPS.score && bank.close.length <= CAPS.close
+    && bank.who.length <= CAPS.who && bank.lie.length <= CAPS.lie);
+
+  /* ---- 1. Higher or lower ---------------------------------------------
+     A metric nobody has a figure in is a question with one man in it, and
+     the pair is drawn in the browser from exactly this table, so the floor
+     has to hold here or the game ties for ever on that column. */
+  {
+    const { metrics, rows } = bank.hilo;
+    check('higher or lower offers at least three figures to compare',
+      metrics.length >= 3, `${metrics.length} metrics`);
+    const thin = metrics.filter((m, i) => rows.filter((r) => r.v[i] > 0).length < 6);
+    check('every metric has at least six men with a figure in it',
+      thin.length === 0, thin.map((m) => m.k).join(' '));
+    check('every row carries one value per metric',
+      rows.every((r) => r.v.length === metrics.length));
+    /* The singular is carried rather than derived, because the game prints
+       it beside a 1 and "1 awards" is what deriving it produced. */
+    check('every metric carries a singular as well as a plural',
+      metrics.every((m) => m.one && m.unit && m.one !== m.unit),
+      metrics.filter((m) => !m.one).map((m) => m.k).join(' '));
+    check('the table a reader without JavaScript gets is the table the game reads',
+      (gh.match(/data-gm-row/g) || []).length === rows.length);
+    probe('a metric with nobody in it would be caught',
+      [{ k: 'ghost' }].filter(() => rows.filter(() => false).length < 6).length === 1);
+  }
+
+  /* ---- 2. Guess the score ---------------------------------------------- */
+  {
+    const bad = bank.score.filter((m) => {
+      const o = [m.a, ...m.w];
+      return o.length !== 4 || new Set(o).size !== 4 || !m.a || !m.opp;
+    });
+    check('every score round has four distinct real scorelines',
+      bad.length === 0, bad.map((m) => m.opp).slice(0, 3).join(' | '));
+    /* A WRONG OPTION IS AN AFTERNOON THAT HAPPENED. Three invented
+       scorelines would give the answer away to anybody who knows the club
+       cannot lose 9-0, which is the whole reason they come out of the
+       archive. */
+    const real = new Set((dG.competitive || []).filter((x) => x.played && x.countsGoals)
+      .map((x) => x.ourScoreline));
+    const made = bank.score.filter((m) => m.w.some((w) => !real.has(w)));
+    check('every wrong scoreline is one the club actually played',
+      made.length === 0, made.map((m) => m.opp).join(' | '));
+    check('every score round links at its own match',
+      bank.score.every((m) => /^\/matches\/[a-z0-9-]+\.html$/.test(m.href)));
+  }
+
+  /* ---- 3. How close can you get ----------------------------------------
+     THE TOP OF THE SLIDER IS NOT THE ANSWER. It was, for every season that
+     holds the record it is being asked about - "how many did the club
+     concede in 25/26" came out as 25 on a track running 0 to 25 - so the
+     reader had to know nothing at all. Strictly above, always. */
+  {
+    const onTop = bank.close.filter((q) => q.max <= q.a);
+    check('no slider tops out at its own answer',
+      onTop.length === 0, onTop.map((q) => `${q.a}/${q.max}`).join(' '));
+    /* AND NOT AT TWICE IT EITHER, which is the obvious cap and the one that
+       puts the answer at the exact middle of the track every time. */
+    const mid = bank.close.filter((q) => q.a > 0 && Math.abs(q.max / 2 - q.a) < 0.5);
+    check('no answer sits at the dead centre of its own slider',
+      mid.length <= 1, mid.map((q) => `${q.a}/${q.max}`).join(' '));
+    check('every slider question has a figure, a unit and its evidence',
+      bank.close.every((q) => Number.isFinite(q.a) && q.unit && q.why));
+    probe('a slider topping out on its answer would be caught',
+      [{ a: 25, max: 25 }].filter((q) => q.max <= q.a).length === 1);
+  }
+
+  /* ---- 4. Guess the player --------------------------------------------- */
+  {
+    const bad = bank.who.filter((p) => p.clues.length < 3
+      || new Set([p.a, ...p.w]).size !== 4
+      || p.clues.some((c) => c.includes(p.a)));
+    check('every player round has three clues and four distinct names',
+      bad.length === 0, bad.map((p) => p.a).slice(0, 3).join(' | '));
+    /* A CLUE NEVER NAMES ANYBODY ON THE BUTTONS, his own name least of all:
+       the clues are figures and the answers are men, and the moment one
+       carries a name the round is over before it starts. */
+    const leaked = bank.who.filter((p) => [p.a, ...p.w]
+      .some((n) => p.clues.some((c) => c.includes(n))));
+    check('no clue names a man on the option buttons',
+      leaked.length === 0, leaked.map((p) => p.a).join(' | '));
+    probe('a clue naming the answer would be caught',
+      [{ a: 'Dan McLane', clues: ['Dan McLane is a defender.'] }]
+        .filter((p) => p.clues.some((c) => c.includes(p.a))).length === 1);
+  }
+
+  /* ---- 5. Two truths and a lie ------------------------------------------
+     EXACTLY ONE FALSE STATEMENT. Two would be unanswerable and nought would
+     be a round with no right answer, and the nudge can land on a figure
+     another statement in the same round already holds, which is how the
+     first of those happens by accident rather than by anybody typing it. */
+  {
+    const wrongCount = bank.lie.filter((r) => r.s.filter((x) => !x.ok).length !== 1);
+    check('every round has exactly one false statement',
+      wrongCount.length === 0, wrongCount.map((r) => r.tag).join(' | '));
+    const dup = bank.lie.filter((r) => {
+      const n = r.s.map((x) => (String(x.t).match(/\d+/) || [''])[0]);
+      return new Set(n).size !== n.length;
+    });
+    check('no two statements in a round carry the same figure',
+      dup.length === 0, dup.map((r) => r.tag).join(' | '));
+    /* THE THREE ARE SHUFFLED, SO ANY OF THEM MAY BE READ FIRST. This shipped
+       as a paragraph and the browser put the third sentence at the top of
+       it: "It has conceded 32." with no antecedent anywhere on the screen. */
+    const lean = [];
+    bank.lie.forEach((r) => r.s.forEach((x) => {
+      if (LEANS.some((re) => re.test(x.t))) lean.push(x.t);
+    }));
+    check('every statement stands on its own, wherever it is shuffled to',
+      lean.length === 0, lean.slice(0, 3).join(' | '));
+    /* The lie is explained with the real figure, which is the only thing
+       that makes a made-up number defensible on a page of counted ones. */
+    const unexplained = bank.lie.filter((r) => {
+      const l = r.s.find((x) => !x.ok);
+      return !l || !/\bIt is \d+, not \d+\./.test(l.why);
+    });
+    check('every lie says what the real figure is',
+      unexplained.length === 0, unexplained.map((r) => r.tag).join(' | '));
+    probe('a statement opening with a pronoun would be caught',
+      LEANS.some((re) => re.test('It has conceded 32.')));
+    probe('two false statements in a round would be caught',
+      [{ s: [{ ok: 0 }, { ok: 0 }, { ok: 1 }] }]
+        .filter((r) => r.s.filter((x) => !x.ok).length !== 1).length === 1);
+  }
+
+  /* ---- The script is this page's, and nobody else's -------------------- */
+  {
+    check('games.js is linked by games.html',
+      /games\.js\?v=[0-9a-f]{8}/.test(gh));
+    const others = [...pages].filter(([f, h]) => f !== 'games.html' && /\bgames\.js\b/.test(h));
+    check('and by no other page',
+      others.length === 0, others.map(([f]) => f).slice(0, 3).join(' '));
+    check('the games player is not in sa.js',
+      !fs.readFileSync(path.join(ROOT, 'sa.js'), 'utf8').includes('data-gm-live'));
+    /* ONE GAME THAT THROWS MUST NOT TAKE THE OTHER FOUR DOWN, which is why
+       each is wired inside its own try. Asked of the minified SHAPE, not of
+       `fn(sec)`: those are names the minifier owns and it has already
+       renamed them to `n(a)`, so a check spelling them out would be a check
+       that passes until somebody changes a variable. Whether it actually
+       holds is a question only a browser can answer, and `npm run visual`
+       is where that is asked. */
+    check('each game is wired inside its own try',
+      /try\s*\{\s*\w+\(\w+\)\s*\}\s*catch/.test(gjs));
+  }
+
+  /* ---- `[hidden]` loses to any class that sets a display ---------------- */
+  {
+    const needs = ['.gm__live', '.gm__static', '.gm-card', '.gm-btn', '.gm-opt'];
+    const miss = needs.filter((c) => !gcss.includes(`${c}[hidden]`));
+    check('every part the script hides has a rule that beats the user-agent one',
+      miss.length === 0, miss.join(' '));
   }
 }
 

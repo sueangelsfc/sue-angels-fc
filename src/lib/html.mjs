@@ -139,6 +139,7 @@ export const NAV = [
   { label: 'Media', children: [
     { label: 'Match programme', href: '/programme.html' },
     { label: 'Club trivia', href: '/quiz.html' },
+    { label: 'Games', href: '/games.html' },
     { label: 'Live', href: '/live.html' },
     { label: 'News', href: '/news.html' },
     { label: 'Gallery', href: '/gallery.html' },
@@ -258,6 +259,7 @@ export function footer() {
     ] },
     { h: 'Media', links: [
       ['Match programme', '/programme.html'], ['Club trivia', '/quiz.html'],
+      ['Games', '/games.html'],
       ['Live', '/live.html'],
       ['News', '/news.html'], ['Gallery', '/gallery.html'], ['Videos', '/videos.html'],
       ...(BTS_CLIPS.length ? [['Behind the scenes', '/behind-the-scenes.html']] : []),

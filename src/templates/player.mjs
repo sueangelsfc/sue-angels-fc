@@ -39,7 +39,7 @@ import { BODY_PARTS, ZONES, SITUATIONS, ASSIST_TYPES } from '../lib/football.mjs
 import { POSITION_LABEL, POSITION_XY, positionName } from '../lib/positions.mjs';
 import { pitchMarks, shotsFor, assistSpotsFor, savesFor, spotWords, zoneGoalsFor, zoneAssistsFor, zoneLayout, ZONE_WORDS } from '../lib/pitch.mjs';
 import {
-  playerProfile, playerStats, playerOpponents, fmtDate, isLeague, ordinal, playableMatches,
+  playerProfile, playerStats, playerOpponents, fmtDate, isLeague, ordinal, playableMatches, offBench,
 } from '../lib/stats.mjs';
 import { FRIENDLY_NOTE_SHORT } from '../lib/prose.mjs';
 import { siteFooter, sitePreMain, siteHeader, oppBadge, oppBadgeSrc } from './home.mjs';
@@ -480,13 +480,6 @@ export function playerPage(p, d) {
   const pr = all;
   const teamGames = all.teamGames;
 
-  /* The chip beside the position: only awarded where the player genuinely
-     leads the squad, so it means something when it appears. */
-  const accolades = [];
-  if (pr.goalRank === 1) accolades.push('Top goalscorer');
-  if (pr.assistRank === 1) accolades.push('Most assists');
-  if (pr.cleanSheetRank === 1 && gk) accolades.push('Most clean sheets');
-  if (pr.motmRank === 1) accolades.push('Most Man of the Match');
 
   /* LEADING A SEASON, SAID FOR THAT SEASON. The chips were career ranks only,
      so a player leading the current season showed nothing for it: Charlie
@@ -508,27 +501,86 @@ export function playerPage(p, d) {
     ['minutes', 'Most minutes', 'Joint most minutes'],
     ['starts', 'Most starts', 'Joint most starts'],
     ['apps', 'Most appearances', 'Joint most appearances']];
-  const seasonAccolades = Object.keys(d.playersBySeason || {}).slice().reverse().flatMap((sn) => {
-    const pool = d.playersBySeason[sn] || [];
-    const me = pool.find((x) => String(x.num) === String(p.num));
+
+  /* ONE DERIVATION, TWO SCOPES. This was two: the season chips ran off the
+     table above, and the career chips were four hand-written tests of
+     `pr.goalRank === 1` and friends. So the two disagreed about what counts
+     as leading the squad and the career set was the poorer of them by a long
+     way - it had no minutes, no starts, no appearances and nothing off the
+     bench, and it had no notion of a shared lead at all, so the man who HOLDS
+     the club record for starts carried no chip saying so while a man who led
+     one season carried one. Both read this function now, and a category added
+     here appears in both scopes or in neither.
+
+     THE POOL IS THE WHOLE SQUAD, which is what makes a chip mean anything: it
+     is awarded by comparing this man with everybody the club has, over the
+     same matches, rather than against a figure somebody decided was good. */
+  const leadChips = (pool, scope) => {
+    const me = (pool || []).find((x) => String(x.num) === String(p.num));
     if (!me) return [];
     return LEAD_CATS.filter(([k]) => k !== 'cleanSheets' || gk).flatMap(([k, label, joint]) => {
       const best = Math.max(0, ...pool.map((x) => x[k] || 0));
       if (!best || (me[k] || 0) !== best) return [];
       const shared = pool.filter((x) => (x[k] || 0) === best).length > 1;
-      return [{ label: shared ? joint : label, season: sn }];
+      return [{ label: shared ? joint : label, season: scope }];
     });
-  });
+  };
+
+  const seasonAccolades = Object.keys(d.playersBySeason || {}).slice().reverse()
+    .flatMap((sn) => leadChips(d.playersBySeason[sn], sn));
+
+  /* THE CAREER SET, over every season at once. `d.players` is the squad's own
+     career figures - the same rows the stats page ranks and the records page
+     reads - so a chip here and a name on /records.html cannot disagree. */
+  const careerPool = (d.players || []).map((x) => ({ ...x, offBench: offBench(x) }));
+  const accolades = leadChips(careerPool, 'All seasons');
+
+  /* A RECORD A START CAN NEVER HOLD, and the only reason it is career-only.
+     Most appearances off the bench is already a club record on
+     /records.html, where William Clark holds it with nine, and it is the one
+     figure on this list that says something Most starts cannot. Said once,
+     about the whole career: per season it would be the same man most years
+     and would stop reading as a record and start reading as a label, which
+     is the care this site already takes over that figure. */
+  {
+    const best = Math.max(0, ...careerPool.map((x) => x.offBench || 0));
+    const me = careerPool.find((x) => String(x.num) === String(p.num));
+    if (best > 0 && me && me.offBench === best) {
+      const shared = careerPool.filter((x) => x.offBench === best).length > 1;
+      accolades.push({
+        label: shared ? 'Joint most appearances off the bench' : 'Most appearances off the bench',
+        season: 'All seasons',
+      });
+    }
+  }
 
   /* STARTS AND APPEARANCES ARE THE SAME CHIP when nobody came off the bench,
      which is most seasons: a man who started every match also appeared in
      every match, and saying both is saying one thing twice. Appearances is
      dropped where it would only repeat starts. */
-  for (let i = seasonAccolades.length - 1; i >= 0; i -= 1) {
-    const a = seasonAccolades[i];
-    if (!/most appearances$/i.test(a.label)) continue;
-    if (seasonAccolades.some((b) => /most starts$/i.test(b.label) && b.season === a.season)) {
-      seasonAccolades.splice(i, 1);
+  const dropRepeatedApps = (list) => {
+    for (let i = list.length - 1; i >= 0; i -= 1) {
+      const a = list[i];
+      if (!/most appearances$/i.test(a.label)) continue;
+      if (list.some((b) => /most starts$/i.test(b.label) && b.season === a.season)) list.splice(i, 1);
+    }
+  };
+  dropRepeatedApps(seasonAccolades);
+  dropRepeatedApps(accolades);
+
+  /* AND A CAREER CHIP IS DROPPED WHERE IT IS THE SEASON CHIP A SECOND TIME.
+     A man who has played in one season has a career that IS that season, so
+     "Most starts · 25/26" directly above "Most starts · All seasons" is one
+     sentence printed twice - and most of this squad is in exactly that
+     position, so without this the change would have put a duplicate on the
+     majority of the profiles. Conditioned on HIS seasons, not the club's: a
+     two-season player leading the career table has genuinely beaten
+     everybody over a longer run than any one season, and that is a different
+     claim worth its own chip. */
+  const seasonsPlayedBy = seasons.filter((s) => s.profile.apps || s.profile.bench).length;
+  if (seasonsPlayedBy <= 1) {
+    for (let i = accolades.length - 1; i >= 0; i -= 1) {
+      if (seasonAccolades.some((b) => b.label === accolades[i].label)) accolades.splice(i, 1);
     }
   }
 
@@ -596,7 +648,7 @@ export function playerPage(p, d) {
             ${/* Career ranks, so they say so: under a season tab an undated "Top
                   goalscorer" reads as that season's. */''}
             ${seasonAccolades.map((a) => `<span class="pf-chip">${esc(a.label)}<i>${esc(a.season)}</i></span>`).join('\n            ')}
-            ${accolades.map((a) => `<span class="pf-chip">${esc(a)}<i>All seasons</i></span>`).join('\n            ')}
+            ${accolades.map((a) => `<span class="pf-chip">${esc(a.label)}<i>${esc(a.season)}</i></span>`).join('\n            ')}
             ${captainOf ? `<span class="pf-chip">${esc(captainOf)}<i>${esc(leadership.season || d.currentSeason)}</i></span>` : ''}
             ${statusLabel ? `<span class="pf-chip pf-chip--mut">${esc(statusLabel)}<i>${esc(d.currentSeason)}</i></span>` : ''}
             ${/* WHAT THE CLUB SAID BESIDE THE STATUS. "On trial" is a window
@@ -1747,7 +1799,7 @@ ${/* THE FILL, THE STROKE AND THE FONT ARE IN THE SHEET, NOT ON EVERY MARKER.
     /* A season he led is dated to that season; the career ranks below are
        counted over every season, so they are not dated to the current one. */
     ...seasonAccolades.map((a) => ({ k: a.label, v: a.season })),
-    ...accolades.map((a) => ({ k: a, v: 'All seasons' })),
+    ...accolades.map((a) => ({ k: a.label, v: a.season })),
   ].filter(Boolean);
 
   const honoursBand = honours.length ? `<section class="sec pf-honours" data-season-scope="all" aria-labelledby="pf-hon-h">

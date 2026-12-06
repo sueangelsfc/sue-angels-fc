@@ -554,6 +554,146 @@ async function main() {
     notes.push(`quiz: ${quiz.asked} played, ${quiz.rows} reviewed, scored ${quiz.sum.split(',')[0]}`);
   }
 
+  /* ---- FIVE GAMES, PLAYED ----------------------------------------------
+
+     Same reasoning as the quiz drive above, and it is not a precaution:
+     THREE REAL BUGS IN THESE WERE FOUND BY PLAYING THEM and not one of them
+     could have been found by reading the file or by the suite. The slider
+     topped out exactly on the answer for whichever season holds the record
+     it is asking about, so that question was free. Higher or lower said "1
+     awards" at the reader, because the singular was derived by dropping an
+     "s". And two truths and a lie shuffles its three statements, so a round
+     opened on "It has conceded 32." with nothing anywhere for "it" to mean.
+
+     THE ANSWERS ARE READ OFF THE SHIPPED LIST, never out of the player. A
+     drive that asked the game what the right answer was and then gave it
+     back could only ever agree with it, which is how a game that marks a
+     right answer wrong passes its own test.
+
+     Every game is answered CORRECTLY here on purpose. One wrong answer ends
+     higher or lower, and the question this drive exists to ask is the one
+     thing a game can get worse than wrong: telling somebody who was right
+     that they were not. */
+  await resize(1280);
+  await goto(`http://localhost:${PORT}/games.html`);
+  for (const l of log) fail('games.html', l);
+  const gm = await ask(`(() => {
+    const A = (s, r) => [].slice.call((r || document).querySelectorAll(s));
+    const Q = (s, r) => (r || document).querySelector(s);
+    const out = { played: [], err: [] };
+    const run = (key, rounds, answer) => {
+      const sec = Q('[data-gm="' + key + '"]');
+      if (!sec) { out.err.push(key + ': not on the page'); return; }
+      if (sec.getAttribute('data-gm-played') !== '1') { out.err.push(key + ': the script never claimed it'); return; }
+      if (Q('[data-gm-live]', sec).hidden) { out.err.push(key + ': the player stayed hidden'); return; }
+      if (!Q('[data-gm-static]', sec).hidden) { out.err.push(key + ': the readable list was left on screen'); return; }
+      Q('[data-gm-begin]', sec).click();
+      if (Q('[data-gm-screen="play"]', sec).hidden) { out.err.push(key + ': it would not start'); return; }
+      let right = 0;
+      for (let i = 0; i < rounds; i += 1) {
+        if (Q('[data-gm-screen="play"]', sec).hidden) { out.err.push(key + ': ended after ' + i + ' of ' + rounds); break; }
+        if (!Q('[data-gm-q]', sec).textContent.trim()) { out.err.push(key + ': round ' + (i + 1) + ' asked nothing'); break; }
+        answer(sec);
+        const said = Q('[data-gm-said]', sec);
+        if (!said.textContent.trim()) { out.err.push(key + ': round ' + (i + 1) + ' gave no verdict'); break; }
+        if (said.className.indexOf('is-right') < 0) {
+          out.err.push(key + ': a right answer was marked wrong - "' + said.textContent.trim() + '"');
+        } else right += 1;
+        const next = Q('[data-gm-next]', sec);
+        if (next.hidden) { out.err.push(key + ': round ' + (i + 1) + ' could not be left'); break; }
+        next.click();
+      }
+      const end = Q('[data-gm-screen="end"]', sec);
+      if (end.hidden) out.err.push(key + ': the end screen never appeared');
+      out.played.push({ key: key, rounds: rounds, right: right, head: Q('[data-gm-final]', sec).textContent.trim() });
+    };
+
+    /* Higher or lower reads its pair out of the table, so the drive does
+       too - the same table, not the player's copy of it. */
+    /* A WHOLE RUN, not three rounds of one. The first version played three
+       of each and then asked why the end screen had not appeared, which is
+       the drive being wrong rather than the page: a run is eight matches,
+       six figures, five rounds, and higher or lower goes until somebody is
+       wrong - so answering it correctly means playing the lot. */
+    run('hilo', 40, (sec) => {
+      const rows = {};
+      A('[data-gm-row]', sec).forEach((t) => { rows[t.getAttribute('data-n')] = t.getAttribute('data-v').split(',').map(Number); });
+      const metrics = A('[data-gm-metric]', sec).map((t) => t.getAttribute('data-q'));
+      const mi = metrics.indexOf(Q('[data-gm-q]', sec).textContent.replace(/^Who has |\\?$/g, ''));
+      const picks = A('[data-gm-pick]', sec);
+      const v = picks.map((p) => rows[Q('[data-gm-pick-n]', p).textContent][mi]);
+      picks[v[0] > v[1] ? 0 : 1].click();
+    });
+
+    const byText = (sec, want) => {
+      const btns = A('[data-gm-opt]', sec).filter((b) => !b.hidden);
+      const at = btns.map((b) => Q('.gm-opt__t', b).textContent.trim()).indexOf(want);
+      if (at < 0) { out.err.push('an answer off the shipped list was not among the options: ' + want); return; }
+      btns[at].click();
+    };
+
+    run('score', 8, (sec) => {
+      const meta = Q('[data-gm-meta]', sec).textContent;
+      const li = A('[data-gm-item]', sec).filter((x) => meta.indexOf(x.getAttribute('data-opp')) >= 0
+        && meta.indexOf(x.getAttribute('data-date')) >= 0)[0];
+      if (!li) { out.err.push('score: the round names a match the list does not hold'); return; }
+      byText(sec, A('[data-gm-o]', li)[+li.getAttribute('data-a')].textContent.trim());
+    });
+
+    run('close', 6, (sec) => {
+      const qt = Q('[data-gm-q]', sec).textContent.trim();
+      const li = A('[data-gm-item]', sec).filter((x) => Q('.gm-q__h', x).textContent.trim() === qt)[0];
+      if (!li) { out.err.push('close: the round asks something the list does not hold'); return; }
+      const rng = Q('[data-gm-range]', sec);
+      rng.value = li.getAttribute('data-a');
+      rng.dispatchEvent(new Event('input', { bubbles: true }));
+      Q('[data-gm-lock]', sec).click();
+    });
+
+    run('who', 5, (sec) => {
+      /* THE CLUES ARE NOT AN IDENTITY. A first clue is a position, and four
+         of the twelve rounds share one with another round, so matching on
+         the clue prefix alone picked the wrong man and the drive answered
+         with a name that was not on the buttons. Narrowed by the option set
+         as well, and refused outright if that still leaves two: a drive that
+         guesses which round it is in is a drive that can pass by accident. */
+      const shown = A('[data-gm-clues] li', sec).map((x) => x.textContent.trim()).join('~');
+      const onScreen = A('[data-gm-opt]', sec).filter((b) => !b.hidden)
+        .map((b) => Q('.gm-opt__t', b).textContent.trim()).sort().join('~');
+      const hit = A('[data-gm-item]', sec).filter((x) => A('[data-gm-clue]', x)
+        .map((c) => c.textContent.trim()).join('~').indexOf(shown) === 0
+        && A('[data-gm-o]', x).map((o) => o.textContent.trim()).sort().join('~') === onScreen);
+      if (hit.length !== 1) {
+        out.err.push('who: the clues and names on screen match ' + hit.length + ' rounds in the list');
+        return;
+      }
+      byText(sec, A('[data-gm-o]', hit[0])[+hit[0].getAttribute('data-a')].textContent.trim());
+    });
+
+    run('lie', 5, (sec) => {
+      const lies = A('[data-gm-item] [data-gm-o]', sec)
+        .filter((x) => x.getAttribute('data-ok') === '0').map((x) => x.textContent.trim());
+      const btns = A('[data-gm-opt]', sec).filter((b) => !b.hidden);
+      const at = btns.map((b) => Q('.gm-opt__t', b).textContent.trim())
+        .map((t) => lies.indexOf(t) >= 0).indexOf(true);
+      if (at < 0) { out.err.push('lie: no statement on screen is the one the list marks false'); return; }
+      btns[at].click();
+    });
+    return out;
+  })()`);
+  if (!gm || !gm.played) fail('games.html', 'the games could not be driven at all');
+  else {
+    for (const e of gm.err.slice(0, 6)) fail('games.html', e);
+    if (gm.played.length !== 5) fail('games.html', `only ${gm.played.length} of the 5 games were played`);
+    for (const g of gm.played) {
+      if (g.right !== g.rounds) {
+        fail('games.html', `${g.key}: ${g.right} of ${g.rounds} right answers were marked right`);
+      }
+      if (!g.head) fail('games.html', `${g.key}: the end screen printed no score`);
+    }
+    notes.push(`games: ${gm.played.map((g) => `${g.key} ${g.right}/${g.rounds}`).join(' · ')}`);
+  }
+
   /* ---- THIS BROWSER MUST NOT BE COUNTED AS A READER ---------------------
 
      Over September and October, 8,520 of the 10,533 views in the club's

@@ -368,3 +368,29 @@ html.js .mt[hidden]{display: none;}
 }
 .cup-step__w{margin: 0; font-size: 13px; color: var(--ink-3);}
 .cup-step__n{margin: 7px 0 0; font-size: 12.5px; color: var(--ink-3);}
+
+/* ---- This week in the club's history ----------------------------------
+   One row per match, the crest muted because the link beside it already
+   names the club: an alt inside something the reader has already been told
+   is bytes nobody can reach. */
+.mt-week{padding-top: clamp(22px, 4vw, 48px);}
+.mt-week__lede{margin: clamp(10px, 1.6vw, 16px) 0 0; max-width: 58ch;
+  font-size: 14px; line-height: 1.7; color: var(--ink-3);}
+.mt-week__l{list-style: none; margin: clamp(16px, 2.4vw, 24px) 0 0; padding: 0;
+  display: grid; gap: 8px;}
+.mt-week__i{display: grid; grid-template-columns: 38px 1fr; gap: 4px 14px;
+  align-items: center; padding: 12px 14px; border-radius: var(--r-sm);
+  border: 1px solid var(--line-d); background: rgba(var(--lift), 0.04);}
+.mt-week__b{display: block; width: 38px; height: 38px; object-fit: contain;
+  grid-row: span 2;}
+.mt-week__a{display: flex; align-items: baseline; gap: 10px;
+  color: var(--fg); text-decoration: none;}
+.mt-week__a:hover .mt-week__o{text-decoration: underline;
+  text-underline-offset: 3px;}
+.mt-week__a:focus-visible{outline: 2px solid var(--volt); outline-offset: 3px;}
+.mt-week__s{font-family: var(--display); font-weight: 600; letter-spacing: -0.02em;
+  font-size: clamp(17px, 2.2vw, 21px); line-height: 1;}
+.mt-week__o{font-size: 14.5px; line-height: 1.3;}
+.mt-week__m{grid-column: 2; font-family: var(--ui); font-size: 11px;
+  font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-2);}

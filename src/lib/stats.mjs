@@ -2132,3 +2132,53 @@ export function tableSeasonOf(table, competitive, fallback = '') {
   }
   return fallback;
 }
+
+/* ==========================================================================
+   THIS WEEK IN THE CLUB'S HISTORY
+
+   The matches the club has played at this time of year before. Not a game -
+   a band - and the one thing on the site that answers "have we been here
+   before" on the week somebody is asking it.
+
+   THE WEEK IS THE NEXT FIXTURE'S, NOT THE BUILD CLOCK'S, and that is the
+   whole design rather than a detail. The obvious anchor is today, and today
+   is the one anchor this site cannot use: the generated output is committed,
+   so a band reading the clock rewrites its page on every build and shows up
+   as a diff on a day nobody touched the repository - the trap `DTSTAMP` in
+   the calendar feed already fell into once. Worse, a static site is only as
+   fresh as its last deploy, so "this week" would quietly mean the week of
+   whenever somebody last pushed.
+
+   Anchored to the fixture, it moves when the fixture moves, which is a real
+   change to real data, and it says something more useful than the calendar
+   could: these are the afternoons the club has had on the weekend it is
+   about to play. With nothing to come - May, say - it falls back to the last
+   match played, so the band has an anchor in the summer as well.
+
+   A DIFFERENT CALENDAR YEAR, which is what stops last Sunday appearing as
+   history. Within a few days of the anchor and in the same year is the match
+   the anchor IS, or the one beside it; the band is about the years before.
+   ========================================================================== */
+
+/* Day of the year, 1-366, so two dates in different years are comparable. */
+const dayOfYear = (iso) => {
+  const t = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(t.getTime())) return null;
+  return Math.round((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 86400000) + 1;
+};
+
+export function thisWeekInHistory(matches, anchorIso, days = 3) {
+  const centre = dayOfYear(anchorIso);
+  if (centre == null) return [];
+  const year = Number(String(anchorIso).slice(0, 4));
+  return (matches || []).filter((m) => {
+    if (!m.played || !m.iso) return false;
+    if (Number(String(m.iso).slice(0, 4)) === year) return false;
+    const n = dayOfYear(m.iso);
+    if (n == null) return false;
+    /* Wrapped, so a fixture on 2 January still finds a match on 30 December:
+       a straight subtraction would call them 363 days apart. */
+    const gap = Math.abs(n - centre);
+    return Math.min(gap, 366 - gap) <= days;
+  }).sort((a, b) => String(b.iso).localeCompare(String(a.iso)));
+}

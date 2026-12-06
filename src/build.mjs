@@ -48,6 +48,7 @@ import { playerPage } from './templates/player.mjs';
 import { coachPage } from './templates/coach.mjs';
 import { search } from './templates/search.mjs';
 import { quiz } from './templates/quiz.mjs';
+import { games } from './templates/games.mjs';
 import { fixturesIcs } from './lib/ics.mjs';
 import { control } from './templates/control.mjs';
 import { VOCAB } from './lib/football.mjs';
@@ -255,6 +256,13 @@ const quizJs = minifyJs(fs.readFileSync(path.join(ROOT, 'src', 'quiz', 'quiz.js'
 const quizV = crypto.createHash('sha256').update(quizJs).digest('hex').slice(0, 8);
 write('quiz.js', quizJs);
 
+/* The games page's own script, for the same reason and on the same terms:
+   five games is more code than the quiz, not less, and none of it is wanted
+   on the other 198 pages. */
+const gamesJs = minifyJs(fs.readFileSync(path.join(ROOT, 'src', 'games', 'games.js'), 'utf8'));
+const gamesV = crypto.createHash('sha256').update(gamesJs).digest('hex').slice(0, 8);
+write('games.js', gamesJs);
+
 /* The service worker, stamped with the same content hash the pages carry, so
    a deploy renames the cache and `activate` drops every older one. The
    retired site hard-coded its cache name and relied on somebody remembering
@@ -343,6 +351,7 @@ const PAGE_CSS = {
   'programme.html': 'programme',
   'search.html': 'search',
   'quiz.html': 'quiz',
+  'games.html': 'games',
   '404.html': 'notfound',
 };
 const bandFor = (file) => {
@@ -1797,6 +1806,35 @@ if (isLive('quiz.html')) {
      reason. One name, in `NAV`, the footer and here, so the nav, the footer
      and the site index cannot drift. */
   cat('/quiz.html', 'Club trivia', 'main');
+}
+
+/* ---- FIVE GAMES --------------------------------------------------------
+   The quiz asks one shape of question and refuses whole classes of thing the
+   record knows; each game here exists because it can ask one of them. Same
+   contract as the quiz in every other respect: the pools are counted, the
+   whole lot ships as markup so the page works with no script, and the script
+   it does load is this page's own. */
+if (isLive('games.html')) {
+  const gamesOut = games(d);
+  write('games.html', page({
+    title: `Games: five of them, built from the record · ${CLUB.name}`,
+    description: `Higher or lower, guess the score, how close can you get, guess the player, two truths and a lie: five games counted out of the club's own match record.`,
+    path: '/games.html',
+    body: gamesOut.body,
+    bodyClass: gamesOut.bodyClass,
+    schema: gamesOut.schema,
+    ogImage: ogCard('og-default'),
+    ogImageAlt: `${CLUB.name} club crest`,
+    css: 'home.css',
+    pageCss: bandFor('games.html'),
+    shell: gamesOut.shell,
+    footerHtml: gamesOut.footerHtml,
+    preMain: gamesOut.preMain,
+    preScript: `games.js?v=${gamesV}`,
+    assetV: homeV,
+    jsV: assetV,
+  }));
+  cat('/games.html', 'Games', 'main');
 }
 
 /* ---- THE INDEX, WHICH IS THE LAST PAGE WRITTEN -------------------------

@@ -533,7 +533,7 @@ export function playerStats(matches, squad, trialists = {}, signedOn = () => nul
         bySituation: {},
         assistsByType: {},
         goalsDetailed: 0,
-        saves: 0, keeperApps: 0,
+        saves: 0, keeperApps: 0, keeperGames: 0, keeperCleanSheets: 0,
         /* MINUTES, and the matches they could be counted over. Counted here
            as well as in playerProfile because the leaderboards read this
            table and a profile reads the other, and a figure counted twice in
@@ -756,6 +756,30 @@ export function playerStats(matches, squad, trialists = {}, signedOn = () => nul
       k.keeperApps++;
       if (Number.isFinite(Number(d.saves))) k.saves += Number(d.saves);
     }
+    /* AND WHAT HE KEPT WHILE HE WAS IN THERE, which is a different question
+       from the credited clean sheet and from `keeperApps`.
+
+       A credited clean sheet is the club's answer about the whole back line,
+       so an outfielder can hold a large figure without ever having gone in
+       goal: Dean Knight is on seventeen and has kept goal three times. The
+       club asked for his record BETWEEN THE POSTS, which is the honest
+       version of that claim and could not be read off anything here.
+
+       `keeperApps` is the wrong base for it, because it counts only matches
+       carrying a stored `keeper` - a field nothing wrote before 26/27. The
+       position rule covers the older ones, exactly as the clean-sheet credit
+       above does, which is how Knight's afternoon in goal on 19 April 2026
+       is counted at all.
+
+       A WALKOVER CANNOT PROVE ONE, for the reason written twenty lines up:
+       nought conceded because nobody played is not a clean sheet. */
+    const between = d.keeper != null ? Number(d.keeper)
+      : Number((d.starters || []).find((x) => (x.positions || []).includes('GK'))?.num);
+    if (Number.isFinite(between)) {
+      const k = ensure(between);
+      k.keeperGames++;
+      if (m.theirGoals === 0 && m.played && m.countsGoals) k.keeperCleanSheets++;
+    }
     for (const c of d.yellowCards || []) ensure(c.num ?? c).yellow++;
     for (const c of d.redCards || []) ensure(c.num ?? c).red++;
     if (d.motm != null) ensure(d.motm).motm++;
@@ -771,7 +795,7 @@ export function playerStats(matches, squad, trialists = {}, signedOn = () => nul
       yellow: 0, red: 0, motm: 0, cleanSheets: 0, captained: 0, penalties: 0, matches: [],
       byFoot: { right: 0, left: 0, head: 0, other: 0 },
       byZone: { six: 0, box: 0, outside: 0 },
-      bySituation: {}, assistsByType: {}, goalsDetailed: 0, saves: 0, keeperApps: 0,
+      bySituation: {}, assistsByType: {}, goalsDetailed: 0, saves: 0, keeperApps: 0, keeperGames: 0, keeperCleanSheets: 0,
     };
     rows.push({
       ...s,

@@ -1,0 +1,16 @@
+{
+  "_source": "The FA registration confirmation sent to the club, 9 December 2026.",
+  "_note": "A PLAYER THE CLUB HAS SIGNED AND HAS NOT YET SAVED. The squad lives in the Supabase player_photos table (roster:s2627) and an anonymous write is refused with 42501, the posture working as designed, so a signing only an admin session can enter would sit off the site until somebody is at a laptop. Same device as match-additions.json and articles-extra.json, and safe for the same reason: it RETIRES ITSELF. An entry is dropped the moment the club's own roster holds a player of the same name, however he is numbered, so adding him in Control panel -> Squad makes this entry vanish from the build and forgetting to delete it costs nothing. It is also dropped if its number has since been given to somebody else, because the roster is merged BY NUMBER and an entry wearing another man's number would rename him rather than add anybody. `season` and `from` are not part of the squad record: they write the status row the panel would have written, because a signing with no status for the season publishes as 'Not at the club'. See addPlayers in src/lib/dataset.mjs.",
+  "_replaceWhen": "Delete an entry once the same player exists in the Supabase roster:s2627 record. Nothing breaks if that is forgotten, because the stored record already wins.",
+  "players": [
+    {
+      "_who": "Registered with Sue's Angels 1st on 9 December 2026. Winger is the club's own word for him and he has not played yet, so it is a stated position; the site will publish where he actually plays once he is on a team sheet. The number is the lowest free one, which is what the panel would hand out.",
+      "num": 48,
+      "first": "Mennar",
+      "last": "Saleh",
+      "position": "Winger",
+      "season": "26/27",
+      "from": "2026-12-09"
+    }
+  ]
+}

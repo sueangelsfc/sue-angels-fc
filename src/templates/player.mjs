@@ -554,6 +554,39 @@ export function playerPage(p, d) {
     }
   }
 
+  /* WHAT HE KEPT BETWEEN THE POSTS, and the one chip here that is NOT won
+     against the squad.
+
+     Every other chip on this hero is a lead: it means "nobody at this club
+     did more". This one is a statement, and it is here because the club
+     asked for it after reading Dean Knight's profile. He is credited with
+     eighteen clean sheets, which is the club's own answer about the back
+     line and says nothing about whether he has ever gone in goal - and he
+     has, three times. Offering him the LEAD chip on a count of his games in
+     goal would have given him nothing, because Luke Munns leads that on
+     eighteen from thirty-eight and always will; the fact worth publishing is
+     not who leads, it is that these men kept goal at all.
+
+     SO IT IS STATED, NEVER RANKED, and it says the denominator with it. "One
+     clean sheet in goal" beside a credited eighteen would read as a
+     contradiction without "of one game" after it.
+
+     NOBODY WITH NOUGHT GETS ONE. Robert Heath has kept goal twice and kept
+     neither, and a chip reading "no clean sheets in goal" is a hero
+     advertising something that did not happen. His record is still on the
+     page; it is not an accolade. */
+  {
+    const me = careerPool.find((x) => String(x.num) === String(p.num));
+    const n = me ? (me.keeperCleanSheets || 0) : 0;
+    const g = me ? (me.keeperGames || 0) : 0;
+    if (n > 0) {
+      accolades.push({
+        label: `${n} clean sheet${n === 1 ? '' : 's'} in goal`,
+        season: `of ${g} game${g === 1 ? '' : 's'}`,
+      });
+    }
+  }
+
   /* STARTS AND APPEARANCES ARE THE SAME CHIP when nobody came off the bench,
      which is most seasons: a man who started every match also appeared in
      every match, and saying both is saying one thing twice. Appearances is

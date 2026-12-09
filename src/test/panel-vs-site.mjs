@@ -197,7 +197,17 @@ try {
   new vm.Script(src.slice(0, at) + tail).runInContext(sb2);
   if (!cap2.statusIn) throw new Error('could not reach the panel internals with the real seed');
 
+  /* A PLAYER THE DATABASE HAS NEVER HEARD OF IS NOT A TEST OF THE RULE.
+     src/data/player-additions.json publishes a signing the club has not yet
+     saved, and it writes the status row the panel would have written. The
+     panel reads `roster:status` live, so it cannot see that and answers
+     'absent' - correctly, about the record it can see. Comparing the two
+     there measures whether the database has him, which is what the adopt
+     step is for, not whether the two implementations of the rule agree.
+     Nothing is skipped when the file is empty, so the check keeps its teeth. */
+  const fromFile = new Set((d.addedPlayersFromFile || []).map((p) => String(p.num)));
   for (const p of d.squad) {
+    if (fromFile.has(String(p.num))) continue;
     for (const season of REAL_SEASONS) {
       realCompared += 1;
       const a = d.statusIn(p.num, season);

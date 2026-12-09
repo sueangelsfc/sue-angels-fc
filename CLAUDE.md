@@ -33,7 +33,7 @@ src/
   admin/lazy/*.js     one module per file, fetched when its panel is first opened
   quiz/quiz.js        the quiz page's own player, linked by quiz.html alone
   data/               recovered evidence + runtime config
-  test/run.mjs        5,977-check suite against the generated output
+  test/run.mjs        6,077-check suite against the generated output
   test/dom.mjs        a small, strict DOM that throws rather than guessing
   test/panel-render.mjs  the panel, rendered, and asked what came out
 ```
@@ -699,7 +699,7 @@ What it can now prove, none of which was checkable before:
 - It also knows two things no tab on the form holds: **how the club has done against this opponent before**, and **where the match sits in a run of pre-season friendlies**. Both are counted from the match list the panel already ships, walkovers carrying no goals exactly as the site counts them, and the suite reconciles the head-to-head against the site's own figures for every opponent.
 - It invents nothing either way: a goal with no minute does not acquire one.
 - **A goal carries what it was struck with, where from, what the ball was doing, and who made it and how.** The vocabulary is `src/lib/football.mjs`, following Opta's qualifiers, and it is shared by the panel, the stats engine and the pages so they cannot describe the same goal differently. The assist is a field ON the goal; the flat `assists` array is derived on save so everything downstream keeps working. Goalkeepers have saves. All of it surfaces on the player profile, with a line saying how many of his goals the detail actually covers - **and for months it surfaced on none of them.** `pf-how` is the band that publishes it and it appeared on **0 of the 47 profiles**: it reads `pr.byFoot`, and `pr` is `playerProfile`, which has never returned any of those tallies - they are `playerStats`' own, on the squad row. Every bar came out at nought, `detailBars` correctly refused to draw an empty chart, and the whole section vanished. A reader with no field, which is the one fault this file has written down in both directions and had never caught in this one. **Nothing failed, because every check about the band asked whether it EMPTIES itself when the detail is taken away** - and it did, perfectly, on every page, for the wrong reason. The questions now are the other ones: is it there for every player whose goals the club detailed, does every figure in it equal the record, is the coverage line printed where the detail is partial, does a keeper's saves reach his own page, and is the band still absent where there is nothing to say. Five probes, each turning one of those red.
-- **Winning the foul is an assist.** `wonfreekick` and `wonpenalty`, distinct from taking one (`freekick` is "from X's free kick"; these read "after the free kick won by X"). The club asked to be able to record it. **This note used to cite Leon Burnett's third assist of 26/27 as a free kick he won at Junction Elite, and no match record says that**: the stored goal is Ade Owolana, 30 minutes, left foot from outside the box, assisted by Burnett with type `freekick`, which is Burnett TAKING it. The claim started as a line in a data note, was copied into here and into `football.mjs`, and was later quoted back as evidence about how the goal happened. The club has confirmed its own figure of four, all four ordinary assists, so **the override in `league-eight-2627.json` is Full-Time counting one fewer, not a type the form could not express**. Neither `wonfreekick` nor `wonpenalty` has ever been used in the archive; they exist for the next one. **The panel is not told about new types** - its dropdown is built from `VOCAB`, the same list the site describes a goal with, so what can be entered and what can be published cannot drift apart. Note that official stats do not award an assist on a penalty won or an own goal forced, so the club's figure and Full-Time's will differ by design.
+- **Winning the foul is an assist.** `wonfreekick` and `wonpenalty`, distinct from taking one (`freekick` is "from X's free kick"; these read "after the free kick won by X"). The club asked to be able to record it. **This note used to cite Leon Burnett's third assist of 26/27 as a free kick he won at Junction Elite, and no match record says that**: the stored goal is Ade Owolana, 30 minutes, left foot from outside the box, assisted by Burnett with type `freekick`, which is Burnett TAKING it. The claim started as a line in a data note, was copied into here and into `football.mjs`, and was later quoted back as evidence about how the goal happened. The club has confirmed its own figure of four, all four ordinary assists, so **the override in `league-eight-2627.json` is Full-Time counting one fewer, not a type the form could not express**. `wonpenalty` was first used on 6 December 2026: Jon Lloyd won the penalty Ade Owolana scored at Bristol City (London) Supporters, so the club credits Lloyd an assist and Full-Time will not. `wonfreekick` has still never been used. **The panel is not told about new types** - its dropdown is built from `VOCAB`, the same list the site describes a goal with, so what can be entered and what can be published cannot drift apart. Note that official stats do not award an assist on a penalty won or an own goal forced, so the club's figure and Full-Time's will differ by design.
 - **Nobody assists his own goal**, asked in `05-record.js` so the form, the dashboard and the suite all ask it. `carryAssists` already refuses to PAIR a man's old-format assist with his own goal and does not cover this: here the assist is typed onto the goal, so there is nothing to pair and that rule never sees it. Barely reachable while an assist meant passing to somebody; reachable the moment winning the foul became one, because the man who wins a penalty and then takes it himself would be credited the goal AND the assist for it.
 - **An own goal has no scorer and can still have an assist.** Stored as `{og: true, num: null}` in `goals` (and `{og: true, name}` in `opponentGoals`, parsed from `(og)` in the free-text box); the engine reads `g.og || g.num == null` as belonging to nobody's record. It carries none of the shot detail, because what it was struck with is a fact about the side that put it in, and the card says so. It DOES carry its assist: the cross nobody else got a touch on was played by this club, and the picker reads **Forced by**. `reconcileAssists` needed no change, because it walks every goal rather than only the ones with a number.
 - **Share covers are drawn at build time and committed.** `npm run covers` writes `assets/covers/<id>.jpg` for every played match and every article, 1200x630, from the same records the pages are derived from: both badges either side, **VS** before a match is played and the score after, with home on the left the way the scoreline is written. Articles get the crest and the headline. 43 cards, 2.5MB. Before this every report shipped `og-match.jpg` and every article `og-news.jpg`, so a link to a win and a link to a defeat looked identical in WhatsApp. **The deploy cannot draw them** - Vercel's build has no browser - so the output is committed like the generated HTML, and a match published from the panel keeps the generic card until somebody runs the script. It degrades rather than breaking, and `npm test` prints how many pages are still on the generic card. Two Chrome details cost an hour: `--headless=new` hangs on macOS trying to open a display link, and without `--user-data-dir` a headless launch hands the URL to the Chrome already open and waits for a window that never appears. Chrome does not exit after `--screenshot` either, so the script polls for the file and kills it.
@@ -739,7 +739,7 @@ What it can now prove, none of which was checkable before:
   - **The weight ceiling is PER BAND, and it started out per page, which was wrong.** A total that fails whenever the club asks for more parts is measuring the request rather than the code, and that is exactly what happened when the catalogue went forty to seventy. How many bands exist is the club's business. What goes wrong quietly is one band far heavier than what it shows, so the ceiling is on the heaviest (32KB of markup, set just above `campaign` at 30KB, which inlines an SVG chart with a tooltip per match) and on the mean (4KB, currently 3.3KB across 66). The total is reported, not blocked: everything on is around 35KB gzipped and 260KB of HTML, against per-page budgets of 23KB and 170KB. It takes a deliberate press to get there.
   - **The campaign band crashed on a dataset with nothing played**, reading `scored[0]` for its first axis label with no guard. Unreachable while the band was hard-coded onto a page with 33 matches behind it, and reachable the moment the layout could hand the page any dataset it liked. A crash here fails the club's own publish rather than degrading, so it is guarded and `campaign` now has an emptiness test like everything else.
 
-### The page ceilings went 22 to 23 and 160 to 170, and there is a job attached
+### The page ceilings went 22 to 24 and 160 to 174, and there is a job attached
 
 The TSM Rovers record of 1 November gave Stewart Luwawa and Andrew Allen their
 first marked assists, so **`pf-strike`, the shot map, appears on their profiles
@@ -768,6 +768,90 @@ the pre-push hook stopped the club's own match report leaving the laptop.
   newlines between tags inside the inline SVGs is 3KB raw and 0.37KB gz, and
   dropping the trailing `.0` off coordinates and `--d:0.0s` is 0.9KB raw and
   0.1KB gz. Together they are half the gzipped overshoot.
+- **173 to 174 on 9 December, which is the fourth raise and one the suite had
+  already said not to make.** The 2-0 at Bristol put the page 43 bytes over,
+  177,195 of 177,152, and the gzipped figure did not move: 23,908 of 24,576,
+  with 668 bytes spare. Raw is the DOM-size signal, not the download. **Both
+  lossless trims were taken in November and are still applied**, so what was
+  left was 109 bytes of residue. The merge is still the answer and still not
+  taken: 1,748 raw bytes, about twenty matches of headroom against the one
+  this raise buys. It was left because one shared pitch means every season
+  tab shares one frame instead of cropping to its own marks, which is a
+  decision about what a profile shows and the club's to make, and because
+  that band carries a run of geometry and labelling faults already recorded
+  here. **This raise is worth one match**: Haydons Park on 13 December
+  breaches 174, and at that point the options are the merge or deciding that
+  raw DOM size on one profile is not worth a gate. A fifth raise is not one.
+
+### A player the club has signed and has not yet saved
+
+`src/data/player-additions.json`, applied by `addPlayers()` in `dataset.mjs`.
+The squad lives in the `player_photos` table (`roster:s2627`) and an anonymous
+write is refused with `42501`, the posture working as designed, so a signing
+only an admin session can enter would sit off the site until somebody is at a
+laptop. Same device as `match-additions.json`. **First used on 9 December
+2026** for Mennar Saleh, registered with Sue's Angels 1st that day.
+
+- **IT WRITES THE TWO RECORDS THE PANEL WOULD HAVE WRITTEN**, not one. Adding
+  a man to the roster alone publishes him as **Not at the club**: `statusIn`
+  finds no entry for the season, `wasHere` finds no team sheet, and `absent`
+  is a real answer rather than a missing one. So an entry feeds the roster and
+  the raw status row together, and the signing date rides in the status row
+  where `signedOn()` already reads it. A status the club has typed is never
+  overwritten.
+- **IT RETIRES ITSELF ON THE NAME, NOT THE NUMBER.** The number is a storage
+  key the panel hands out, so it is the one thing this file and the club's own
+  record are least likely to agree on; the name is what they will agree on.
+  Adding him in **Control panel → Squad** makes the entry vanish from the
+  build whatever number he is given.
+- **AND IT REFUSES A NUMBER THAT IS SOMEBODY ELSE'S.** The roster is merged BY
+  NUMBER - that is what lets a panel record override a baseline player - so an
+  entry whose number has since gone to a different man would not add anybody,
+  it would **rename him**. Silent, and it falsifies a player who really is at
+  the club. That guard is the half worth testing.
+- **Not into an empty database**, gated on the stored matches, the same gate
+  `articles-extra.json` uses: a real person signed for this club has no
+  business in the render of what a brand-new club's site looks like.
+- **The panel cannot see it, and the suite says so rather than failing.** The
+  Squad screen reads `roster:status` live, so it answers `absent` - correctly,
+  about the record it can see. `panel-vs-site.mjs` skips players the file is
+  publishing, because comparing them measures whether the database has him
+  rather than whether the two implementations of the rule agree. Nothing is
+  skipped when the file is empty. **He is still pickable on a team sheet**,
+  because the match form reads `SEED.squad` and the build seeds him.
+- **Crafted throughout**, because the real file holds one entry that correctly
+  applies and a check over it alone passes with both guards deleted. Four
+  probes: each guard, the status write, and the identity.
+
+### What a man kept between the posts
+
+`keeperGames` and `keeperCleanSheets` in `stats.mjs`, and a chip on the hero.
+
+A **credited** clean sheet is the club's own answer about the whole back line,
+so an outfielder can carry a large figure without ever having gone in goal:
+Dean Knight is credited with eighteen and has kept goal three times. The club
+asked for his record **between the posts**, which is the honest version of
+that claim and could not be read off anything here.
+
+- **`keeperApps` is the wrong base for it**, because it counts only matches
+  carrying a stored `keeper`, a field nothing wrote before 26/27. The position
+  rule covers the older ones, exactly as the clean-sheet credit does, which is
+  how Knight's afternoon in goal on 19 April 2026 is counted at all. A
+  walkover cannot prove one, for the reason already written down.
+- **IT IS STATED, NEVER RANKED, and it is the only chip on the hero not won
+  against the squad.** Offering the LEAD chip on a count of games in goal
+  would have given Knight nothing, because Luke Munns leads it on eighteen
+  from thirty-eight and always will. The fact worth publishing is not who
+  leads, it is that these men kept goal at all. It says the denominator with
+  it - "1 clean sheet in goal, of 1 game" - because one beside a credited
+  eighteen reads as a contradiction without it.
+- **Nobody with nought gets one.** Robert Heath has kept goal twice and kept
+  neither, and a chip reading "no clean sheets in goal" is a hero advertising
+  something that did not happen.
+- **The checks read the shipped page**, both sides of the rule, and assert
+  that an outfielder carries one - if that stops being true the chip has
+  quietly become the goalkeeper's own. The probe reads the credited figure
+  instead and turns it red.
 
 ### A match the club has been awarded and has not yet saved
 
@@ -3266,7 +3350,7 @@ npm run covers    # redraw the committed share cards (needs a local Chrome)
 npm run visual    # render every page family and panel screen in a headless Chrome
 npm run guard     # refuse to publish output that is broken (the deploy runs this)
 npm run verify    # assert derived stats against the published league table
-npm test          # 5,977 checks against the generated output and the rendered panel
+npm test          # 6,077 checks against the generated output and the rendered panel
 npm run serve     # local preview on :4321
 ```
 

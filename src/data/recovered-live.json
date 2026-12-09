@@ -10287,6 +10287,320 @@
         "penaltiesConceded": 0
       },
       "updated_at": "2026-11-29T19:11:02.281+00:00"
+    },
+    {
+      "key": "r20261206-bristol",
+      "data": {
+        "as": 2,
+        "hs": 0,
+        "away": "Sue's Angels FC",
+        "date": "06 Dec 2026",
+        "home": "Bristol City (London) Supporters",
+        "kick": "10:30",
+        "kind": "score",
+        "motm": null,
+        "subs": [
+          {
+            "on": 38,
+            "off": 6,
+            "minute": 60
+          },
+          {
+            "on": 6,
+            "off": 4,
+            "minute": 75
+          }
+        ],
+        "bench": [
+          {
+            "on": true,
+            "num": 38,
+            "onAt": 60,
+            "role": "DFB",
+            "spells": [
+              {
+                "pos": "RB",
+                "half": "2",
+                "role": "DFB"
+              },
+              {
+                "pos": "LB",
+                "half": "2",
+                "role": "DFB"
+              }
+            ],
+            "positions": [
+              "RB",
+              "LB"
+            ]
+          },
+          {
+            "num": 41,
+            "positions": []
+          }
+        ],
+        "cover": "https://hvbquuvxcswylyguplfb.supabase.co/storage/v1/object/public/gallery/cover-match-1796572045264.jpg",
+        "goals": [
+          {
+            "num": 9,
+            "spot": {
+              "x": 53.5,
+              "y": 13.3
+            },
+            "zone": "box",
+            "assist": {
+              "num": 21,
+              "spot": {
+                "x": 6.8,
+                "y": 14.7
+              },
+              "type": "cross",
+              "zone": "outside"
+            },
+            "minute": 18,
+            "penalty": false,
+            "bodyPart": "head",
+            "situation": "open"
+          },
+          {
+            "num": 12,
+            "spot": {
+              "x": 50,
+              "y": 10.4
+            },
+            "zone": null,
+            "assist": {
+              "num": 21,
+              "spot": {
+                "x": 27.9,
+                "y": 7.2
+              },
+              "type": "wonpenalty",
+              "zone": null
+            },
+            "minute": 57,
+            "penalty": true,
+            "bodyPart": "left",
+            "situation": "penalty"
+          }
+        ],
+        "saves": 6,
+        "shape": "",
+        "venue": "Clapham Common, Pitch 7",
+        "keeper": 28,
+        "assists": [
+          {
+            "num": 21,
+            "type": "cross",
+            "minute": 18,
+            "forGoalBy": 9
+          },
+          {
+            "num": 21,
+            "type": "wonpenalty",
+            "minute": 57,
+            "forGoalBy": 12
+          }
+        ],
+        "captain": 10,
+        "savedAt": "2026-12-06T15:47:23.895Z",
+        "approach": {},
+        "redCards": [],
+        "starters": [
+          {
+            "num": 28,
+            "role": "SHS",
+            "spells": [
+              {
+                "pos": "GK",
+                "half": "1",
+                "role": "SHS"
+              }
+            ],
+            "positions": [
+              "GK"
+            ]
+          },
+          {
+            "num": 20,
+            "role": "OFB",
+            "spells": [
+              {
+                "pos": "RWB",
+                "half": "1",
+                "role": "OFB"
+              }
+            ],
+            "positions": [
+              "RWB"
+            ]
+          },
+          {
+            "num": 10,
+            "role": "BPD",
+            "spells": [
+              {
+                "pos": "RCB",
+                "half": "1",
+                "role": "BPD"
+              }
+            ],
+            "positions": [
+              "RCB"
+            ]
+          },
+          {
+            "num": 43,
+            "role": "NCB",
+            "spells": [
+              {
+                "pos": "CB",
+                "half": "1",
+                "role": "NCB"
+              }
+            ],
+            "positions": [
+              "CB"
+            ]
+          },
+          {
+            "num": 6,
+            "role": "BPD",
+            "spells": [
+              {
+                "pos": "LCB",
+                "half": "1",
+                "role": "BPD"
+              }
+            ],
+            "positions": [
+              "LCB"
+            ]
+          },
+          {
+            "num": 4,
+            "role": "UFB",
+            "spells": [
+              {
+                "pos": "LWB",
+                "half": "1",
+                "role": "UFB"
+              }
+            ],
+            "positions": [
+              "LWB"
+            ],
+            "subbedOff": true
+          },
+          {
+            "num": 11,
+            "role": "B2B",
+            "spells": [
+              {
+                "pos": "LCM",
+                "half": "1",
+                "role": "B2B"
+              }
+            ],
+            "positions": [
+              "LCM"
+            ]
+          },
+          {
+            "num": 23,
+            "role": "REG",
+            "spells": [
+              {
+                "pos": "RCM",
+                "half": "1",
+                "role": "REG"
+              }
+            ],
+            "positions": [
+              "RCM"
+            ]
+          },
+          {
+            "num": 12,
+            "role": "F9",
+            "spells": [
+              {
+                "pos": "ST",
+                "half": "1",
+                "role": "F9"
+              }
+            ],
+            "positions": [
+              "ST"
+            ]
+          },
+          {
+            "num": 21,
+            "role": "TRQ",
+            "spells": [
+              {
+                "pos": "CAM",
+                "half": "1",
+                "role": "TRQ"
+              }
+            ],
+            "positions": [
+              "CAM"
+            ]
+          },
+          {
+            "num": 9,
+            "role": "CHR",
+            "spells": [
+              {
+                "pos": "ST",
+                "half": "1",
+                "role": "CHR"
+              }
+            ],
+            "positions": [
+              "ST"
+            ]
+          }
+        ],
+        "formation": "3-4-1-2",
+        "saveSpots": [
+          {
+            "x": 36.2,
+            "y": 21.5
+          },
+          {
+            "x": 64.1,
+            "y": 18.3
+          },
+          {
+            "x": 32.1,
+            "y": 13
+          },
+          {
+            "x": 41.7,
+            "y": 13.2
+          },
+          {
+            "x": 30.5,
+            "y": 9.6
+          },
+          {
+            "x": 43.3,
+            "y": 9.4
+          }
+        ],
+        "commentary": "",
+        "cleanSheets": [],
+        "competition": "League Eight",
+        "yellowCards": [],
+        "opponentGoals": [],
+        "penaltiesSaved": [],
+        "penaltiesMissed": [],
+        "opponentRedCards": [],
+        "penaltiesConceded": 0
+      },
+      "updated_at": "2026-12-06T15:47:25.919+00:00"
     }
   ],
   "articles": [
@@ -13707,6 +14021,32 @@
         "competition": "League Eight"
       },
       "updated_at": "2026-11-15T22:11:37.802+00:00"
+    },
+    {
+      "key": "f20261213-haydons",
+      "data": {
+        "away": "Sue's Angels FC",
+        "date": "13 Dec 2026",
+        "home": "Haydons Park",
+        "kick": "10:30",
+        "kind": "fixture",
+        "venue": "Nursery Road Playing Fields, Pitch 3",
+        "competition": "League Eight"
+      },
+      "updated_at": "2026-12-05T20:50:53.326+00:00"
+    },
+    {
+      "key": "f2627-pcup-qf-balham",
+      "data": {
+        "away": "Sue's Angels FC",
+        "date": "",
+        "home": "Balham & Clapham Albion",
+        "kick": "",
+        "kind": "fixture",
+        "venue": "Clapham Common, Pitch 3",
+        "competition": "Brian Howard President's Cup"
+      },
+      "updated_at": "2026-12-05T20:50:53.406+00:00"
     }
   ],
   "team_badges": []

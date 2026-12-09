@@ -335,6 +335,65 @@ export function addMatches(byId, additions) {
   return added;
 }
 
+/* WHO A PLAYER IS, for a file that cannot know his shirt number.
+   The number is a storage key the panel hands out, so it is the one thing an
+   addition written here and the record the club later saves are least likely
+   to agree on. The name is what they will agree on. */
+export function playerIdentity(p) {
+  return `${p?.first || ''} ${p?.last || ''}`.toLowerCase()
+    .replace(/[‘’']/g, '').replace(/[^a-z]+/g, ' ').trim();
+}
+
+/* A PLAYER THE CLUB HAS SIGNED AND HAS NOT YET SAVED
+   (src/data/player-additions.json). The squad lives in the `player_photos`
+   table and an anonymous write is refused with 42501, the posture working as
+   designed, so a signing only an admin session can enter would sit off the
+   site until somebody is at a laptop. Same device as match-additions.json.
+
+   IT WRITES THE TWO RECORDS THE PANEL WOULD HAVE WRITTEN, not one. Adding a
+   man to `roster:s2627` alone publishes him as NOT AT THE CLUB: statusIn
+   finds no entry for the season, wasHere finds no team sheet, and 'absent' is
+   a real answer rather than a missing one. So an entry feeds the roster and
+   the raw status row together, and the signing date rides in the status row
+   where signedOn() already reads it.
+
+   IT RETIRES ITSELF ON THE NAME, not the number, for the reason above: the
+   club's record wins the moment it holds the same man however he is numbered.
+
+   AND IT REFUSES A NUMBER THAT IS SOMEBODY ELSE'S. The roster is merged BY
+   NUMBER - that is what lets a panel record override a baseline player - so an
+   entry whose number has since been given to a different man would not add
+   anybody, it would rename him. That guard is the half worth testing: the
+   failure is silent and it falsifies a player who is really at the club.
+
+   Keys beginning with an underscore are notes to whoever reads the file. */
+export function addPlayers(roster, rawStatus, baseline, additions) {
+  const have = new Set([...(roster || []), ...(baseline || [])].map(playerIdentity));
+  const owner = new Map();
+  for (const p of [...(roster || []), ...(baseline || [])]) owner.set(String(p.num), playerIdentity(p));
+  const added = [];
+  for (const a of additions || []) {
+    if (!a || !a.num || !a.last) continue;
+    const who = playerIdentity(a);
+    if (have.has(who)) continue;
+    const held = owner.get(String(a.num));
+    if (held && held !== who) continue;
+    const row = {};
+    for (const [k, v] of Object.entries(a)) if (!k.startsWith('_') && k !== 'season' && k !== 'from') row[k] = v;
+    roster.push(row);
+    have.add(who);
+    owner.set(String(row.num), who);
+    /* Only where the club has said nothing. A status typed in the panel is
+       the club speaking and outranks a line in a file, exactly as the stored
+       roster does. */
+    if (a.season && !rawStatus[String(a.num)]) {
+      rawStatus[String(a.num)] = { [a.season]: { key: 'active', ...(a.from ? { from: a.from } : {}) } };
+    }
+    added.push(row);
+  }
+  return added;
+}
+
 export function buildDataset(overrides = {}) {
   const ps = overrides.pageshell || read('recovered-pageshell.json');
   /* Club-written prose gets the house typography on the way in, once, rather
@@ -683,6 +742,19 @@ export function buildDataset(overrides = {}) {
     ...(read('roster-status.json').status || {}),
     ...((statusRow && (statusRow.status || statusRow)) || {}),
   };
+  /* Players the club has signed and not yet saved. Applied HERE, before the
+     status record is read, because an addition writes a status too: a signing
+     with no entry for the season publishes as "Not at the club". See
+     addPlayers, and src/data/player-additions.json. */
+  const addedPlayers = (blob('roster:s2627')?.players || []).filter((p) => p && p.num);
+  /* NOT INTO AN EMPTY DATABASE. The suite renders what a brand-new club's
+     site looks like, and a real person signed for THIS club has no business
+     turning up in that answer. Gated on the stored matches, the same gate
+     articles-extra.json uses and for the same reason. */
+  const addedFromFile = addPlayers(addedPlayers, rawStatus, ps.SQUAD || [],
+    ((live.matches || []).length
+      ? (overrides.playerAdditions || read('player-additions.json')).players : []) || []);
+
   /* A status is now a fact about a player IN A SEASON rather than one value
      that had to be true forever. See src/lib/squad-status.mjs for why, and
      for how the three tenure labels - new, retained, back at the club - stop
@@ -706,9 +778,6 @@ export function buildDataset(overrides = {}) {
     return [num, 'active'];
   }));
 
-  /* Players signed since the recovery. The panel writes them here rather than
-     into the code baseline, so a new signing does not need a developer. */
-  const addedPlayers = (blob('roster:s2627')?.players || []).filter((p) => p && p.num);
 
   /* Where the cause page's donate button points. Set in the panel; the page
      keeps its own fallback so an empty record can never leave the button
@@ -1941,7 +2010,7 @@ export function buildDataset(overrides = {}) {
        can offer to adopt them: the club IS signed in there, so their session
        writes what the anonymous key cannot, and the file retires itself the
        moment the row exists. Empty is the resting state and the normal one. */
-    addedMatches,
+    addedMatches, addedPlayersFromFile: addedFromFile,
     squad, players, playersCompetitive, playersBySeason, statsByNum, nameFor, friendlyFor,
     /* BEHIND-THE-SCENES CLIPS. Read once here rather than in the template, so
        a page and any band that ever shows them cannot disagree about which

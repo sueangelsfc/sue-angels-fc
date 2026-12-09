@@ -8,20 +8,6 @@ NAME:Sue's Angels FC fixtures
 REFRESH-INTERVAL;VALUE=DURATION:PT12H
 X-PUBLISHED-TTL:PT12H
 BEGIN:VEVENT
-UID:f20261206-bristol@suesangelsfc.co.uk
-DTSTAMP:20261206T000000Z
-SEQUENCE:0
-DTSTART:20261206T103000Z
-DURATION:PT2H
-SUMMARY:Bristol City (London) Supporters v Sue's Angels FC
-LOCATION:Clapham Common
-DESCRIPTION:League Eight · Away · https://www.suesangelsfc.co.uk/fixtures
- .html
-URL:https://www.suesangelsfc.co.uk/fixtures.html
-STATUS:CONFIRMED
-TRANSP:OPAQUE
-END:VEVENT
-BEGIN:VEVENT
 UID:f20261213-haydons@suesangelsfc.co.uk
 DTSTAMP:20261213T000000Z
 SEQUENCE:0

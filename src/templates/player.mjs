@@ -1115,18 +1115,29 @@ export function playerPage(p, d) {
             ${rail('NUM', 'Most recent', `${x.last.length} ${x.last.length === 1 ? 'match' : 'matches'}`)}
             <h3 class="h2 rv" id="pf-l-${idx}">The last time <span class="volt">out.</span></h3>
             <ol class="pf-form rv">
-              ${x.last.map((t) => `<li class="pf-form__item">
-                <span class="pf-form__badge">${oppBadge(t.opponent, d.badges, 26, 26)}</span>
-                <span class="pf-form__club">${esc(shortClub(t.opponent))}</span>
-                <span class="pf-form__score">${esc(t.ourScoreline || t.scoreline)}</span>
-                <span class="pf-form__note">${gk
+              ${/* NO CLASS ON ANY CELL. Six spans in one order, so the
+                    stylesheet finds them by position - the rule the league
+                    page's 399 result cells and the heat map's match rows
+                    already follow - and the last one is found by `data-res`,
+                    which is data the sheet reads rather than a name for a
+                    column. 3.2KB on the heaviest profile, which is five
+                    matches of headroom against the one a ceiling raise buys.
+
+                    THE CREST KEEPS ITS OWN `alt`, THOUGH THE NEXT SPAN
+                    PRINTS THE CLUB. Muting it saves a kilobyte here and
+                    about two across the profiles, and this repository has
+                    already settled the case the other way: the league table
+                    puts a crest and a club name in one cell and that note
+                    says "verbose, not wrong". `mute` is for a crest inside
+                    something a screen reader cannot reach at all, which this
+                    is not. It also drops site-wide alt coverage from 84% to
+                    68%, and a gate that cannot tell a correct `alt=""` from
+                    a missing one is a gate to leave standing. */''}
+              ${x.last.map((t) => `<li><span>${oppBadge(t.opponent, d.badges, 26, 26)}</span><span>${esc(shortClub(t.opponent))}</span><span>${esc(t.ourScoreline || t.scoreline)}</span><span>${gk
     ? (t.conceded === 0 ? 'Clean sheet' : t.conceded === null ? 'No goal record' : `${t.conceded} conceded`)
     : (t.goals || t.assists
       ? [t.goals ? `${t.goals} ${t.goals === 1 ? 'goal' : 'goals'}` : '', t.assists ? `${t.assists} ${t.assists === 1 ? 'assist' : 'assists'}` : ''].filter(Boolean).join(', ')
-      : '')}${t.motm ? (gk || t.goals || t.assists ? ' · MOTM' : 'Man of the Match') : ''}</span>
-                <span class="pf-form__date">${esc(fmtDate(t.date))}</span>
-                <span class="pf-form__res" data-res="${attr(t.outcome || '')}">${esc(t.outcome || '-')}</span>
-              </li>`).join('\n              ')}
+      : '')}${t.motm ? (gk || t.goals || t.assists ? ' · MOTM' : 'Man of the Match') : ''}</span><span>${esc(fmtDate(t.date))}</span><span data-res="${attr(t.outcome || '')}">${esc(t.outcome || '-')}</span></li>`).join('')}
             </ol>
           </section>` : ''}
         </div>`);
@@ -1431,25 +1442,38 @@ export function playerPage(p, d) {
   };
   const strikeViews = views.map((v) => ({ ...v, ...strikeOf(v.list) }));
   const strikeAny = strikeViews.some((v) => v.any);
-  /* One pitch, a layer per tab, the same device the heat map uses - three
-     pitches would be the 207KB mistake again, in a different band. */
-  const strikePitch = (v) => {
+  /* ONE PITCH, A LAYER PER TAB, which is the device the heat map directly
+     under it has used since the day it was written. This band drew a FULL
+     SVG per season tab - turf, markings, penalty spots and all - so a
+     profile with two seasons carried two complete pitches to show four
+     marks between them, and the raw page ceiling was raised FOUR TIMES to
+     pay for that duplication. 1,748 raw bytes on the heaviest profile,
+     which is about twenty matches of headroom against the one a raise buys.
+
+     THE COST IS NAMED, because this is a change to what a profile shows and
+     not a trim. One SVG is one `viewBox`, and there is no CSS property for a
+     viewBox, so a tab can no longer crop the frame to its own marks: they
+     share one. The shared frame is the DEEPEST season's, so no mark is ever
+     cut off - a season whose marks all sit in the six-yard box is drawn on a
+     taller pitch than it needs, rather than on a pitch with a mark missing.
+     Of the two ways to be wrong that is the one that still shows the record.
+
+     `sy()` maps every mark against the FULL pitch whatever the crop is,
+     which is what stops the markings and the marks parting company - the bug
+     this band shipped with. The crop changes the viewBox and nothing else. */
+  const strikeSpan = Math.max(40, ...strikeViews.filter((v) => v.any).map((v) => v.span));
+  /* The tabs the pitch itself appears under: the ones with something to
+     draw. A shared pitch cannot be hidden for one tab and shown for another
+     by its own attribute, so the scope is the union of their keys, which is
+     the same space-separated list the heat map's single-season layer uses.
+     Without it a season holding nothing would show a bare pitch beside the
+     sentence saying so, which reads as a graphic that failed to draw. */
+  const strikeKeys = [...new Set(strikeViews.filter((v) => v.any).flatMap((v) => v.keys))].join(' ');
+  const strikeFig = (() => {
     const H = 140;
     const mk = pitchMarks(H);
-    /* CROPPED, NOT STRETCHED. The markings are drawn by `pitchMarks` over the
-       whole pitch and the marks were being scaled by the span instead, so a
-       goal on the penalty spot drew at twice the depth of the penalty spot
-       beside it. The band had never appeared on a profile, so nothing caught
-       it. One mapping for both now, and the span crops the viewBox. */
-    const VH = Math.round((v.span / 100) * H);
+    const VH = Math.round((strikeSpan / 100) * H);
     const sy = (y) => ((y / 100) * H).toFixed(2);
-    /* WHO IT WAS AGAINST, ON THE MARK ITSELF. The club asked for the crest.
-       A `<title>` is the browser's own tooltip and carries the words already,
-       so this is the picture beside them rather than the only route to the
-       fact - which is what lets it be hover-only without hiding anything:
-       the words are in the title, in the list under the pitch, and in the
-       SVG's own description. No JavaScript: a sibling group, hidden, shown
-       on hover. */
     const mark = (s, i, kind) => `<g class="pf-sh pf-sh--${kind}" style="--n:${i}" transform="translate(${s.x.toFixed(1)} ${sy(s.y)})">
               <circle class="pf-sh__o" r="4.6"/><circle class="pf-sh__c" r="2.3"/>
             </g>`;
@@ -1459,70 +1483,75 @@ export function playerPage(p, d) {
        over by every mark that comes after it, and the ones it would cover
        are exactly the marks a row further up the pitch. Same trap as the
        form pips, which already have this rule.
-       So the visible marks paint first and take no pointer at all, and this
-       layer comes last: one transparent hit circle per mark, bigger than the
-       mark, carrying the badge and the `<title>`. Only one badge is ever
-       shown, so nothing in this layer can cover anything either.
-       The words are in the title, in the list under the pitch and in the
-       SVG's own description, which is what lets the picture be hover-only. */
+       So the visible marks paint first and take no pointer at all, and the
+       hit layer comes last within its own season: one transparent circle per
+       mark, bigger than the mark, carrying the badge and the `<title>`. Only
+       one badge is ever shown, so nothing in that layer covers anything
+       either. The words are in the title, in the list under the pitch and in
+       the SVG's own description, which is what lets the picture be
+       hover-only. */
     /* A HIT CIRCLE MUST NEVER COVER ANOTHER MARK. It is deliberately bigger
        than the mark it belongs to, so where two marks sit close together the
        later circle swallowed the earlier one whole and that goal could not
-       be pointed at at all - the club found two goals under one crest, with
+       be pointed at at all - the club found two goals under one crest with
        no way to read the other. SVG has no z-index and the pointer goes to
        whatever paints last, so no ordering fixes this; the radius has to.
        Each circle is HALF the distance to its nearest neighbour, capped at
        the full size where there is room. Two neighbours then meet exactly
        between them and neither can reach the other's centre, whatever order
        they are drawn in. Measured in viewBox units, which are square on
-       screen, so x and the MAPPED y are directly comparable. */
-    const near = [...v.zoned, ...v.made, ...v.goals].map((s) => ({ x: s.x, y: Number(sy(s.y)) }));
-    const hitR = (s) => {
-      const y = Number(sy(s.y));
-      let d = Infinity;
-      for (const o of near) {
-        const t = Math.hypot(o.x - s.x, o.y - y);
-        if (t > 0.01 && t < d) d = t;
-      }
-      /* No floor. A floor is a radius that can cover a near neighbour again,
-         which is the whole bug, and two marks close enough to need one are
-         close enough that a small target is the honest answer. Two marks on
-         the SAME point are the one case nothing can separate. */
-      return Math.min(7, d / 2);
-    };
-    const hit = (s, kind) => {
-      const src = oppBadgeSrc(s.opponent, d.badges);
-      const words = kind === 'z' ? `${ZONE_WORDS[s.zone]}, the area recorded rather than a spot` : spotWords(s);
-      const what = kind === 'g' || (kind === 'z' && s.kind !== 'a') ? 'Goal' : 'Assist';
-      return `<g class="pf-hit pf-hit--${kind === 'z' ? (s.kind === 'a' ? 'a' : 'g') : kind}" transform="translate(${s.x.toFixed(1)} ${sy(s.y)})">
+       screen, so x and the MAPPED y are directly comparable.
+       NEIGHBOURS WITHIN THE SEASON, not across the whole pitch: one layer is
+       on screen at a time, so a 25/26 mark cannot cover a 26/27 one and
+       shrinking either for the other's sake would make both harder to point
+       at for nothing. */
+    const layer = (v) => {
+      const near = [...v.zoned, ...v.made, ...v.goals].map((s) => ({ x: s.x, y: Number(sy(s.y)) }));
+      const hitR = (s) => {
+        const y = Number(sy(s.y));
+        let dist = Infinity;
+        for (const o of near) {
+          const t = Math.hypot(o.x - s.x, o.y - y);
+          if (t > 0.01 && t < dist) dist = t;
+        }
+        /* No floor. A floor is a radius that can cover a near neighbour
+           again, which is the whole bug, and two marks close enough to need
+           one are close enough that a small target is the honest answer. Two
+           marks on the SAME point are the one case nothing can separate. */
+        return Math.min(7, dist / 2);
+      };
+      const hit = (s, kind) => {
+        const src = oppBadgeSrc(s.opponent, d.badges);
+        const words = kind === 'z' ? `${ZONE_WORDS[s.zone]}, the area recorded rather than a spot` : spotWords(s);
+        const what = kind === 'g' || (kind === 'z' && s.kind !== 'a') ? 'Goal' : 'Assist';
+        return `<g class="pf-hit pf-hit--${kind === 'z' ? (s.kind === 'a' ? 'a' : 'g') : kind}" transform="translate(${s.x.toFixed(1)} ${sy(s.y)})">
               <circle class="pf-hit__t" r="${hitR(s).toFixed(1)}"/>${src ? `<image class="pf-hit__tip" aria-hidden="true" href="${attr(src)}" x="-3" y="-3" width="6" height="6" preserveAspectRatio="xMidYMid meet"/>` : ''}
               <title>${esc(what)}${s.minute ? `, ${esc(String(s.minute))}′` : ''} v ${esc(s.opponent)}: ${esc(words)}.</title>
             </g>`;
+      };
+      return `<g data-season-scope="${attr(v.key)}">${v.zoned.map((s, i) => `<g class="pf-sh pf-sh--z${s.kind === 'a' ? ' pf-sh--za' : ''}" style="--n:${i}" transform="translate(${s.x.toFixed(1)} ${sy(s.y)})">
+              <circle class="pf-sh__o" r="4.6"/><circle class="pf-sh__c" r="2.3"/>
+            </g>`).join('')}${v.made.map((s, i) => mark(s, i, 'a')).join('')}${v.goals.map((s, i) => mark(s, i, 'g')).join('')}${v.zoned.map((s) => hit(s, 'z')).join('')}${v.made.map((s) => hit(s, 'a')).join('')}${v.goals.map((s) => hit(s, 'g')).join('')}</g>`;
     };
-    return `<svg class="pf-strike__svg" viewBox="0 0 100 ${VH}" preserveAspectRatio="xMidYMid meet" data-season-scope="${attr(v.key)}" role="img" aria-labelledby="pf-sh-t${attr(v.key.split(' ')[0])}">
-            ${/* A PITCH WITH NO GOALS ON IT DOES NOT MENTION HIS GOALS. The
-                  description counted them unconditionally, so six profiles
-                  shipped "Where Stewart struck his 0 goals from" - and this
-                  `<title>` is the band's ONLY label, so a nought was the first
-                  thing a screen reader heard about a pitch carrying two
-                  assists. Each half is named only where it is drawn, which is
-                  the same rule the three captions above already follow. */''}
-            <title id="pf-sh-t${attr(v.key.split(' ')[0])}">Where ${esc(p.first)} ${[
-    v.shown.goals ? `struck ${v.shown.goals === 1 ? 'his goal' : `his ${v.shown.goals} goals`} from` : '',
-    v.shown.made ? `played ${v.shown.made === 1 ? 'his assist' : 'his assists'} from` : '',
-  ].filter(Boolean).join(' and where he ')}. Every one is listed under the pitch.</title>
+    return `<svg class="pf-strike__svg" viewBox="0 0 100 ${VH}" preserveAspectRatio="xMidYMid meet" data-season-scope="${attr(strikeKeys)}" role="img" aria-labelledby="pf-sh-t">
+            ${/* THE LABEL IS ABOUT THE PITCH, NOT ABOUT ONE SEASON'S COUNT.
+                  It used to count the marks, which was a figure per SVG and
+                  is a figure this SVG does not have: one pitch carries every
+                  season and only the reader knows which tab is open. It names
+                  the season as chosen above and sends the reader to the list,
+                  exactly as the heat map's title directly below does - and
+                  that list IS per season and does carry every mark in words,
+                  so nothing is lost. The old version shipped "Where Stewart
+                  struck his 0 goals from" on six profiles, which is the fault
+                  a count in a shared label can no longer have. */''}
+            <title id="pf-sh-t">Where ${esc(p.name)} struck his goals and played his assists from, for the season chosen above. Every one is listed under the pitch.</title>
             <rect class="pf-sh__turf" x="1" y="1" width="98" height="${VH - 2}" rx="3"/>
             <path class="pf-sh__lines" d="${mk.lines}"/><path class="pf-sh__lines" d="${mk.arcs}"/>
             <circle class="pf-sh__lines" cx="${mk.circle.cx}" cy="${mk.circle.cy}" r="${mk.circle.r}"/>
             ${mk.spots.map((s) => `<circle class="pf-sh__pk" cx="${s.cx}" cy="${s.cy}" r="0.9"/>`).join('')}
-            ${v.zoned.map((s, i) => `<g class="pf-sh pf-sh--z${s.kind === 'a' ? ' pf-sh--za' : ''}" style="--n:${i}" transform="translate(${s.x.toFixed(1)} ${sy(s.y)})">
-              <circle class="pf-sh__o" r="4.6"/><circle class="pf-sh__c" r="2.3"/>
-            </g>`).join('')}
-            ${v.made.map((s, i) => mark(s, i, 'a')).join('')}
-            ${v.goals.map((s, i) => mark(s, i, 'g')).join('')}
-            ${v.zoned.map((s) => hit(s, 'z')).join('')}${v.made.map((s) => hit(s, 'a')).join('')}${v.goals.map((s) => hit(s, 'g')).join('')}
+            ${strikeViews.filter((v) => v.any).map(layer).join('')}
           </svg>`;
-  };
+  })();
   /* GOALS OR ASSISTS, AND NO JAVASCRIPT. The club asked to be able to look
      at one or the other, and `sa.js` has 92 bytes left of its ceiling, so
      this is three radios and a sibling selector: the inputs sit at the top
@@ -1573,7 +1602,8 @@ export function playerPage(p, d) {
         <h2 class="h2 rv" id="pf-strike-h">Where he <span class="volt">${w('scores and creates.', 'scores.', 'creates.')}</span></h2>
         <div class="pf-strike__grid rv">
           <figure class="pf-strike__fig">
-            ${strikeSeg}${strikeViews.map((v) => (v.any ? strikePitch(v) : `<p class="pf-strike__none" data-season-scope="${attr(v.key)}">Nothing marked on the pitch for this season.</p>`)).join('\n            ')}
+            ${strikeSeg}${strikeFig}${strikeViews.filter((v) => !v.any).map((v) => `
+            <p class="pf-strike__none" data-season-scope="${attr(v.key)}">Nothing marked on the pitch for this season.</p>`).join('')}
             <figcaption>Attacking upward. ${w('Filled is a goal, hollow is where he played an assist from.', 'Each mark is a goal.', 'Each hollow mark is where he played an assist from.')} A dashed mark sits anywhere in the area the club recorded rather than on a spot: mark it on the pitch in the control panel and it moves to where it happened. Hover a mark for the club it was against.</figcaption>
           </figure>
           <div class="pf-strike__body">

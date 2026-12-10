@@ -389,6 +389,85 @@ async function main() {
   if (potm.bad) fail('awards.html', `${potm.bad} Player of the Month band(s) show other than exactly one panel`);
   if (potm.empty) fail('awards.html', `${potm.empty} image(s) with an empty src, which re-request the page`);
 
+  /* ---- THE SHOT MAP: ONE LAYER PER TAB, AND EVERY MARK CLICKABLE --------
+     The band became ONE pitch with a `<g data-season-scope>` per season tab
+     on 10 December, which took four per-season SVGs down to one and gave the
+     heaviest profile 1,667 raw bytes back. Two things about it are questions
+     only a browser can answer.
+
+     EXACTLY ONE LAYER ON SCREEN. `[hidden]` is a user-agent rule and any
+     class declaring a `display` beats it, which is how a profile once showed
+     every season's clubs and every season's pitch stacked under one tab. The
+     suite's DOM has no cascade and can never see it; this presses the tabs.
+
+     AND EVERY MARK ANSWERS AT ITS OWN CENTRE. Each hit circle is half the
+     distance to its nearest neighbour so that none can reach another mark's
+     centre - the club reported two goals under one crest - and the geometry
+     check in the suite says the radii are right, because they are. The crest
+     INSIDE the group quietly undid it: `opacity: 0` still hit-tests, and the
+     image is six viewBox units across against a crowded mark's 1.1-unit
+     circle, so a neighbour's invisible badge sat over two of Charlie
+     Dunkley's marks and neither could be pointed at. Nothing static could
+     see that, and the hand hit-test this file's note describes was done once
+     and never kept. It is kept here.
+
+     SCROLLED INSTANTLY, not with scrollIntoView: `html{scroll-behavior:
+     smooth}` means the element has not moved when the rectangle is read, and
+     every mark then reports as unreachable because it is simply off screen -
+     a check that would cry wolf about the whole band. */
+  await resize(1280);
+  await goto(`http://localhost:${PORT}/players/charlie-dunkley.html`);
+  for (const l of log) fail('players/charlie-dunkley.html', l);
+  const shot = await ask(`(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const svg = document.querySelector('.pf-strike__svg');
+    const tabs = [...document.querySelectorAll('.pf-tab')];
+    if (!svg || tabs.length < 2) return { err: 'no shot map with season tabs on this profile' };
+    document.documentElement.style.scrollBehavior = 'auto';
+    const name = (e) => (e ? e.tagName + (e.getAttribute && e.getAttribute('class')
+      ? '.' + e.getAttribute('class').trim().split(/\\s+/)[0] : '') : 'nothing');
+    const out = { tabs: [], covered: [], tested: 0, err: '' };
+    for (const t of tabs) {
+      t.click();
+      await wait(240);
+      const shown = [...svg.querySelectorAll(':scope > g[data-season-scope]')]
+        .filter((g) => !g.hasAttribute('hidden'));
+      const drawn = getComputedStyle(svg).display !== 'none';
+      out.tabs.push({ label: t.textContent.trim().split('\\n')[0], layers: shown.length, drawn });
+      if (!drawn || !shown.length) continue;
+      window.scrollTo(0, svg.getBoundingClientRect().top + window.scrollY - 140);
+      await wait(260);
+      for (const h of shown[0].querySelectorAll('.pf-hit')) {
+        const r = h.getBoundingClientRect();
+        if (!r.width || !r.height) continue;
+        out.tested += 1;
+        const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        const owner = top && top.closest ? top.closest('.pf-hit') : null;
+        if (owner === h) continue;
+        out.covered.push((h.querySelector('title') || {}).textContent
+          ? (h.querySelector('title').textContent || '').slice(0, 44)
+          : h.getAttribute('transform')) ;
+        out.covered[out.covered.length - 1] += ' <- ' + name(top);
+      }
+    }
+    return out;
+  })()`);
+  const SHOT = 'players/charlie-dunkley.html';
+  if (shot.err) fail(SHOT, shot.err);
+  else {
+    /* A TAB SHOWING NO PITCH IS FINE AND IS NOT NOTHING: 25/26 holds no
+       marked goal, so the SVG hides and the sentence saying so shows. What
+       must never happen is two layers at once. */
+    for (const t of shot.tabs) {
+      if (t.drawn && t.layers !== 1) {
+        fail(SHOT, `the "${t.label}" tab shows ${t.layers} shot-map layers at once, not one`);
+      }
+    }
+    if (!shot.tabs.some((t) => t.drawn)) fail(SHOT, 'no season tab draws the shot map, so nothing was hit-tested');
+    if (shot.tested < 10) fail(SHOT, `only ${shot.tested} marks were hit-tested, so this proves little`);
+    for (const c of shot.covered.slice(0, 4)) fail(SHOT, `a shot-map mark cannot be pointed at: ${c}`);
+  }
+
   /* ---- THE QUIZ, PLAYED ------------------------------------------------
      The club asked for the answers at the END and nothing before them, and
      that is a claim nothing static can check. The suite can ask whether the
@@ -987,6 +1066,6 @@ async function main() {
 
 main().catch((e) => {
   dropAllBands();
-  console.error('visual check could not run:', e.message);
+  console.error('visual check could not run:', e.stack || e.message);
   process.exit(1);
 });

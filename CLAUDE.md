@@ -33,7 +33,7 @@ src/
   admin/lazy/*.js     one module per file, fetched when its panel is first opened
   quiz/quiz.js        the quiz page's own player, linked by quiz.html alone
   data/               recovered evidence + runtime config
-  test/run.mjs        6,106-check suite against the generated output
+  test/run.mjs        6,147-check suite against the generated output
   test/dom.mjs        a small, strict DOM that throws rather than guessing
   test/panel-render.mjs  the panel, rendered, and asked what came out
 ```
@@ -783,6 +783,44 @@ the pre-push hook stopped the club's own match report leaving the laptop.
   breaches 174, and at that point the options are the merge or deciding that
   raw DOM size on one profile is not worth a gate. A fifth raise is not one.
 
+#### 174 BACK TO 173, BECAUSE THE MERGE WAS TAKEN
+
+The club was asked and asked for the merge, so the fourth raise is **given
+back** rather than being left standing beside the thing that made it
+unnecessary. That is the whole discipline: a ceiling raised and then earned
+back is a ceiling; a ceiling raised and left is a number nobody is keeping.
+
+- **One pitch, one `<g data-season-scope>` layer per tab**, exactly as the
+  heat map directly below it has always worked - the comparison this file had
+  already written down twice without acting on it. The season switch hides a
+  layer by ATTRIBUTE, never by property, because an SVG group has no `hidden`
+  property, and the shipped sheet keeps `.pf-strike [hidden]{display:none}`
+  because `.pf-strike__svg` declares a `display` of its own and a class that
+  declares one beats the user agent's `[hidden]`.
+- **THE FRAME IS NOW SHARED, AND THAT IS THE COST.** The rule was *the frame
+  is cut to the marks*, and one pitch can only be cut to the deepest mark of
+  any season. It is the **maximum** of the per-season spans, never the
+  minimum: take the minimum and a mark drawn beyond the crop is a goal
+  reported outside the pitch, which is worse than a frame with room in it.
+- **No profile in the archive can see the difference**, which is worth saying
+  because it is also why the check had to be crafted. All 90 marked points
+  are in 26/27, so every per-season span equals the career span on all 17
+  profiles that draw the band, and a min-versus-max probe over real data
+  changes nothing at all. The suite constructs a man with marks in two
+  seasons and asserts the shared frame reaches the deeper one.
+- **The bill, measured both ways**: 173,291 raw of 177,152 and 23,917 gz of
+  24,576, so **3,861 raw bytes spare, about six matches** at the 633 bytes a
+  match actually costs on this page - a figure this file had been quoting as
+  "about twenty matches" from an estimate rather than from a measurement. It
+  was measured by building the dataset with the Bristol result taken out and
+  rendering the profile both ways.
+- **Three checks had to be rewritten and that is the tell.** They took the
+  LAST `<svg class="pf-strike__svg">` on the page as the career pitch, which
+  was true while there was one SVG per tab and silently became "every layer
+  at once" - Charlie Dunkley read 24 goals drawn against 12 marked. A helper
+  splits the one SVG into its layers now, and the "swallowed" check runs per
+  layer rather than over the lot.
+
 ### A player the club has signed and has not yet saved
 
 `src/data/player-additions.json`, applied by `addPlayers()` in `dataset.mjs`.
@@ -822,6 +860,44 @@ laptop. Same device as `match-additions.json`. **First used on 9 December
 - **Crafted throughout**, because the real file holds one entry that correctly
   applies and a check over it alone passes with both guards deleted. Four
   probes: each guard, the status write, and the identity.
+
+#### AND THE PANEL IS OFFERED HIM, RATHER THAN THE CLUB BEING TOLD TO RETYPE HIM
+
+"The panel cannot see it" was true, correct about the record, and left the
+club a job nobody had been told about: a man on the website that the Squad
+screen reports as **Not at the club**, who stays that way until somebody
+happens to add him by hand with the right number, the right spelling and the
+right signing date. The Results screen and the News screen have carried an
+adoption banner for exactly this for months. The Squad screen had not.
+
+- **It writes BOTH records**, because adding him to the roster alone is what
+  publishes a man as Not at the club: the roster row, and the `roster:status`
+  entry for his season carrying the signing date `signedOn()` reads. One
+  press, the two writes the panel itself would have made.
+- **A status the club has already typed is never overwritten.** The status is
+  written only where the season currently answers `absent`, so adopting a man
+  somebody has meanwhile marked injured leaves that alone.
+- **The offer retires on the NAME, and the number guard is the half that
+  matters.** It is the same pair of rules the build applies, asked in the
+  panel's own data: he disappears from the banner the moment a player of that
+  name is in the record whatever shirt he was given, and he is never offered
+  under a number that has since gone to somebody else - because the roster
+  merges BY NUMBER, so adopting him then would not add anybody, it would
+  **rename** a real player. Silent, and it falsifies a man who really is at
+  the club.
+- **`season` and `from` do not ride into the roster row.** They are the
+  status record's fields, and a stray `season` on a player is a key nothing
+  reads and nothing clears.
+- **Rendered and driven, not grepped.** `panel-render.mjs` boots the shipped
+  screen against crafted seeds and presses the button: nine checks over what
+  was actually written to the two records, including the negative ones (the
+  offer gone once he is saved under a different shirt, a taken number not
+  offered, and the screen drawing normally with nothing to adopt). Four
+  mutation probes, each aimed at the minified SHAPE rather than at a name the
+  minifier owns.
+- **The bill:** `control-squad.js` 10 to 11KB emitted (614 gzipped bytes) and
+  `src/admin/lazy/30-squad.js` 20 to 22KB as source (1,600), the difference
+  being the prose explaining it. Both written down beside the constants.
 
 ### What a man kept between the posts
 
@@ -3420,7 +3496,7 @@ npm run covers    # redraw the committed share cards (needs a local Chrome)
 npm run visual    # render every page family and panel screen in a headless Chrome
 npm run guard     # refuse to publish output that is broken (the deploy runs this)
 npm run verify    # assert derived stats against the published league table
-npm test          # 6,106 checks against the generated output and the rendered panel
+npm test          # 6,147 checks against the generated output and the rendered panel
 npm run serve     # local preview on :4321
 ```
 
@@ -3552,6 +3628,76 @@ Four rules, each of them written after the failure it prevents. `harden-site` au
 - No emoji. No colours outside the token set.
 - **Use literal characters (`·`, `’`, `–`), not HTML entities**, in template strings. Named entities passed through `esc()` render literally as `&MIDDOT;` — this happened in 61 places. Literals are correct in both escaped and raw contexts.
 - Sponsor logos are the partners' own marks: never recoloured or restyled. They sit on a white tile so their colours stay true.
+
+### Four found by looking at the site, 10 December
+
+A sweep asked for by the club. Each is a different kind of thing that no check
+here had a question for, and each now has one.
+
+- **AN OWN GOAL PRINTED THE LITERAL WORD `null`**, on the results page, in
+  the scorer line of an 8-0: *"Allen, Dunkley, Osunkoya x3, null, Brumpton,
+  Lloyd"*. An own goal is `{og: true, num: null}` and belongs to nobody, a
+  rule `stats.mjs` and `report.mjs` both keep, so this was a third copy of
+  one rule with one copy missing - `nameFor(null)` returns "No. null" and the
+  surname reduction takes the last word of it. **It is NAMED, not dropped**:
+  eight goals and seven names reads as a scorer the club forgot to enter, so
+  the entry says "Own goal", which accounts for the scoreline and credits
+  nobody. The latent twin in `goalFilmFor` went with it. **The check is of
+  the output, not the line**: every generated page, in the TEXT only with
+  markup stripped, must print no `null`, `undefined`, `NaN`, `Invalid Date`
+  or `[object Object]` - the existing check of the same shape reads
+  attributes, which is where the cover bug was and not where this one was.
+- **A MARQUEE THAT NEVER MOVED.** `.wordstrip__in` held 2,589px of content in
+  a 1,024px strip and had no animation at all, so **three fifths of what the
+  band drew could never be seen by anybody**. It was in the suite's own list
+  of classes no rule reaches, reported rather than failed because that list
+  is mostly layout wrappers - which is the right call and is why the list has
+  to actually be read. 46s linear on `transform`, stopped under reduced
+  motion; `home.css` paid 52 gzipped bytes for it and got 208 back below.
+- **AN INVISIBLE CREST COVERED THE MARK BESIDE IT.** `.pf-hit__tip` is
+  `opacity: 0` until hover and was still taking the pointer, and the crest
+  inside it is 6 viewBox units against a crowded mark's own hit circle of
+  1.1, so **2 of Charlie Dunkley's 18 marks could not be pointed at at all**.
+  The radius rule that stops a hit circle swallowing its neighbour was
+  written for the circles and the tip was never part of it.
+  `pointer-events: none` on the tip; 16 of 18 went to 18 of 18, hit-tested
+  with `elementFromPoint` at each mark's own centre in a real browser,
+  because that is the only thing that can ask this.
+- **THE CONSENT BANNER WAS CONTENT NOTHING COULD JUMP TO**, on all 160 pages.
+  It was `role="dialog"` and it is not one: a non-modal strip at the foot of
+  the page, focus never moved into it, nothing trapped - so a screen reader
+  announces nothing on arrival and the content sits outside every landmark.
+  A dialog nobody is sent to is a landmark pretending to be a dialog. As a
+  named `region` it is in the landmarks rotor, which is the one way a reader
+  who cannot see it can go and find it. Same fault and the same fix as the
+  panel's sign-in screen. Costs `sa.js` nothing: both words are six letters.
+
+#### An animation needs something to run, and something to run on
+
+Two halves of one question and the second is the one that bit. A name with no
+`@keyframes` silently does nothing, which is the undefined-custom-property
+failure in another hat. **A `@keyframes` nothing uses is either waste or an
+invisible element**: waste because every visitor to every page downloads
+`home.css`, which was 869 bytes from its ceiling while carrying eight dead
+ones; invisible because the commonest reveal keyframe is `to{opacity:1}` or
+`to{stroke-dashoffset:0}` and an element left in the state such an animation
+was meant to resolve is drawn and cannot be seen - which is exactly what the
+shot map's marks did for weeks, waiting on a class their element could never
+be given.
+
+- **The eight were `bootFade`, `livePulse`, `stagePulse` and five `pm*`.**
+  The boot screen fades through an inline `#sa-boot.sa-boot--hide{opacity:0}`
+  in its own head style, which is what lets it hold before first paint, so
+  the keyframe here could never fire; the rest animated components no shipped
+  page carries any more. **The dangerous case was checked for first**: two of
+  them are exactly the reveal shape, so the markup was searched before the
+  keyframes were cut. 208 gzipped bytes, and the ticker above is paid for.
+- **Asked of the shipped sheets**, so a name a minifier rewrote is the name
+  actually served, and the shorthand is parsed by **elimination on what a
+  custom identifier is** - the first version skipped by pattern and collected
+  `*` and `+` out of `calc(var(--n) * .06s)`. The markup is asked too, because
+  a page may set an animation in a style block of its own, which is what the
+  boot screen does.
 
 ## Things that have caused bugs
 1. **Inlining the crest.** The traced path is ~26KB; inlining it put 80% of the homepage weight in repeated crest paths and one player page reached 909KB. It ships as one cached `<img>`.

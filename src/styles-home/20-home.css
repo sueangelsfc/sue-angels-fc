@@ -1670,10 +1670,23 @@ html{scroll-behavior: auto;}
   100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 @keyframes bootBar{ to { transform: scaleX(1); } }
-@keyframes bootFade{
-  0%, 58% { opacity: 1; visibility: visible; }
-  100% { opacity: 0; visibility: hidden; }
-}
+/* EIGHT DEAD @keyframes AND ONE DEAD RULE WENT FROM HERE on 10 December,
+   found by asking which animation names the stylesheets define and which
+   they ever use. Every visitor to every page downloads this sheet, and it
+   was 869 bytes from its ceiling.
+   `bootFade` was superseded: the boot screen fades through an inline
+   `#sa-boot.sa-boot--hide{opacity:0}` in its own head style, which is what
+   lets it hold before first paint, so the keyframe here could never fire.
+   `livePulse`, `stagePulse` and the five `pm*` ones animated components no
+   shipped page carries any more - `pm-tab`, `pm-wedge`, `pm-halo` and the
+   rest appear in nought of the 108 pages - and the `.pm-tabs` hover rule
+   went with them for the same reason.
+   THE DANGEROUS CASE IS THE OPPOSITE ONE and it was checked for first: a
+   keyframe nothing uses is bytes, but an ELEMENT left in the state a missing
+   animation was meant to resolve is invisible content, which is how the shot
+   map's marks sat at nought opacity for weeks. `pmfade{to{opacity:1}}` and
+   `pmdraw{to{stroke-dashoffset:0}}` are exactly that shape, so the markup
+   was searched before the keyframes were cut: nothing wears those classes. */
 @media (max-width: 760px){
 .hx__mainnav,
 .hx__dd,
@@ -1732,8 +1745,6 @@ a{color: #000 !important; text-decoration: underline;}
 .faq__a{display: block !important;}
 *{box-shadow: none !important; filter: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; text-shadow: none !important;}
 }
-@keyframes livePulse{ 0%{box-shadow:0 0 0 0 rgba(var(--volt-rgb),.5);} 70%{box-shadow:0 0 0 9px rgba(var(--volt-rgb),0);} 100%{box-shadow:0 0 0 0 rgba(var(--volt-rgb),0);} }
-@keyframes stagePulse{ 0%{box-shadow:0 0 0 0 rgba(var(--volt-rgb),.45);} 70%{box-shadow:0 0 0 22px rgba(var(--volt-rgb),0);} 100%{box-shadow:0 0 0 0 rgba(var(--volt-rgb),0);} }
 html.theme-anim,
 html.theme-anim *,
 html.theme-anim *::before,
@@ -1746,12 +1757,6 @@ html.theme-anim *::after{transition: none !important;}
 }
 .rcard2{transition:transform .35s var(--ease-out-expo), box-shadow .35s, background .25s, border-color .3s;}
 .rcard2:hover{box-shadow:0 18px 44px rgba(0,0,0,.4), 0 8px 40px -10px rgba(var(--volt-rgb),.44); border-color:rgba(var(--volt-rgb),.5);}
-@keyframes pmdraw{ to { stroke-dashoffset:0; } }
-@keyframes pmfade{ to { opacity:1; } }
-@keyframes pmwedge{ from { opacity:0; transform:scale(.55); } to { opacity:1; transform:scale(1); } }
-@keyframes pmbreath{ 0%,100% { transform:scale(1); opacity:.9; } 50% { transform:scale(1.05); opacity:1; } }
-@keyframes pmhalo{ 0% { transform:scale(.7); opacity:.55; } 100% { transform:scale(1.55); opacity:0; } }
-.pm-tabs:not(.pm-tabs--comp) .pm-tab:hover:not(.is-on){border-color:rgba(255,122,47,.55); color:#F7F5F2; background:rgba(255,122,47,.08);}
 .sec--news,
 .sec--who,
 .sec--awards,
@@ -1858,6 +1863,23 @@ body::before{animation: none;}
   font-family: var(--ui); font-size: 10px; font-weight: 700;
   letter-spacing: 0.34em; text-transform: uppercase;
   color: var(--ink-3); opacity: 0.45; user-select: none;}
+/* A MARQUEE THAT NEVER MOVED. The strip clips (`overflow: hidden`), refuses
+   to wrap (`white-space: nowrap`) and its content is repeated TWELVE times -
+   2,589px of it inside 1,024px on a laptop, measured in a browser - and
+   nothing animated the track, so 60% of what the page drew could never be
+   seen by anybody and the visible part was a phrase sitting still. Every one
+   of those three facts is the marquee idiom; only the movement was missing.
+   The twelve repeats are what makes it seamless: six and six, so translating
+   the track by exactly half its own width lands on an identical frame and
+   the loop has no seam to hide. `width: max-content` is load-bearing for
+   that - without it the track is as wide as the strip and -50% is half the
+   CONTAINER, which is a different distance and does show a seam.
+   Transform only, which is the rule for every moving thing on this site, and
+   it stops dead under prefers-reduced-motion rather than slowing down. */
+.wordstrip__in{display: inline-flex; width: max-content;
+  animation: wsRun 46s linear infinite;}
+@keyframes wsRun{from{transform: translateX(0);} to{transform: translateX(-50%);}}
+@media (prefers-reduced-motion: reduce){.wordstrip__in{animation: none;}}
 .wordstrip i{font-style: normal; padding-right: 34px;}
 .wordstrip b{color: var(--volt-text); font-weight: 700; padding-right: 34px;}
 .geo{opacity: 0.55;}

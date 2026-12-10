@@ -751,9 +751,21 @@ export function buildDataset(overrides = {}) {
      site looks like, and a real person signed for THIS club has no business
      turning up in that answer. Gated on the stored matches, the same gate
      articles-extra.json uses and for the same reason. */
-  const addedFromFile = addPlayers(addedPlayers, rawStatus, ps.SQUAD || [],
-    ((live.matches || []).length
-      ? (overrides.playerAdditions || read('player-additions.json')).players : []) || []);
+  const playerFile = ((live.matches || []).length
+    ? (overrides.playerAdditions || read('player-additions.json')).players : []) || [];
+  const addedFromFile = addPlayers(addedPlayers, rawStatus, ps.SQUAD || [], playerFile);
+  /* THE SAME ENTRIES, UNSTRIPPED, so the panel can adopt them. `addPlayers`
+     returns the ROSTER row and the roster has no notion of a season or a
+     signing date - those two go into the status record - but the panel has to
+     write both halves or its own screen would publish the man it just saved as
+     "Not at the club", which is the whole reason this file writes two records
+     rather than one. Filtered by the identity that was actually applied, so an
+     entry one of the two guards dropped is never offered: offering the club a
+     button that adds nobody, or that renames a real player, is worse than the
+     wait it exists to spare them. */
+  const appliedIds = new Set(addedFromFile.map(playerIdentity));
+  const addedPlayerEntries = playerFile.filter((a) => a && appliedIds.has(playerIdentity(a)))
+    .map((a) => Object.fromEntries(Object.entries(a).filter(([k]) => !k.startsWith('_'))));
 
   /* A status is now a fact about a player IN A SEASON rather than one value
      that had to be true forever. See src/lib/squad-status.mjs for why, and
@@ -2010,7 +2022,7 @@ export function buildDataset(overrides = {}) {
        can offer to adopt them: the club IS signed in there, so their session
        writes what the anonymous key cannot, and the file retires itself the
        moment the row exists. Empty is the resting state and the normal one. */
-    addedMatches, addedPlayersFromFile: addedFromFile,
+    addedMatches, addedPlayersFromFile: addedFromFile, addedPlayerEntries,
     squad, players, playersCompetitive, playersBySeason, statsByNum, nameFor, friendlyFor,
     /* BEHIND-THE-SCENES CLIPS. Read once here rather than in the template, so
        a page and any band that ever shows them cannot disagree about which
@@ -2032,7 +2044,12 @@ export function buildDataset(overrides = {}) {
         if (!g || !c.src) return null;
         const an = g.assist && typeof g.assist === 'object' ? g.assist.num : g.assist;
         return {
-          n: Number(c.goal), src: c.src, scorer: nameFor(g.num),
+          /* The same rule as everywhere else: an own goal is one of the
+             club's goals and nobody's record. Latent today - no filed clip
+             points at one - and the caption would read "No. null" the day
+             one did, which is the fault the results page actually shipped. */
+          n: Number(c.goal), src: c.src,
+          scorer: (g.og || g.num == null) ? 'Own goal' : nameFor(g.num),
           assist: an != null && an !== '' ? nameFor(Number(an)) : '',
         };
       }).filter(Boolean);

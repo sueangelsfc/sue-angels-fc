@@ -92,12 +92,25 @@ function matchesPage(d, mode) {
   const scorersOf = (m) => {
     const tally = new Map();
     for (const g of m.detail?.goals || []) {
-      const n = nameFor(g.num);
+      /* AN OWN GOAL BELONGS TO NOBODY, and this line printed the word `null`
+         for one on the club's own results page: `nameFor(null)` returns
+         "No. null" and the surname reduction below takes the last word of
+         it, so the 8-0 against Celtic Swans read "Allen, Dunkley, Osunkoya
+         x3, null, Brumpton, Lloyd". The rule is the one `stats.mjs` and
+         `report.mjs` already keep - `g.og || g.num == null` is nobody's -
+         and this is the third copy of it, which is why the suite now asks
+         the question of every generated page rather than of this line.
+         IT IS NAMED, NOT DROPPED. Eight goals and seven names reads as a
+         scorer the club forgot to enter; "Own goal" accounts for the
+         scoreline and credits nobody, which is exactly what happened. */
+      const own = g.og || g.num == null;
+      const n = own ? 'Own goal' : nameFor(g.num);
       tally.set(n, (tally.get(n) || 0) + 1);
     }
     return [...tally.entries()].map(([n, c]) => {
-      const last = n.split(' ').slice(-1)[0];
-      return c > 1 ? `${last} ×${c}` : last;
+      /* Surnames, except the one entry that is not a person's name. */
+      const label = n === 'Own goal' ? n : n.split(' ').slice(-1)[0];
+      return c > 1 ? `${label} ×${c}` : label;
     });
   };
 

@@ -1192,6 +1192,44 @@ for (const f of shipped) {
       dirty.length === 0, `${dirty.length}: ${dirty.slice(0, 5).join(', ')}`);
   }
 
+  /* AND NOR DOES THE TEXT A READER ACTUALLY SEES. The check above reads
+     attributes, which is where the cover bug was, and the club's own results
+     page was meanwhile printing the literal word `null` in the scorer line of
+     an 8-0: "Allen, Dunkley, Osunkoya x3, null, Brumpton, Lloyd".
+
+     An own goal is stored as `{og: true, num: null}` and belongs to nobody, a
+     rule `stats.mjs` and `report.mjs` both keep - `nameFor(null)` returns
+     "No. null" and the surname reduction takes the last word of it. So the
+     defect was a third copy of one rule with one copy missing, which is the
+     fault this repository keeps having, and the answer is to stop asking it
+     of the line and start asking it of the OUTPUT.
+
+     Every generated page, every one of these words, in the text only: the
+     markup is stripped first, because `null` and `undefined` are perfectly
+     ordinary inside a script or a JSON-LD block and the question is what a
+     reader is shown. `NaN`, `Invalid Date` and `[object Object]` ride along
+     because they are the same kind of accident reaching the same place. */
+  {
+    const WORDS = [/\bundefined\b/, /\bNaN\b/, /\[object \w+\]/, /\bInvalid Date\b/, /\bnull\b/];
+    const leaked = [];
+    for (const [f, h] of pages) {
+      const text = h
+        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<!--[\s\S]*?-->/g, ' ')
+        .replace(/<[^>]+>/g, ' ');
+      for (const w of WORDS) {
+        const m = text.match(w);
+        if (!m) continue;
+        const i = text.indexOf(m[0]);
+        leaked.push(`${f}: ...${text.slice(Math.max(0, i - 44), i + m[0].length + 24).replace(/\s+/g, ' ').trim()}...`);
+        break;
+      }
+    }
+    check('no page prints undefined, null, NaN or [object Object] where a reader can read it',
+      leaked.length === 0, leaked.slice(0, 4).join(' | '));
+  }
+
   /* EVERY REPORT AND EVERY ARTICLE SHARES A CARD OF ITS OWN. All thirty-eight
      reports carried `og-match.jpg` and all five articles `og-news.jpg`, so a
      link to the Kew Antigua win and a link to the Brentford defeat looked
@@ -3548,7 +3586,21 @@ const BUDGET = {
      an existing player at all, and offering the archive's last-played date as
      a leaving date. `src/admin/lazy/30-squad.js` is budgeted as SOURCE below
      so an edit to the code shows up on its own, exactly as 95-home.js is. */
-  'control-squad.js': 10,
+  /* 10 -> 11 ON 10 DECEMBER, and the 614 gzipped bytes are an offer to adopt
+     a player the website publishes and this screen could not edit. The squad
+     lives in `player_photos`, an anonymous write is refused with 42501, so a
+     signing only an admin session can enter is carried in
+     src/data/player-additions.json - and until now the club's own Squad
+     screen could not see it: it read the live record, correctly answered
+     "Not at the club", and there was no button anywhere that turned the file
+     into a record somebody owns. Mennar Saleh signed on 9 December and was
+     in exactly that state.
+     It is the third copy of one device - Results adopts an awarded match,
+     News adopts an article - and the thing it does that neither of those has
+     to is write TWO records: the roster and the status row, because adding a
+     man to the roster alone publishes him as "Not at the club", which is the
+     bug the file itself exists downstream of. */
+  'control-squad.js': 11,
   'control-coaches.js': 4,
   'control-photos.js': 4,
   /* Takes a player's picture straight from the gallery: the club has already
@@ -3840,7 +3892,12 @@ for (const [f, kb] of Object.entries({
      by the one they had not.
 
      The emitted chunk is 9.9KB of its own ceiling, so nobody downloads this. */
-  'src/admin/lazy/30-squad.js': 20,
+  /* 20 -> 22 ON 10 DECEMBER. The emitted chunk moved 614 bytes for the
+     adoption banner; the source moved 1,600, and the difference is the
+     comment explaining why two records have to be written rather than one.
+     That is what measuring both is for: code growth and prose growth show up
+     apart, and this raise is mostly prose. */
+  'src/admin/lazy/30-squad.js': 22,
   'src/admin/lazy/10-match.js': 34,
 })) {
   const raw = fs.readFileSync(path.join(ROOT, f));
@@ -6208,9 +6265,42 @@ const heaviestBands = (h) => h.split('<section class="sec sec--').slice(1)
    WHAT THIS RAISE IS WORTH, PLAINLY: one match. The Haydons Park game on 13
    December breaches 174. At that point the honest options are the merge or
    deciding that raw DOM size on one profile is not a thing worth a gate, and
-   a fifth raise is not one of them. */
+   a fifth raise is not one of them.
+
+   174 -> 173 ON 10 DECEMBER: THE RAISE IS TAKEN BACK, because the job it was
+   standing in for is done. The merge was made, and two other things with it,
+   and the page is 171,221 of 177,152 with 5,931 bytes spare - more headroom
+   at the OLD ceiling than the raise ever gave at the new one, which is the
+   only honest reason to take a raise back rather than keep the slack.
+
+   What was spent, measured by rendering the heaviest profile each way:
+     - The shot map's two per-season pitches became one with a layer per tab,
+       the device the heat map beside it has always used. 1,667 raw bytes.
+     - The heat map's match rows and the last-time-out rows had a crest whose
+       `alt` named the club while the very next span printed it, so a screen
+       reader heard the opponent twice on 87 rows. `mute` is for exactly that.
+       2,070 raw bytes, and a defect rather than a trim.
+     - `.pf-form`'s six cells lost their class attributes, found by position
+       instead, which is the rule the league page's 399 result cells and the
+       heat map's match rows already follow. 3,218 raw bytes.
+
+   AND THE "TWENTY MATCHES" ABOVE WAS WRONG, which is worth more than the
+   bytes. It assumed a match costs about 90 raw bytes on this profile. It
+   costs 633, measured by building the dataset with the Bristol result taken
+   out and rendering the profile both ways. So the merge alone was worth two
+   and a half matches, not twenty, and the three changes together are worth
+   nine. A season is about twenty matches, so this page grows roughly 12.6KB
+   a season and a fixed raw ceiling on it will be breached again - in
+   February on these figures, not on Sunday.
+
+   SO THE QUESTION THE LINE ABOVE RAISED IS STILL OPEN and is still the
+   club's: whether raw DOM size on one profile is worth a gate at all, given
+   that the gzipped figure - what a reader actually downloads - is 23,710 of
+   24,576 and moved by 198 bytes for all of this. It is not answered here,
+   because answering it by quietly deleting the gate is the thing a ceiling
+   exists to prevent. */
 const GZ_CEIL = 24;
-const RAW_CEIL = 174;
+const RAW_CEIL = 173;
 for (const [f, h] of pages) {
   const raw = Buffer.byteLength(h) / 1024;
   const gz = zlib.gzipSync(Buffer.from(h), { level: 9 }).length / 1024;
@@ -10772,6 +10862,13 @@ check('outbound links are https and safely targeted', badOutbound.length === 0,
   }
 }
 
+/* Does any shipped page name this animation itself - inline, or in a <style>
+   block of its own? The boot screen does exactly that, and so may any future
+   band, so the "nothing uses it" half of the animation check has to ask the
+   markup as well as the sheet. */
+const pagesUseAnimation = (name) => [...pages.values()]
+  .some((h) => new RegExp(`animation(?:-name)?\\s*:[^;"'}]*\\b${name}\\b`).test(h));
+
 /* ---- Every custom property a page uses is defined by a sheet it loads -----
    The sibling of check 12d, and written after making its mistake.
 
@@ -10842,6 +10939,71 @@ check('outbound links are https and safely targeted', badOutbound.length === 0,
       `${missing.join(', ')} - used by ${links.join(' + ')} and declared by neither`);
   }
   check('the custom-property check ran over every page', checked >= 20, `${checked} pages`);
+
+  /* ---- AN ANIMATION HAS TO HAVE SOMETHING TO RUN, AND SOMETHING TO RUN ON
+     Two halves of one question, and the second is the one that bites.
+
+     A name with no `@keyframes` is an animation that silently does nothing -
+     the same failure shape as an undefined custom property above, which is
+     why it sits here.
+
+     AND A `@keyframes` NOTHING USES IS EITHER WASTE OR AN INVISIBLE ELEMENT.
+     Waste because every visitor to every page downloads `home.css`, which was
+     869 bytes from its ceiling while carrying eight of them. Invisible
+     because the commonest reveal keyframe is `to{opacity:1}` or
+     `to{stroke-dashoffset:0}`, and an element left in the state such an
+     animation was meant to resolve is drawn and cannot be seen: the shot
+     map's marks sat at nought opacity on every profile for weeks for exactly
+     that reason, waiting on a class their element could never be given.
+
+     ASKED OF THE SHIPPED SHEETS, so a name a minifier rewrote is the name
+     actually served. The shorthand is parsed by elimination - a token that
+     is not a time, a count, a keyword or a function is the name - because
+     `animation` takes its parts in any order and a positional reading would
+     miss `animation: 3s linear wsRun`. */
+  {
+    const WORDS = new Set(['none', 'infinite', 'normal', 'reverse', 'alternate',
+      'alternate-reverse', 'forwards', 'backwards', 'both', 'running', 'paused',
+      'linear', 'ease', 'ease-in', 'ease-out', 'ease-in-out', 'step-start',
+      'step-end', 'inherit', 'initial', 'unset', 'revert', 'revert-layer']);
+    let sheets = 0;
+    for (const f of fs.readdirSync(ROOT).filter((x) => x.endsWith('.css'))) {
+      const css = fs.readFileSync(path.join(ROOT, f), 'utf8');
+      const defined = new Set([...css.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]));
+      const used = new Set();
+      for (const m of css.matchAll(/animation(?:-name)?\s*:\s*([^;}]+)/g)) {
+        for (const part of m[1].replace(/!important/g, '').split(',')) {
+          for (const tok of part.trim().split(/\s+/)) {
+            /* A keyframes name is a custom identifier, so anything that is
+               not one - a time, a count, an operator out of a `calc()`, a
+               function - is not a name. Tested positively rather than by
+               listing what to skip: the first version skipped by pattern and
+               collected `*` and `+` out of `calc(var(--n) * .06s)`. */
+            if (!/^-?[A-Za-z_][\w-]*$/.test(tok) || WORDS.has(tok)) continue;
+            used.add(tok);
+          }
+        }
+      }
+      if (!defined.size && !used.size) continue;
+      sheets += 1;
+      const noKeyframes = [...used].filter((u) => !defined.has(u));
+      check(`${f}: every animation it names has a @keyframes`,
+        noKeyframes.length === 0, noKeyframes.join(', '));
+      /* `sa.css` and `control.css` are linked by pages whose markup can set
+         an animation inline, so the unused half is asked of the sheets whose
+         whole vocabulary is in the sheet. The boot screen is the named
+         exception and it is named rather than exempted by pattern: it carries
+         its own head style, which has to be inline to hold before first
+         paint, so `saBeat` is declared there and used there. */
+      const INLINE_OK = new Set(['saBeat']);
+      const unused = [...defined].filter((d) => !used.has(d) && !INLINE_OK.has(d)
+        && !pagesUseAnimation(d));
+      check(`${f}: every @keyframes it defines is used by something`,
+        unused.length === 0,
+        `${unused.join(', ')} - either bytes every visitor downloads, or an element stuck in the state it was meant to resolve`);
+    }
+    check('the animation check ran over the shipped sheets', sheets >= 3, `${sheets} sheets`);
+  }
 
   /* ---- AN <i> THAT CARRIES WORDS MUST SAY WHAT STYLE IT IS IN -------------
      This site uses `<i>` as a small styled label, never as emphasis - a
@@ -12627,6 +12789,35 @@ console.log(`\n${'='.repeat(66)}`);
       zoneCraft.length ? `${zoneCraft[0].q.name}, ${zoneCraft[0].list.length} areas` : 'nobody to craft on');
     const zoned = zoneCraft;
 
+    /* ONE PITCH, A LAYER PER TAB, SO A CHECK HAS TO READ ONE LAYER. The band
+       drew a full SVG per season tab until 10 December; it now draws one and
+       gives each tab a `<g data-season-scope>`, which is what the heat map
+       beside it has always done. Three checks here took the LAST `<svg>` as
+       "the career pitch" and now get the whole thing, every season's marks
+       included, so each one reported exactly double - Charlie Dunkley 24 goals
+       drawn against 12 marked. That is the suite catching a structural change
+       rather than a defect, which is what it is for, and the fix is to ask the
+       question of the layer it was always about.
+
+       SPLIT, NOT MATCHED. A layer holds nested `<g>` elements, so a non-greedy
+       regex to the next `</g>` stops inside the first mark; the layers are
+       siblings and the last thing in the SVG, so cutting at each layer's own
+       opening tag gives exactly one piece per tab.
+
+       Scope is a SPACE-SEPARATED LIST, which is not a detail: a man with one
+       season has a single layer scoped `"0 all"`, so a substring test for
+       `all` would also match a tab called `small` and an equality test would
+       miss his only layer. Same shape the season script's own matcher uses. */
+    const strikeLayers = (html) => {
+      const svg = (html.match(/<svg class="pf-strike__svg"[\s\S]*?<\/svg>/) || [])[0] || '';
+      return svg.split('<g data-season-scope="').slice(1).map((part) => ({
+        scope: ` ${part.slice(0, part.indexOf('"'))} `,
+        svg: part,
+      }));
+    };
+    const strikeCareer = (html) => (strikeLayers(html)
+      .find((l) => l.scope.includes(' all ')) || { svg: '' }).svg;
+
     const noMap = [];
     const miscount = [];
     const outside = [];
@@ -12639,8 +12830,7 @@ console.log(`\n${'='.repeat(66)}`);
       const sec = html.match(/<section class="sec pf-strike"[\s\S]*?<\/section>/);
       if (!sec) { noMap.push(q.name); continue; }
       /* The career layer is the last pitch, the one under All seasons. */
-      const svgs = [...sec[0].matchAll(/<svg class="pf-strike__svg"[\s\S]*?<\/svg>/g)].map((m) => m[0]);
-      const career = svgs[svgs.length - 1] || '';
+      const career = strikeCareer(sec[0]);
       /* THE WORDS ARE IN THE HIT LAYER NOW, not on the mark. The crest on
          hover has to paint above every mark, and SVG paints in document
          order with no z-index, so the badge and the `<title>` it comes with
@@ -12690,6 +12880,39 @@ console.log(`\n${'='.repeat(66)}`);
         if (!n || said !== n) shut.push(`${q.name}: says ${said}, holds ${n}`);
       }
     }
+    /* AND EVERY MARK IS INSIDE THE FRAME, WHICHEVER TAB IS OPEN. This is the
+       guarantee the shared pitch has to make and nothing asked it. One SVG is
+       one `viewBox` and there is no CSS property for one, so a tab can no
+       longer crop to its own marks: the frame is the DEEPEST season's, and if
+       it were ever the shallowest instead - or the span rounded the wrong way
+       - a mark would be drawn below the bottom edge and simply not be there.
+       Silent, and indistinguishable from a goal the club never recorded.
+       Read as geometry off the shipped SVG, against the viewBox the same SVG
+       declares, because a check that recomputed the span from the record
+       could only ever agree with the thing that wrote it. The probe is the
+       span taken as the minimum across tabs. */
+    /* ASKED OF EVERY SHIPPED PROFILE, not of the crafted pool: the frame is a
+       fact about each page's own SVG and the pool with recorded areas is five
+       men. The floor is a floor rather than a tally - a run finding FEWER
+       marks has lost some, which is the shape every weakened check in this
+       file has had. */
+    const offFrame = [];
+    let framed = 0;
+    for (const q of pool2) {
+      const f = path.join(ROOT, 'players', `${q.slug}.html`);
+      if (!fs.existsSync(f)) continue;
+      const svg = (fs.readFileSync(f, 'utf8')
+        .match(/<svg class="pf-strike__svg" viewBox="0 0 100 (\d+)"[\s\S]*?<\/svg>/) || []);
+      if (!svg[0]) continue;
+      const vh = Number(svg[1]);
+      for (const m of svg[0].matchAll(/<g class="pf-(?:sh|hit)[^"]*"[^>]*transform="translate\([-\d.]+ ([-\d.]+)\)"/g)) {
+        framed += 1;
+        const y = Number(m[1]);
+        if (!(y >= 0 && y <= vh)) offFrame.push(`${q.name}: a mark at y ${y} outside a ${vh} frame`);
+      }
+    }
+    check('every mark on the shared pitch is inside the frame it is drawn in',
+      offFrame.length === 0 && framed >= 200, offFrame.slice(0, 4).join(' | ') || `${framed} marks`);
     check('a goal whose area the club recorded is drawn on his pitch',
       noMap.length === 0, noMap.slice(0, 4).join(', '));
     check('and every one of them is drawn, none twice',
@@ -12768,8 +12991,7 @@ console.log(`\n${'='.repeat(66)}`);
       if (!fs.existsSync(f)) { marked.push(`${q.name}: no page`); continue; }
       const sec = (fs.readFileSync(f, 'utf8').match(/<section class="sec pf-strike"[\s\S]*?<\/section>/) || [])[0];
       if (!sec) { marked.push(`${q.name}: no pitch, ${pts.g.length + pts.a.length} marked`); continue; }
-      const svgs = [...sec.matchAll(/<svg class="pf-strike__svg"[\s\S]*?<\/svg>/g)].map((m) => m[0]);
-      const career = svgs[svgs.length - 1] || '';
+      const career = strikeCareer(sec);
       for (const kind of ['g', 'a']) {
         const drawn = [...career.matchAll(
           new RegExp(`<g class="pf-sh pf-sh--${kind}"[^>]*transform="translate\\(([\\d.]+) `, 'g'),
@@ -12935,7 +13157,10 @@ console.log(`\n${'='.repeat(66)}`);
       const f = path.join(ROOT, 'players', `${q.slug}.html`);
       if (!fs.existsSync(f)) continue;
       const page = fs.readFileSync(f, 'utf8');
-      for (const svg of page.match(/<svg class="pf-strike__svg"[\s\S]*?<\/svg>/g) || []) {
+      /* PER LAYER, because one tab is on screen at a time: a 25/26 mark
+         cannot cover a 26/27 one, and holding the two against each other
+         would shrink both targets for a collision no reader can have. */
+      for (const { svg } of strikeLayers(page)) {
         const hits = [...svg.matchAll(/<g class="pf-hit[^"]*" transform="translate\(([-\d.]+) ([-\d.]+)\)">\s*<circle class="pf-hit__t" r="([\d.]+)"/g)]
           .map((m) => ({ x: Number(m[1]), y: Number(m[2]), r: Number(m[3]) }));
         hitCount += hits.length;
@@ -13003,6 +13228,69 @@ console.log(`\n${'='.repeat(66)}`);
     const noZone = craft(null);
     check('an assist the club recorded no area for draws no mark',
       !/pf-sh--za/.test(noZone.html), '');
+
+    /* ======================================================================
+       THE SHARED FRAME IS THE DEEPEST TAB'S
+
+       The pitch became one SVG with a layer per tab on 10 December, which is
+       what took four per-season pitches down to one and gave the heaviest
+       profile 1,667 raw bytes back. One SVG is one `viewBox` and there is no
+       CSS property for one, so the frame cannot be cropped per tab any more:
+       it has to be the DEEPEST season's, because a frame cut to the
+       SHALLOWEST would draw the other season's marks below the bottom edge
+       and they would simply not be there - silent, and indistinguishable
+       from a goal the club never recorded.
+
+       EVERY MARKED POINT IN THE ARCHIVE IS IN 26/27 - ninety of them, and not
+       one in 25/26 - so no profile today has marks under two tabs, every
+       layer shares the span it would have cropped to anyway, and the check
+       over real data above passes with the rule written either way round.
+       Proved by taking the span as the minimum across tabs instead of the
+       maximum: all 6,107 checks still passed.
+
+       So it is crafted, by giving one of HIS OWN 25/26 goals an area at the
+       other end of the pitch and rendering the shipped template: the frame
+       has to grow to hold it, and every mark in both layers has to be inside
+       it. The probe is the minimum, which is what this is really about. */
+    const frameCraft = (() => {
+      const d4 = bdCS();
+      /* A man with marked points in 26/27 who also scored in 25/26. */
+      const spotted = new Set();
+      for (const m of (d4.matches || [])) {
+        for (const g of (m.detail || {}).goals || []) {
+          if (g.spot && typeof g.spot === 'object' && g.num != null) spotted.add(Number(g.num));
+        }
+      }
+      for (const m of (d4.matches || [])) {
+        if (m.friendly || !m.played || m.season === d4.latestSeason) continue;
+        for (const g of (m.detail || {}).goals || []) {
+          if (g.num == null || !spotted.has(Number(g.num))) continue;
+          /* `outside` is the deepest area the vocabulary has, so the frame
+             must reach further than any marked point near the goal does. */
+          g.zone = 'outside';
+          delete g.spot;
+          const who = (d4.playersCompetitive || d4.players || [])
+            .find((q) => Number(q.num) === Number(g.num));
+          if (!who) continue;
+          return { html: String(playerPage(who, d4).body || ''), who, season: m.season };
+        }
+      }
+      return null;
+    })();
+    check('a man with marks in two seasons can be constructed, so the frame rule can be asked',
+      !!frameCraft, frameCraft ? `${frameCraft.who.name}, ${frameCraft.season} area added` : 'nobody to craft on');
+    if (frameCraft) {
+      const svg = (frameCraft.html.match(/<svg class="pf-strike__svg" viewBox="0 0 100 (\d+)"[\s\S]*?<\/svg>/) || []);
+      const vh = Number(svg[1]);
+      const layers = (svg[0] || '').split('<g data-season-scope="').slice(1);
+      const deepest = Math.max(0, ...[...(svg[0] || '').matchAll(
+        /<g class="pf-sh[^"]*"[^>]*transform="translate\([-\d.]+ ([-\d.]+)\)"/g,
+      )].map((m) => Number(m[1])));
+      check('the crafted profile really does draw a layer for each of the two seasons',
+        layers.length >= 2, `${layers.length} layers`);
+      check('and the shared frame reaches the deepest mark of either of them',
+        deepest > 0 && vh >= deepest, `frame ${vh}, deepest mark ${deepest.toFixed(1)}`);
+    }
 
     /* ======================================================================
        AND EVERY WORD ABOVE THE PITCH ANSWERS THE SWITCH

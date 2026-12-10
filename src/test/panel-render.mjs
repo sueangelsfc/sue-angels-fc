@@ -1319,6 +1319,133 @@ export async function panelChecks() {
   }
 
   /* ==========================================================================
+     ADOPTING A PLAYER THE SITE PUBLISHES FROM CODE
+
+     src/data/player-additions.json puts a signing on the website that nobody
+     can edit: an anonymous write to `player_photos` is refused with 42501.
+     The club IS signed in on this screen, so their session writes what the
+     key cannot - and until 10 December there was no button anywhere that did
+     it. The screen read the live record, correctly answered "Not at the
+     club", and the gap read as the panel being wrong about a real player.
+
+     ASKED BY RENDERING AND CLICKING, never by grepping, because the fault
+     this panel keeps having is a correct mechanism attached to nothing: one
+     player dropdown of nine was the only filtered one, the field hints
+     attached to nothing for weeks, and every point the club marked on a
+     pitch was thrown away on save. Each had a check beside it asserting the
+     mechanism existed. */
+  {
+    const seedAdds = JSON.parse(
+      fs.readFileSync(path.join(ROOT, 'control-seed.js'), 'utf8')
+        .replace(/^window\.SA_SEED=/, '').trim().replace(/;$/, '')
+    ).playerAdditions || [];
+    check('the build seeds the panel the players it is publishing from code',
+      Array.isArray(seedAdds), 'SEED.playerAdditions must exist, even empty');
+    /* THE REAL FILE IS THE SUBJECT WHERE IT HAS AN ENTRY, and crafted where
+       it does not: an empty file is the resting state and a check that
+       retires itself on it would go quiet on the day it matters. */
+    const ADD = seedAdds.length ? seedAdds[0]
+      : { num: 197, first: 'Crafted', last: 'Signing', position: 'Winger', season: '26/27', from: '2026-12-09' };
+    const withRoster = (players) => {
+      const ph = (rows.player_photos || []).slice();
+      const at = ph.findIndex((r) => r.key === 'roster:s2627');
+      const was = at > -1 ? ((ph[at].data || {}).players || []) : [];
+      const row = {
+        key: 'roster:s2627',
+        data: { ...(at > -1 ? ph[at].data : {}), players: [...was, ...players] },
+      };
+      if (at > -1) ph[at] = row; else ph.push(row);
+      return { ...rows, player_photos: ph };
+    };
+    const whole = `${ADD.first} ${ADD.last}`;
+    /* The seed is patched through the transform hook the awaiting-result
+       checks already use, rather than by a boot option of its own: the
+       crafted negatives need a list the shipped file does not hold, and
+       editing the shipped seed on the way in is how every other crafted
+       state here is built. */
+    const patchAdds = (list) => (src, file) => (file === 'control-seed.js'
+      ? `${src};window.SA_SEED.playerAdditions=${JSON.stringify(list)};`
+      : src);
+
+    const offerCtx = PR.boot({ rows: seedAdds.length ? rows : withRoster([]), transform: patchAdds([ADD]) });
+    const offer = await PR.openPanel(offerCtx, 'squad');
+    const oText = offer.body.textContent.replace(/\s+/g, ' ');
+    const btn = offer.body.querySelector('[data-import-players]');
+    check('a player the site publishes from code is offered for import',
+      /not in the database yet/.test(oText) && oText.includes(whole) && !!btn,
+      oText.slice(0, 200));
+
+    /* BOTH RECORDS, and this is the half that matters. Writing the roster
+       alone publishes him as "Not at the club" - `statusIn` finds no entry
+       for the season and `wasHere` finds no team sheet - which is the exact
+       state the file exists downstream of, so an import that wrote one
+       record would have reproduced the bug it is meant to end. */
+    if (btn) {
+      offerCtx.store.writes.length = 0;
+      btn.click();
+      for (let i = 0; i < 120; i += 1) await Promise.resolve();
+      await PR.settle(offerCtx);
+      const w = offerCtx.store.writes.filter((x) => x.op === 'upsert' && x.t === 'player_photos');
+      const roster = w.filter((x) => x.k === 'roster:s2627').pop();
+      const stat = w.filter((x) => x.k === 'roster:status').pop();
+      check('importing writes him into the squad record',
+        !!roster && ((roster.d || {}).players || [])
+          .some((x) => `${x.first} ${x.last}` === whole),
+        roster ? `${((roster.d || {}).players || []).length} players` : 'no roster write');
+      /* The roster has no notion of a season or a signing date, so neither
+         rides in that record: both go into the status row, which is where
+         `signedOn()` reads the date from. */
+      check('and writes the status row, so he is at the club rather than absent',
+        !!stat && !!(((stat.d || {}).status || {})[String(ADD.num)] || {})[ADD.season],
+        stat ? JSON.stringify((stat.d || {}).status || {}).slice(0, 160) : 'no status write');
+      check('and the status row carries the day he signed',
+        !!stat && JSON.stringify((stat.d || {}).status || {}).includes(ADD.from),
+        stat ? 'date missing' : 'no status write');
+      /* The roster record must not carry the two fields that belong to the
+         status row, or the site would read a season off a squad entry. */
+      const mine = roster && ((roster.d || {}).players || [])
+        .filter((x) => `${x.first} ${x.last}` === whole)[0];
+      check('the squad entry carries no season and no signing date of its own',
+        !!mine && !('season' in mine) && !('from' in mine),
+        mine ? JSON.stringify(mine) : 'not written');
+    }
+
+    /* AND THE OFFER GOES AWAY once the club owns him. On the NAME, step for
+       step with playerIdentity() in dataset.mjs, because that is what the
+       file retires itself on: matched on the number instead, a man saved
+       under a different shirt would be offered for ever. */
+    const ownCtx = PR.boot({
+      rows: withRoster([{ num: 901, first: ADD.first, last: ADD.last, position: 'Winger' }]),
+      transform: patchAdds([ADD]),
+    });
+    const own = await PR.openPanel(ownCtx, 'squad');
+    check('once the club has saved him the offer disappears, whatever shirt he was given',
+      !/not in the database yet/.test(own.body.textContent)
+        && !own.body.querySelector('[data-import-players]'),
+      own.body.textContent.replace(/\s+/g, ' ').slice(0, 160));
+
+    /* AND A NUMBER THAT IS SOMEBODY ELSE'S IS NEVER ADOPTED. The roster
+       merges BY NUMBER, so importing then would RENAME a real player rather
+       than add anybody - silent, and it falsifies somebody who is actually
+       at the club. The guard the file already has on the site's side. */
+    const takenCtx = PR.boot({
+      rows: withRoster([{ num: ADD.num, first: 'Somebody', last: 'Else', position: 'Defender' }]),
+      transform: patchAdds([ADD]),
+    });
+    const taken = await PR.openPanel(takenCtx, 'squad');
+    check('a number the club has since given to somebody else is not offered',
+      !taken.body.querySelector('[data-import-players]'),
+      taken.body.textContent.replace(/\s+/g, ' ').slice(0, 160));
+
+    /* An empty list is the resting state and the screen must look normal. */
+    const noneCtx = PR.boot({ rows, transform: patchAdds([]) });
+    const none = await PR.openPanel(noneCtx, 'squad');
+    check('with nothing to adopt the squad screen draws normally',
+      !/not in the database yet/.test(none.body.textContent) && none.html.length > 200,
+      `${none.html.length} bytes`);
+  }
+
+  /* ==========================================================================
      SQUAD AND STAFF
 
      Two things a club expects of a squad list and this screen did neither.
@@ -3015,6 +3142,114 @@ export async function panelProbes() {
       cond: typeof csv === 'function' && /^"?=/.test(line),
       detail: line.slice(0, 80) || 'CPU.csv was not reachable',
     });
+  }
+
+  /* PROBES: THE PLAYER THE SITE PUBLISHES AND THE PANEL CAN NOW ADOPT.
+
+     Four, because the import has four separate ways to be quietly useless:
+     no banner at all, a banner that never goes away, a banner that renames a
+     real player, and an import that writes the roster and not the status -
+     which is the one that reproduces the very bug the file exists downstream
+     of, because a man in the roster with no status publishes as "Not at the
+     club". Each probe is aimed at the SHIPPED chunk. */
+  {
+    const addOne = [{ num: 197, first: 'Crafted', last: 'Signing', position: 'Winger', season: '26/27', from: '2026-12-09' }];
+    const seedAs = (list) => (src, file) => (file === 'control-seed.js'
+      ? `${src};window.SA_SEED.playerAdditions=${JSON.stringify(list)};`
+      : src);
+    const both = (a, b) => (src, file) => b(a(src, file), file);
+    const rosterWith = (players) => {
+      const ph = (rows.player_photos || []).slice();
+      const at = ph.findIndex((r) => r.key === 'roster:s2627');
+      const was = at > -1 ? ((ph[at].data || {}).players || []) : [];
+      const row = { key: 'roster:s2627', data: { ...(at > -1 ? ph[at].data : {}), players: [...was, ...players] } };
+      if (at > -1) ph[at] = row; else ph.push(row);
+      return { ...rows, player_photos: ph };
+    };
+
+    /* 1. No seeded list: the offer must not appear. A banner reading its own
+          hard-coded list would pass every check above. */
+    {
+      const ctx = PR.boot({ rows, transform: seedAs([]) });
+      const r = await PR.openPanel(ctx, 'squad');
+      results.push({
+        name: 'probe: with nothing seeded no player is offered for import',
+        cond: !r.body.querySelector('[data-import-players]'),
+        detail: 'an import was offered with an empty list',
+      });
+    }
+
+    /* 2. Identity matched on the NUMBER instead of the name: a man the club
+          has saved under a different shirt is then offered for ever, which
+          is the fault the file's own retirement rule avoids.
+
+          AIMED AT THE SHAPE, with every identifier captured, because `ident`
+          and its parameter are names the minifier owns - and the obvious
+          probe (swap `.first` for `.num` inside the identity itself) is a
+          NO-OP here, which is worth recording: the rule strips everything
+          that is not a letter, so "901 signing" and "197 signing" both
+          reduce to "signing" and the offer goes away exactly as before. A
+          probe that changes the shipped bytes and not the behaviour reports
+          a check as weak when the check is fine. So this rekeys the map of
+          who has already been saved, which is where the name is actually
+          used as the key. */
+    {
+      const ctx = PR.boot({
+        rows: rosterWith([{ num: 901, first: 'Crafted', last: 'Signing', position: 'Winger' }]),
+        transform: both(seedAs(addOne), (src, file) => (file === 'control-squad.js'
+          ? bust(src, /(\w+)\[(\w+)\((\w+)\)\]=1,(\w+)\[String\(\3\.num\)\]=\2\(\3\)/,
+            '$1[String($3.num)]=1,$4[String($3.num)]=$2($3)')
+          : src)),
+      });
+      const r = await PR.openPanel(ctx, 'squad');
+      results.push({
+        name: 'probe: matching a signing on his shirt number rather than his name keeps the offer up',
+        cond: !!r.body.querySelector('[data-import-players]'),
+        detail: 'the offer went away anyway, so the identity rule is not what hides it',
+      });
+    }
+
+    /* 3. The number guard removed: the offer appears for a shirt that is now
+          somebody else's, which an import would RENAME. */
+    {
+      const ctx = PR.boot({
+        rows: rosterWith([{ num: 197, first: 'Somebody', last: 'Else', position: 'Defender' }]),
+        transform: both(seedAs(addOne), (src, file) => (file === 'control-squad.js'
+          ? bust(src, /&&\(!\w+\[String\(\w+\.num\)\]\|\|\w+\[String\(\w+\.num\)\]===\w+\)/, '')
+          : src)),
+      });
+      const r = await PR.openPanel(ctx, 'squad');
+      results.push({
+        name: 'probe: removing the shirt-number guard offers a number that is somebody else\u2019s',
+        cond: !!r.body.querySelector('[data-import-players]'),
+        detail: 'still not offered, so the guard is not what withholds it',
+      });
+    }
+
+    /* 4. The status write removed: the import then writes one record and the
+          club's own screen reports the man it just saved as absent. */
+    {
+      const ctx = PR.boot({
+        rows: rosterWith([]),
+        transform: both(seedAs(addOne), (src, file) => (file === 'control-squad.js'
+          ? bust(src, /"roster:status",\{status:(\w+)\}/, '"roster:zz-nowhere",{status:$1}')
+          : src)),
+      });
+      const r = await PR.openPanel(ctx, 'squad');
+      const btn = r.body.querySelector('[data-import-players]');
+      if (btn) {
+        ctx.store.writes.length = 0;
+        btn.click();
+        for (let i = 0; i < 120; i += 1) await Promise.resolve();
+        await PR.settle(ctx);
+      }
+      const wrote = ctx.store.writes.filter((x) => x.op === 'upsert' && x.k === 'roster:status');
+      results.push({
+        name: 'probe: an import that writes no status row turns the status check red',
+        cond: !!btn && wrote.length === 0,
+        detail: btn ? `${wrote.length} status writes` : 'no import button to press',
+      });
+    }
   }
 
   return results;

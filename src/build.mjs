@@ -922,6 +922,15 @@ const adminSeed = {
      whole record, because adopting is one upsert of exactly this. Normally an
      empty list, which is the resting state and costs the seed nothing. */
   matchAdditions: d.addedMatches || [],
+  /* PLAYERS THE SITE PUBLISHES AND THE PANEL CANNOT EDIT, the same device and
+     the same reason: `player_photos` refuses an anonymous write, so a signing
+     only an admin session can enter is carried in
+     src/data/player-additions.json until it is entered - and the club IS
+     signed in on the Squad screen, so it offers to adopt them. Both halves of
+     each entry, because adding a man to the roster alone publishes him as
+     "Not at the club": the season and the signing date belong to the status
+     record, which is the second write. Normally an empty list. */
+  playerAdditions: d.addedPlayerEntries || [],
   /* How a goal was scored and how the chance was made, defined once in
      src/lib/football.mjs. The panel builds its dropdowns from this, so the
      words it offers and the words the website prints cannot drift apart. */

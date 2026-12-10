@@ -239,7 +239,17 @@
       el = document.createElement('div');
       el.id = 'sa-consent';
       el.className = 'consent';
-      el.setAttribute('role', 'dialog');
+      /* A LANDMARK, NOT A DIALOG. It was `role="dialog"` and it is not one:
+         it is a non-modal strip at the foot of the page, focus is never moved
+         into it and nothing is trapped, so a screen reader announces nothing
+         on arrival and the content sits outside every landmark - which is
+         what an accessibility engine reported, on all 108 pages. A dialog
+         nobody is sent to is a landmark pretending to be a dialog. As a named
+         region it appears in the landmarks rotor, which is the one way a
+         reader who cannot see it can go and find it. Same fault and the same
+         fix as the panel's sign-in screen, which was also content nothing
+         could jump to. Costs `sa.js` nothing: both words are six letters. */
+      el.setAttribute('role', 'region');
       el.setAttribute('aria-labelledby', 'sa-consent-h');
       el.innerHTML =
         '<div class="consent__main">'

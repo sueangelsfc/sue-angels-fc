@@ -659,7 +659,59 @@
           '</div>'
         : '';
 
+      /* A PLAYER THE SITE PUBLISHES AND THIS SCREEN CANNOT EDIT. The squad
+         lives in `player_photos` and an anonymous write is refused with
+         42501, so a signing only an admin session can enter is carried in
+         src/data/player-additions.json - and the club IS signed in here, so
+         their session writes what the anonymous key cannot. Same offer the
+         Results screen makes for an awarded match and the News screen for an
+         article, and the same reason: a man on the website that nobody can
+         edit is a record with no owner.
+         IDENTITY, STEP FOR STEP WITH playerIdentity() IN dataset.mjs, because
+         the file retires itself on the name and a panel that matched on
+         anything else would go on offering a man the club had already saved.
+         The build applies both of that function's guards before seeding, so
+         anything here is an entry that really is published and really is
+         missing; the only question left for the screen is whether the club
+         has saved him since the last publish. */
+      var ident = function (x) {
+        return (((x && x.first) || '') + ' ' + ((x && x.last) || '')).toLowerCase()
+          .replace(/[\u2018\u2019']/g, '').replace(/[^a-z]+/g, ' ').trim();
+      };
+      var savedWho = {};
+      var savedNum = {};
+      added.forEach(function (x) { savedWho[ident(x)] = 1; savedNum[String(x.num)] = ident(x); });
+      var unsaved = (SEED.playerAdditions || []).filter(function (a) {
+        var who = ident(a);
+        /* And never a number the club has since given to somebody else: the
+           roster merges BY NUMBER, so adopting one then would rename a real
+           player rather than add anybody. */
+        return !savedWho[who] && (!savedNum[String(a.num)] || savedNum[String(a.num)] === who);
+      });
+
       host.innerHTML =
+        (unsaved.length
+          ? sec({
+            warn: true,
+            title: unsaved.length === 1
+              ? 'A player is on the website and not in the database yet'
+              : unsaved.length + ' players are on the website and not in the database yet',
+            sub: 'The website already lists ' + (unsaved.length === 1 ? 'him' : 'them')
+              + ', from the site\u2019s own code, so ' + (unsaved.length === 1 ? 'he cannot' : 'they cannot')
+              + ' be edited here and a change needs a developer. Import and '
+              + (unsaved.length === 1 ? 'he becomes' : 'they become')
+              + ' an ordinary squad record you control, with a photograph, a bio and a status. '
+              + 'Nothing on the website changes when you do.',
+            actions: '<button class="btn btn--primary" data-import-players>Import '
+              + (unsaved.length === 1 ? 'the player' : esc(unsaved.length) + ' players') + '</button>',
+            body: '<ul class="cp-list">' + unsaved.map(function (a) {
+              return '<li><b>' + esc((a.first + ' ' + a.last).trim()) + '</b>'
+                + (a.position ? ' \u00b7 ' + esc(a.position) : '')
+                + (a.season ? ' \u00b7 in the squad for ' + esc(a.season) : '')
+                + (a.from ? ' \u00b7 signed ' + esc(U.fmtDate(a.from)) : '') + '</li>';
+            }).join('') + '</ul>',
+          })
+          : '') +
         sec({
           title: 'The squad',
           sub: seasonBar
@@ -957,6 +1009,48 @@
           return;
         }
 
+        if (e.target.matches('[data-import-players]')) {
+          if (!guard()) return;
+          e.target.disabled = true;
+          /* BOTH RECORDS, or the screen publishes the man it just saved as
+             "Not at the club": `statusIn` finds no entry for the season,
+             `wasHere` finds no team sheet, and absent is a real answer rather
+             than a missing one. The roster first, then the status, one write
+             after the other, and the screen only refreshes once both have
+             landed - a half-import reporting success would leave the club
+             looking at a banner that no longer matches what is stored.
+             A STATUS THE CLUB HAS ALREADY TYPED IS NEVER OVERWRITTEN, which
+             is the rule the file itself keeps on the site's side. */
+          var nextRoster = added.slice();
+          var nextStatus = status;
+          unsaved.forEach(function (a) {
+            var rec = {};
+            Object.keys(a).forEach(function (k) {
+              if (k !== 'season' && k !== 'from') rec[k] = a[k];
+            });
+            nextRoster = nextRoster.filter(function (x) {
+              return String(x.num) !== String(rec.num);
+            }).concat([rec]);
+            /* `absent` is the one answer nobody can type - it is derived,
+               never set - so it is exactly the test for "the club has said
+               nothing about him this season". */
+            if (a.season && statusIn(nextStatus, a.num, a.season) === 'absent') {
+              nextStatus = withStatus(nextStatus, a.num, a.season, 'active',
+                a.from ? { from: a.from } : null);
+            }
+          });
+          savePlayers(nextRoster)
+            .then(function () { return saveStatus(nextStatus); })
+            .then(function () {
+              toast('Imported. You can add a photograph and a bio here now.', 'success');
+              refresh('squad');
+            })
+            .catch(function (e2) {
+              e.target.disabled = false;
+              toast(e2.message || 'Could not import. Nothing on the website changed.', 'error');
+            });
+          return;
+        }
         if (e.target.matches('[data-add-player]')) { if (guard()) playerForm(); return; }
 
         var prow = e.target.closest('tr[data-num]');

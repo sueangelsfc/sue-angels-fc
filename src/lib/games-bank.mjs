@@ -1,5 +1,5 @@
 /* ==========================================================================
-   FIVE GAMES, COUNTED RATHER THAN TYPED
+   EIGHT GAMES, COUNTED RATHER THAN TYPED
 
    The same rule as `quiz-bank.mjs`, which this file is a sibling of rather
    than a copy: not one figure below is written down, and neither is a single
@@ -7,7 +7,7 @@
    page publishing it, and it is wrong from the following season with nobody
    to notice.
 
-   WHY FIVE GAMES AND NOT FIFTY MORE QUESTIONS. The quiz asks one shape of
+   WHY GAMES AND NOT FIFTY MORE QUIZ QUESTIONS. The quiz asks one shape of
    question - four options, one right - and that shape refuses whole classes
    of thing the record knows. It cannot ask anything whose answer ties,
    because three right answers would be marked wrong. It cannot ask for a
@@ -26,6 +26,18 @@
    - TWO TRUTHS AND A LIE is the only one with a MADE-UP number in it, and it
      is made by nudging a real one rather than invented, so the lie is always
      the same distance from the truth and is always explained afterwards.
+   - PUT THEM IN ORDER asks for a SEQUENCE rather than a choice, which no
+     four-option question can express: there are twenty-four orders of four
+     things and a reader who knows three of them still has to place the
+     fourth.
+   - WHO SCORED IT takes its wrong options off THE TEAM SHEET OF THAT MATCH,
+     so every name offered is a man who was actually on the pitch that
+     afternoon. That is the only place on the site where the distractors are
+     a fact about one match rather than about a ranking.
+   - ODD ONE OUT asks for the EXCEPTION, and the three that share the
+     property are the three nearest the line - the men on one goal, not the
+     men on thirty - because three strikers beside a centre half is a
+     question about positions rather than about the record.
 
    A TIE IS STILL NOT A QUESTION. Higher or lower refuses a level pair in the
    browser, guess the player refuses an option list containing two men with
@@ -43,7 +55,8 @@
    about every player's own key.
    ========================================================================== */
 
-import { fmtDate } from './stats.mjs';
+import { fmtDate, ordinal } from './stats.mjs';
+import { SITUATIONS } from './football.mjs';
 
 /* The squad record joined onto the derived figures. `d.players` is keyed by
    the storage number and carries no name, so every game here needs the join
@@ -90,7 +103,26 @@ const spread = (arr, want) => {
   return [...new Set(out)];
 };
 
-export const CAPS = { score: 20, close: 16, who: 12, lie: 8 };
+/* ROUND-ROBIN ACROSS THE FAMILIES, NEVER A SLICE OFF THE FRONT. Both the
+   ordering pool and the odd-one-out pool are built family by family - four
+   rankings then dates then margins; four player figures then the clubs - and
+   capping the flat list simply dropped whatever came last. Order came out as
+   fourteen rankings and no afternoons at all, and odd one out never once
+   asked about a club, which is a catalogue silently losing the half of itself
+   that was added for variety. One from each family in turn, so the cap thins
+   every family evenly instead of deleting the tail. */
+const roundRobin = (families, cap) => {
+  const out = [];
+  const max = Math.max(0, ...families.map((f) => f.length));
+  for (let i = 0; i < max && out.length < cap; i += 1) {
+    for (const f of families) {
+      if (f[i] && out.length < cap) out.push(f[i]);
+    }
+  }
+  return out;
+};
+
+export const CAPS = { score: 20, close: 16, who: 12, lie: 8, order: 14, goal: 16, odd: 12 };
 
 /* A STATEMENT THAT CANNOT OPEN A ROUND. The three are shuffled in the
    browser, so any of them may be read first and none may lean on the one
@@ -111,6 +143,9 @@ export function gamesBank(d) {
     close: closePool(d, players, comp, scoring, seasons),
     who: whoPool(d, players, scoring),
     lie: liePool(d, players, comp, scoring),
+    order: orderPool(players, comp, scoring),
+    goal: goalPool(d, scoring),
+    odd: oddPool(players, comp),
     seasons,
   };
 }
@@ -499,4 +534,320 @@ function liePool(d, players, comp, scoring) {
     });
   });
   return rounds;
+}
+
+/* ---- 6. PUT THEM IN ORDER ----------------------------------------------
+   A SEQUENCE, WHICH NO FOUR-OPTION QUESTION CAN ASK. There are twenty-four
+   orders of four things, so this needs no wrong options at all - the items
+   are four real men or four real afternoons and the question is the order
+   they go in. It is also the one game here where knowing three of the four
+   does not finish the round.
+
+   NOT ONE VALUE IN A ROUND MAY TIE. Two men level on goals have no order
+   between them, so a round holding a tie would mark a correct answer wrong -
+   the same rule higher or lower keeps for a level pair and the quiz keeps
+   for a shared lead, arriving here a third time. Every window below is
+   walked for strictly distinct figures and abandoned if it cannot find four.
+
+   AND NOT ONE LABEL EITHER. Ordering four matches by date prints each as
+   "Away to Brockwell Violets", and this club plays everybody twice, so two
+   items could carry one label and the reader would be asked to order two
+   things he cannot tell apart. A round whose labels are not unique is
+   dropped.
+
+   THE FIGURE IS NEVER ON THE ITEM. It is the answer, so it is on the
+   verdict and in the readable list and nowhere a reader can see it while
+   the round is open.
+   ========================================================================== */
+function orderPool(players, comp, scoring) {
+  const fam = { figures: [], dates: [], margins: [] };
+  let into = fam.figures;
+
+  /* Four with STRICTLY DISTINCT values, taken from `at` down a sorted list.
+     Walked rather than sliced, because a slice of four hits a tie almost
+     immediately on any figure most of a squad shares. */
+  const windowOf = (sorted, val, at, want = 4) => {
+    const out = [];
+    const seen = new Set();
+    for (let i = at; i < sorted.length && out.length < want; i += 1) {
+      const v = val(sorted[i]);
+      if (!Number.isFinite(v) || seen.has(v)) continue;
+      seen.add(v);
+      out.push(sorted[i]);
+    }
+    return out.length === want ? out : null;
+  };
+
+  const push = (r) => {
+    if (!r) return;
+    const labels = r.items.map((x) => x.n);
+    if (new Set(labels).size !== labels.length) return;
+    const vals = r.items.map((x) => x.v);
+    if (new Set(vals).size !== vals.length) return;
+    into.push(r);
+  };
+
+  /* A person's figure, biggest first. Three windows down each ranking, so a
+     game about the club is not three games about its top scorer. */
+  const byFig = [
+    { k: 'goals', q: 'Most goals first', unit: 'goals', one: 'goal' },
+    { k: 'starts', q: 'Most starts first', unit: 'starts', one: 'start' },
+    { k: 'assists', q: 'Most assists first', unit: 'assists', one: 'assist' },
+    { k: 'cleanSheets', q: 'Most clean sheets first', unit: 'clean sheets', one: 'clean sheet' },
+  ];
+  for (const m of byFig) {
+    const sorted = players.filter((p) => p[m.k] > 0).sort((a, b) => b[m.k] - a[m.k]);
+    for (const at of [0, 3, 6, 9]) {
+      const win = windowOf(sorted, (p) => p[m.k], at);
+      push(win && {
+        k: `${m.k}-${at}`,
+        q: `Put these four in order. ${m.q}.`,
+        unit: m.unit, one: m.one,
+        why: 'Career figures, league and cup, every season.',
+        items: win.map((p) => ({
+          n: p.name, v: p[m.k], href: p.slug ? `/players/${p.slug}.html` : '',
+        })),
+      });
+    }
+  }
+
+  /* Four afternoons, earliest first. The label says who and where and never
+     when, because when is the answer. */
+  into = fam.dates;
+  const dated = comp.filter((m) => /^\d{4}-\d{2}-\d{2}/.test(String(m.iso)));
+  for (const at of [0, 1, 2]) {
+    const picked = spread(dated, 12).filter((m, i) => i % 3 === at).slice(0, 4);
+    push(picked.length === 4 && {
+      k: `dates-${at}`,
+      q: 'Put these four matches in order. Earliest first.',
+      unit: '', one: '',
+      why: 'Every competitive match the club has played is on the results page.',
+      items: picked
+        .slice()
+        .sort((a, b) => String(a.iso).localeCompare(String(b.iso)))
+        .map((m) => ({
+          n: `${m.homeAway} to ${m.opponent}`,
+          v: Number(String(m.iso).slice(0, 10).replace(/-/g, '')),
+          shown: fmtDate(m.date),
+          href: `/matches/${m.slug || m.id}.html`,
+        })),
+    });
+  }
+
+  /* Four wins, biggest margin first. The margin rather than the scoreline,
+     because 6-1 and 5-0 are the same question asked twice otherwise. */
+  into = fam.margins;
+  const wins = scoring.filter((m) => m.outcome === 'W')
+    .map((m) => ({ m, marg: (m.ourGoals || 0) - (m.theirGoals || 0) }))
+    .sort((a, b) => b.marg - a.marg);
+  for (const at of [0, 2, 4]) {
+    const win = windowOf(wins, (x) => x.marg, at);
+    push(win && {
+      k: `margin-${at}`,
+      q: 'Put these four wins in order. Biggest margin first.',
+      unit: 'goals', one: 'goal',
+      why: 'The margin, not the scoreline.',
+      items: win.map((x) => ({
+        n: `${x.m.homeAway} to ${x.m.opponent}`,
+        v: x.marg,
+        shown: x.m.ourScoreline,
+        href: `/matches/${x.m.slug || x.m.id}.html`,
+      })),
+    });
+  }
+
+  return roundRobin([fam.figures, fam.dates, fam.margins], CAPS.order);
+}
+
+/* ---- 7. WHO SCORED IT? -------------------------------------------------
+   THE WRONG OPTIONS ARE THAT MATCH'S OWN TEAM SHEET. Every other game here
+   draws its distractors off a ranking - the men nearest him on starts, the
+   afternoons either side of this one - and this one draws them off the
+   fourteen men who were actually at the ground. So the round is a real
+   question about one afternoon rather than about the squad, and nobody is
+   offered as a scorer who was not there to score.
+
+   THE SCORER HAS TO BE ON IT TOO. Five of the archive's records credit a
+   goal to a man on no team sheet for that match, which is a broken record
+   the dashboard already counts; offering one here would be asking a question
+   whose answer the page itself says was not playing.
+
+   NOTHING IS INVENTED. Only 44 of the club's 184 recorded goals carry a
+   minute and only 47 carry what it was struck with, so the clue says what
+   the record holds and no more: which goal of the match it was, who it was
+   against, and the minute or the manner where there is one. A goal with
+   nothing but a scorer is still a fair question - it is the club's third of
+   the afternoon, and that is a fact.
+   ========================================================================== */
+function goalPool(d, scoring) {
+  const nameOf = new Map((d.squad || []).map((p) => [p.num, p.name]));
+  const slugOf = new Map((d.squad || []).map((p) => [p.num, p.slug]));
+  const keeper = new Set((d.squad || []).filter((p) => p.gk).map((p) => p.num));
+  const phrase = new Map(SITUATIONS.map((s) => [s.key, s.phrase]));
+  const SET = { corner: 'from a corner', freekick: 'from a free kick', throwin: 'from a throw in' };
+  const out = [];
+
+  for (const m of scoring) {
+    const det = m.detail || {};
+    const sheet = [...(det.starters || []), ...(det.bench || [])]
+      .map((x) => Number(x.num)).filter((n) => Number.isFinite(n));
+    if (sheet.length < 5) continue;
+    const goals = (det.goals || []).filter((g) => g && g.num);
+
+    goals.forEach((g, i) => {
+      const num = Number(g.num);
+      const who = nameOf.get(num);
+      if (!who || !sheet.includes(num)) return;
+
+      /* Spread across the sheet rather than taken off the front of it, or
+         every round in a match would offer the same three full backs.
+
+         AND THE GOALKEEPER IS NOT A CANDIDATE. He is on the sheet, so
+         offering him is honest, and it is also a wasted option: the first
+         round this game produced asked who scored on 14 minutes and offered
+         Luke Munns, which every reader strikes out for nothing. He is
+         offered only where the scorer is himself a keeper, which has never
+         happened and would otherwise leave the round with no distractors. */
+      const pool = sheet.filter((n) => n !== num && (keeper.has(num) || !keeper.has(n)));
+      const others = [...new Set(pool.map((n) => nameOf.get(n)).filter((x) => x && x !== who))];
+      /* ROTATED BY WHICH GOAL OF THE MATCH THIS IS, because a team sheet is
+         stored in one order and an even spread over it picks the same three
+         slots every time: Andrew Allen was a distractor in the first three
+         rounds the game produced, which reads as a list that has got stuck. */
+      const turned = others.slice(i % (others.length || 1)).concat(others.slice(0, i % (others.length || 1)));
+      const w = spread(turned, 3);
+      if (w.length < 3) return;
+
+      const how = g.penalty || g.type === 'pen' ? 'from the penalty spot'
+        : (g.situation && g.situation !== 'open' ? phrase.get(g.situation) : '')
+          || SET[g.setType] || '';
+      const min = String(g.minute == null ? '' : g.minute).trim();
+
+      out.push({
+        opp: m.opponent,
+        ha: m.homeAway,
+        date: fmtDate(m.date),
+        comp: m.competition || '',
+        nth: ordinal(i + 1),
+        how,
+        min: /^\d+$/.test(min) ? min : '',
+        a: who,
+        w,
+        href: `/matches/${m.slug || m.id}.html`,
+        player: slugOf.get(num) ? `/players/${slugOf.get(num)}.html` : '',
+      });
+    });
+  }
+
+  return spread(out, CAPS.goal);
+}
+
+/* ---- 8. ODD ONE OUT ----------------------------------------------------
+   THE EXCEPTION RATHER THAN THE ANSWER, which is a shape the quiz cannot
+   hold: three of its four options would be right.
+
+   THE THREE ARE THE ONES NEAREST THE LINE, and that is the whole of the
+   difficulty. Three men on thirty goals beside a centre half on none is a
+   question about where people stand on a pitch, answerable by anybody who
+   has never seen this club play; three men on one goal apiece beside a man
+   on none is a question about the record. Same device as guess the player's
+   nearest-neighbour options, for the same reason.
+
+   AND THE ODD MAN IS A MAN WHO PLAYS. Sorted by starts, so the exception is
+   somebody a reader has heard of rather than whoever came last in the list -
+   a round nobody can answer is not a hard round, it is a coin.
+   ========================================================================== */
+function oddPool(players, comp) {
+  const fam = [];
+
+  /* A GOALKEEPER WHO HAS NEVER SCORED IS NOT A FACT ABOUT THIS CLUB, and he
+     was the first name the rule produced: Luke Munns, offered as the odd one
+     out among three men on a goal apiece, which anybody rules out without
+     knowing a thing about the Angels. `outfield` is the slot's own pool for
+     the two dimensions where the position gives the answer away. */
+  const DIMS = [
+    { k: 'goals', outfield: true, unit: 'goals', one: 'goal',
+      q: 'Three of these four have scored for the club. Which one has not?',
+      not: 'has never scored' },
+    { k: 'assists', outfield: true, unit: 'assists', one: 'assist',
+      q: 'Three of these four have made an assist. Which one has not?',
+      not: 'has never been credited with one' },
+    { k: 'motm', unit: 'awards', one: 'award',
+      q: 'Three of these four have been Player of the Match. Which one has not?',
+      not: 'has never won it' },
+    { k: 'cleanSheets', unit: 'clean sheets', one: 'clean sheet',
+      q: 'Three of these four have been credited with a clean sheet. Which one has not?',
+      not: 'has never been credited with one' },
+  ];
+
+  /* THE SENTENCE IS COUNTED, NOT ASSERTED, and the first version was wrong
+     three times over. Each dimension carried a fixed phrase - "the other
+     three have one goal apiece" - and only the FIRST window down a ranking
+     is a window of ones: the third was 2, 3 and 3 under a sentence claiming
+     one each, and the clean-sheet pair was 2, 2 and 2 under the same. A
+     typed figure disagreeing with the page printing it, in a file whose
+     first paragraph says nothing is typed. */
+  const share = (vals, dim) => {
+    const lo = Math.min(...vals);
+    const hi = Math.max(...vals);
+    return lo === hi
+      ? `have ${lo} ${lo === 1 ? dim.one : dim.unit} apiece`
+      : `have between ${lo} and ${hi} ${dim.unit}`;
+  };
+
+  for (const dim of DIMS) {
+    /* Fewest first among those who have one, so the three that share the
+       property are the three hardest to tell from the man who does not. */
+    const near = players.filter((p) => p[dim.k] > 0 && !(dim.outfield && p.gk))
+      .sort((a, b) => a[dim.k] - b[dim.k] || b.starts - a.starts);
+    const none = players.filter((p) => !p[dim.k] && !(dim.outfield && p.gk))
+      .sort((a, b) => b.starts - a.starts);
+    const mine = [];
+    fam.push(mine);
+    for (let i = 0; i < 3; i += 1) {
+      const three = near.slice(i * 3, i * 3 + 3);
+      const odd = none[i];
+      if (three.length < 3 || !odd) continue;
+      if (new Set([odd.name, ...three.map((p) => p.name)]).size !== 4) continue;
+      mine.push({
+        k: `${dim.k}-${i}`,
+        q: dim.q,
+        a: odd.name,
+        w: three.map((p) => p.name),
+        why: `${odd.name} ${dim.not}. The other three ${share(three.map((p) => p[dim.k]), dim)}.`,
+        href: odd.slug ? `/players/${odd.slug}.html` : '',
+      });
+    }
+  }
+
+  /* A CLUB THE ANGELS HAVE NEVER BEATEN, against three they have beaten
+     once. Once rather than often, for the reason above: three clubs the
+     club has put four past is a round anybody wins. */
+  {
+    const rec = new Map();
+    for (const m of comp) {
+      const r = rec.get(m.opponent) || { p: 0, w: 0 };
+      r.p += 1;
+      if (m.outcome === 'W') r.w += 1;
+      rec.set(m.opponent, r);
+    }
+    const beatenOnce = [...rec].filter(([, r]) => r.w === 1).map(([k]) => k).sort();
+    const never = [...rec].filter(([, r]) => r.w === 0).map(([k]) => k).sort();
+    const mine = [];
+    fam.push(mine);
+    never.forEach((club, i) => {
+      const three = beatenOnce.slice(i * 3, i * 3 + 3);
+      if (three.length < 3) return;
+      mine.push({
+        k: `beaten-${i}`,
+        q: 'Three of these four clubs the Angels have beaten. Which one have they not?',
+        a: club,
+        w: three,
+        why: `The club has played ${club} and never won. The other three it has beaten once.`,
+        href: '/results.html',
+      });
+    });
+  }
+
+  return roundRobin(fam, CAPS.odd);
 }

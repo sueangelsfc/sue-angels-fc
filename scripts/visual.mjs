@@ -670,6 +670,57 @@ async function main() {
       byText(sec, A('[data-gm-o]', hit[0])[+hit[0].getAttribute('data-a')].textContent.trim());
     });
 
+    /* THE ROUND IS IDENTIFIED BY ITS OPTIONS AS WELL AS ITS QUESTION, for the
+       reason guess the player already is: four ordering rounds share the
+       sentence "Most goals first" and three odd-one-out rounds share "Three
+       of these four have scored for the club", so matching on the question
+       alone picks the wrong round and the drive answers with a name that is
+       not on the screen. Refused outright where two still match: a drive
+       that guesses which round it is in can pass by accident. */
+    const oneItem = (sec, qt, onScreen) => {
+      const hit = A('[data-gm-item]', sec).filter((x) => Q('.gm-q__h', x).textContent.trim() === qt
+        && A('[data-gm-o]', x).map((o) => o.textContent.trim()).sort().join('~') === onScreen);
+      return hit.length === 1 ? hit[0] : null;
+    };
+
+    run('order', 5, (sec) => {
+      const picks = A('[data-gm-rankpick]', sec);
+      const onScreen = picks.map((b) => Q('[data-gm-rank-t]', b).textContent.trim()).sort().join('~');
+      const li = oneItem(sec, Q('[data-gm-q]', sec).textContent.trim(), onScreen);
+      if (!li) { out.err.push('order: the items on screen match no single round in the list'); return; }
+      const rank = {};
+      A('[data-gm-o]', li).forEach((o) => { rank[o.textContent.trim()] = +o.getAttribute('data-rank'); });
+      /* Tapped in the order the answer goes in, which is the whole game: a
+         drive that tapped them in the order they are drawn would be marking
+         the shuffle rather than the ranking. */
+      for (let r = 0; r < picks.length; r += 1) {
+        const b = picks.filter((x) => rank[Q('[data-gm-rank-t]', x).textContent.trim()] === r)[0];
+        if (!b) { out.err.push('order: no item on screen claims place ' + r); return; }
+        b.click();
+      }
+      const lock = Q('[data-gm-lock]', sec);
+      if (lock.disabled) { out.err.push('order: four taps left the lock disabled'); return; }
+      lock.click();
+    });
+
+    run('goal', 8, (sec) => {
+      const meta = Q('[data-gm-meta]', sec).textContent;
+      const nth = Q('[data-gm-q]', sec).textContent.replace(/^Who scored the |\\?$/g, '');
+      const li = A('[data-gm-item]', sec).filter((x) => x.getAttribute('data-nth') === nth
+        && meta.indexOf(x.getAttribute('data-opp')) >= 0
+        && meta.indexOf(x.getAttribute('data-date')) >= 0)[0];
+      if (!li) { out.err.push('goal: the round names a goal the list does not hold'); return; }
+      byText(sec, A('[data-gm-o]', li)[+li.getAttribute('data-a')].textContent.trim());
+    });
+
+    run('odd', 6, (sec) => {
+      const onScreen = A('[data-gm-opt]', sec).filter((b) => !b.hidden)
+        .map((b) => Q('.gm-opt__t', b).textContent.trim()).sort().join('~');
+      const li = oneItem(sec, Q('[data-gm-q]', sec).textContent.trim(), onScreen);
+      if (!li) { out.err.push('odd: the names on screen match no single round in the list'); return; }
+      byText(sec, A('[data-gm-o]', li)[+li.getAttribute('data-a')].textContent.trim());
+    });
+
     run('lie', 5, (sec) => {
       const lies = A('[data-gm-item] [data-gm-o]', sec)
         .filter((x) => x.getAttribute('data-ok') === '0').map((x) => x.textContent.trim());
@@ -684,7 +735,7 @@ async function main() {
   if (!gm || !gm.played) fail('games.html', 'the games could not be driven at all');
   else {
     for (const e of gm.err.slice(0, 6)) fail('games.html', e);
-    if (gm.played.length !== 5) fail('games.html', `only ${gm.played.length} of the 5 games were played`);
+    if (gm.played.length !== 8) fail('games.html', `only ${gm.played.length} of the 8 games were played`);
     for (const g of gm.played) {
       if (g.right !== g.rounds) {
         fail('games.html', `${g.key}: ${g.right} of ${g.rounds} right answers were marked right`);

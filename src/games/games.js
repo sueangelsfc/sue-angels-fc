@@ -1,5 +1,5 @@
 /* ==========================================================================
-   THE FIVE GAMES, PLAYED
+   THE EIGHT GAMES, PLAYED
 
    Linked by /games.html and by nothing else, the way quiz.js is: `sa.js` has
    92 bytes left of its 24KB ceiling and a games player shipped to all 199
@@ -18,7 +18,7 @@
    leaves that game's list on the page.
 
    EACH GAME IS INDEPENDENT. One section that throws must not take the other
-   four down with it, so every `wire` call is in its own try.
+   seven down with it, so every `wire` call is in its own try.
    ========================================================================== */
 (function () {
   'use strict';
@@ -504,13 +504,204 @@
     paintOptions(btns, ['', '', ''], -1, null);
   }
 
-  var GAMES = { hilo: hilo, score: score, close: close, who: who, lie: lie };
+  /* ---- 6. PUT THEM IN ORDER -------------------------------------------
+     THE ONLY GAME HERE WITH A COMPOSED ANSWER, so it is the only one that
+     needs an undo: four taps is three more chances to mis-tap than any other
+     round on the page, and a sequence that cannot be unpicked is a round
+     thrown away by a thumb. Tapping a chosen item takes it out and the ones
+     after it shuffle down, which is what anybody expects of a list.
+
+     THE RANK READS "1st", NEVER "1". A bare numeral beside a player's name
+     is the one thing this site refuses to print anywhere - the number is a
+     storage key and the suite asks every page about every player's own -
+     and although this chip is written here rather than shipped, printing it
+     as an ordinal means the rule holds in the DOM as well as in the file. */
+  function order(sec) {
+    var items = A('[data-gm-item]', sec);
+    if (!items.length) return;
+    var picks = A('[data-gm-rankpick]', sec);
+    var lock = S('[data-gm-lock]', sec);
+    var cur = null;
+    var ORD = ['1st', '2nd', '3rd', '4th'];
+
+    function paint() {
+      picks.forEach(function (b, i) {
+        var at = cur.seq.indexOf(i);
+        b.disabled = cur.done;
+        b.className = 'gm-rank__i' + (at < 0 ? '' : ' is-set');
+        b.setAttribute('aria-pressed', String(at >= 0));
+        txt(S('[data-gm-rank-k]', b), at < 0 ? '' : ORD[at]);
+        txt(S('[data-gm-rank-t]', b), cur.labels[i]);
+        /* The mark stays empty until the round is locked. The chip above it
+           already says which place it is in, and saying it twice on one
+           button is the fault this site corrected on an interview printing
+           its own length three ways. */
+        txt(S('[data-gm-rank-m]', b), '');
+      });
+      lock.disabled = cur.seq.length !== picks.length;
+      lock.hidden = cur.done;
+    }
+
+    var ui = wire(sec, {
+      rounds: function () { return shuffle(items.slice()).slice(0, 5); },
+      startLine: function (n) { return n + ' rounds'; },
+      startNote: 'Tap them first to last. Tap one again to take it back out.',
+      draw: function (li) {
+        var os = A('[data-gm-o]', li);
+        var show = shuffle(os.map(function (x, i) { return i; }));
+        cur = {
+          li: li, seq: [], done: false,
+          labels: show.map(function (i) { return os[i].textContent.trim(); }),
+          /* The correct position travels on the item rather than being the
+             order they were shipped in, because they are shipped rotated. */
+          rank: show.map(function (i) { return Number(os[i].getAttribute('data-rank')); }),
+          href: show.map(function (i) { return os[i].getAttribute('data-href') || ''; })
+        };
+        txt(S('[data-gm-q]', sec), S('.gm-q__h', li).textContent.trim());
+        paint();
+      },
+      result: function (s, n) {
+        return {
+          head: s + ' of ' + n,
+          note: s === n ? 'Every order right. That is the record, not a guess.'
+            : s === 0 ? 'None of them in order. The figures are all on the stats page.'
+              : 'Four things in order is harder than it looks. ' + s + ' of ' + n + '.'
+        };
+      }
+    });
+    if (!ui) return;
+
+    picks.forEach(function (b, i) {
+      b.addEventListener('click', function () {
+        if (!cur || cur.done || ui.isAnswered()) return;
+        var at = cur.seq.indexOf(i);
+        if (at >= 0) cur.seq.splice(at, 1);
+        else if (cur.seq.length < picks.length) cur.seq.push(i);
+        paint();
+      });
+    });
+
+    lock.addEventListener('click', function () {
+      if (!cur || cur.done || ui.isAnswered()) return;
+      /* In place means the item the reader put Nth is the one whose own rank
+         is N. Reported whether the round was won or not, because "three of
+         the four landed" is the thing a reader wants to know and the score
+         only counts a clean sweep. */
+      var right = 0;
+      cur.seq.forEach(function (which, pos) { if (cur.rank[which] === pos) right += 1; });
+      var all = right === picks.length;
+      cur.done = true;
+      paint();
+      picks.forEach(function (b, i) {
+        var at = cur.seq.indexOf(i);
+        b.className = 'gm-rank__i ' + (cur.rank[i] === at ? 'is-right' : 'is-wrong');
+        txt(S('[data-gm-rank-m]', b), cur.rank[i] === at ? 'In place' : 'Should be ' + ORD[cur.rank[i]]);
+      });
+      ui.mark(all ? 1 : 0,
+        (all ? 'All four in order. ' : right + ' of 4 in place. ')
+          + cur.li.getAttribute('data-why'),
+        cur.href[cur.rank.indexOf(0)] || '');
+    });
+  }
+
+  /* ---- 7. WHO SCORED IT ----------------------------------------------- */
+  function goal(sec) {
+    var items = A('[data-gm-item]', sec);
+    if (items.length < 4) return;
+    var badge = S('[data-gm-badge]', sec);
+    var meta = S('[data-gm-meta]', sec);
+    var cur = null;
+    var btns = null;
+
+    var ui = wire(sec, {
+      rounds: function () { return shuffle(items.slice()).slice(0, 8); },
+      startLine: function (n) { return n + ' goals'; },
+      startNote: 'Four men, and all four were on the team sheet that day.',
+      draw: function (li) {
+        var opts = A('[data-gm-o]', li).map(function (x) { return x.textContent.trim(); });
+        var right = Number(li.getAttribute('data-a'));
+        var o = shuffle(opts.map(function (t, i) { return i; }));
+        cur = { li: li, labels: o.map(function (i) { return opts[i]; }), right: o.indexOf(right) };
+        txt(S('[data-gm-q]', sec), 'Who scored the ' + li.getAttribute('data-nth') + '?');
+        badge.innerHTML = '';
+        var img = S('.gm-q__b', li);
+        if (img) { var c = img.cloneNode(true); c.removeAttribute('loading'); badge.appendChild(c); }
+        var bits = [li.getAttribute('data-ha') + ' to ' + li.getAttribute('data-opp'),
+          li.getAttribute('data-date'), li.getAttribute('data-comp'),
+          li.getAttribute('data-min') ? li.getAttribute('data-min') + ' minutes' : '',
+          li.getAttribute('data-how')];
+        txt(meta, bits.filter(function (x) { return x; }).join(' · '));
+        paintOptions(btns, cur.labels, cur.right, null);
+      },
+      result: function (s, n) {
+        return {
+          head: s + ' of ' + n,
+          note: s === n ? 'Every one. You have been watching.'
+            : s >= n * 0.6 ? 'You know who finishes them.'
+              : 'Every goal is on its own match page, scorer and all.'
+        };
+      }
+    });
+    if (!ui) return;
+    btns = optionSet(sec, function (i, all) {
+      if (!cur || ui.isAnswered()) return;
+      paintOptions(all, cur.labels, cur.right, i);
+      var ok = i === cur.right;
+      ui.mark(ok, (ok ? 'Right. ' : 'No. ') + cur.labels[cur.right] + ' scored it.',
+        cur.li.getAttribute('data-href'));
+    });
+    paintOptions(btns, ['', '', '', ''], -1, null);
+  }
+
+  /* ---- 8. ODD ONE OUT -------------------------------------------------- */
+  function odd(sec) {
+    var items = A('[data-gm-item]', sec);
+    if (!items.length) return;
+    var cur = null;
+    var btns = null;
+
+    var ui = wire(sec, {
+      rounds: function () { return shuffle(items.slice()).slice(0, 6); },
+      startLine: function (n) { return n + ' rounds'; },
+      startNote: 'Three of the four share something. Find the one that does not.',
+      draw: function (li) {
+        var opts = A('[data-gm-o]', li).map(function (x) { return x.textContent.trim(); });
+        var right = Number(li.getAttribute('data-a'));
+        var o = shuffle(opts.map(function (t, i) { return i; }));
+        cur = { li: li, labels: o.map(function (i) { return opts[i]; }), right: o.indexOf(right) };
+        txt(S('[data-gm-q]', sec), S('.gm-q__h', li).textContent.trim());
+        paintOptions(btns, cur.labels, cur.right, null);
+      },
+      result: function (s, n) {
+        return {
+          head: s + ' of ' + n,
+          note: s === n ? 'Not one of them fooled you.'
+            : s === 0 ? 'None of them. They are only ever one figure apart.'
+              : 'The squad page carries every one of these figures.'
+        };
+      }
+    });
+    if (!ui) return;
+    btns = optionSet(sec, function (i, all) {
+      if (!cur || ui.isAnswered()) return;
+      paintOptions(all, cur.labels, cur.right, i);
+      var ok = i === cur.right;
+      ui.mark(ok, (ok ? 'Right. ' : 'No. ') + cur.li.getAttribute('data-why'),
+        cur.li.getAttribute('data-href'));
+    });
+    paintOptions(btns, ['', '', '', ''], -1, null);
+  }
+
+  var GAMES = {
+    hilo: hilo, score: score, close: close, who: who, lie: lie,
+    order: order, goal: goal, odd: odd
+  };
   A('[data-gm]').forEach(function (sec) {
     var fn = GAMES[sec.getAttribute('data-gm')];
     if (!fn) return;
-    /* One game that throws must not take the other four with it: the section
+    /* One game that throws must not take the other seven with it: the section
        that failed keeps its readable list, which is a complete page in
-       itself, and the other four still play. */
+       itself, and the other seven still play. */
     try { fn(sec); } catch (e) { /* the static list stays */ }
   });
 }());

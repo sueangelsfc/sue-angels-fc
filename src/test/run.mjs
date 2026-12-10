@@ -15398,7 +15398,7 @@ console.log(`  classes on an element no rule reaches, one page per family: ${orp
    ========================================================================== */
 {
   const { gamesBank, CAPS, LEANS } = await import(path.join(ROOT, 'src', 'lib', 'games-bank.mjs'));
-  const { ROUNDS } = await import(path.join(ROOT, 'src', 'templates', 'games.mjs'));
+  const { ROUNDS, GAME_NAMES } = await import(path.join(ROOT, 'src', 'templates', 'games.mjs'));
   const { buildDataset: buildG } = await import(path.join(ROOT, 'src', 'lib', 'dataset.mjs'));
   const dG = buildG();
   const bank = gamesBank(dG);
@@ -15411,9 +15411,9 @@ console.log(`  classes on an element no rule reaches, one page per family: ${orp
 
   /* ---- Every game is on the page, live shell and readable list --------- */
   {
-    const keys = ['hilo', 'score', 'close', 'who', 'lie'];
+    const keys = ['hilo', 'score', 'close', 'who', 'lie', 'order', 'goal', 'odd'];
     const missing = keys.filter((k) => !gh.includes(`data-gm="${k}"`));
-    check('all five games are on the page', missing.length === 0, missing.join(' '));
+    check('all eight games are on the page', missing.length === 0, missing.join(' '));
     /* THE READABLE LIST IS NOT OPTIONAL. It is the page a reader with no
        JavaScript gets AND, for higher or lower, the data the game is played
        from - so a game shipping a player and no list is a game that is
@@ -15423,6 +15423,23 @@ console.log(`  classes on an element no rule reaches, one page per family: ${orp
       && (gh.match(/data-gm-static/g) || []).length === keys.length);
     check('nothing on the page is hidden on html.js',
       !/\.is-games[^{]*\bhtml\.js|html\.js[^{]*\.gm__static/.test(gcss));
+
+    /* THE EIGHT ARE NAMED ONCE. `GAME_NAMES` is the jump menu, and
+       `make-stories.mjs` draws its story card off the same list - a card
+       posted to a story advertising a game the page does not carry is the
+       two-sources fault this repository keeps having, in the one place
+       nobody would ever check, because nothing on the site links a story. */
+    check('the named list is the list of games on the page',
+      GAME_NAMES.length === keys.length
+      && GAME_NAMES.every((g) => keys.includes(g.key)),
+      GAME_NAMES.map((g) => g.key).join(' '));
+    const unheaded = GAME_NAMES.filter((g) => !gh.includes(`>${g.name}<span class="volt">`)
+      || !gh.includes(`href="${g.hash}"`) || !gh.includes(`id="${g.hash.slice(1)}"`));
+    check('every named game is a heading, an anchor and a jump link on the page',
+      unheaded.length === 0, unheaded.map((g) => g.key).join(' '));
+    probe('a name the page does not carry would be caught',
+      [{ name: 'Guess the weather', hash: '#nowhere' }]
+        .filter((g) => !gh.includes(`>${g.name}<span class="volt">`)).length === 1);
   }
 
   /* ---- The pools are big enough to be worth a run ---------------------- */
@@ -15434,9 +15451,17 @@ console.log(`  classes on an element no rule reaches, one page per family: ${orp
     bank.who.length > ROUNDS.who, `${bank.who.length} v ${ROUNDS.who}`);
   check('two truths and a lie has at least one run in it',
     bank.lie.length >= ROUNDS.lie, `${bank.lie.length} v ${ROUNDS.lie}`);
+  check('put them in order has more rounds than one run asks',
+    bank.order.length > ROUNDS.order, `${bank.order.length} v ${ROUNDS.order}`);
+  check('who scored it has more goals than one run asks',
+    bank.goal.length > ROUNDS.goal, `${bank.goal.length} v ${ROUNDS.goal}`);
+  check('odd one out has more rounds than one run asks',
+    bank.odd.length > ROUNDS.odd, `${bank.odd.length} v ${ROUNDS.odd}`);
   check('no pool is bigger than its cap',
     bank.score.length <= CAPS.score && bank.close.length <= CAPS.close
-    && bank.who.length <= CAPS.who && bank.lie.length <= CAPS.lie);
+    && bank.who.length <= CAPS.who && bank.lie.length <= CAPS.lie
+    && bank.order.length <= CAPS.order && bank.goal.length <= CAPS.goal
+    && bank.odd.length <= CAPS.odd);
 
   /* ---- 1. Higher or lower ---------------------------------------------
      A metric nobody has a figure in is a question with one man in it, and
@@ -15561,6 +15586,199 @@ console.log(`  classes on an element no rule reaches, one page per family: ${orp
         .filter((r) => r.s.filter((x) => !x.ok).length !== 1).length === 1);
   }
 
+  /* ---- 6. Put them in order --------------------------------------------
+     A TIE HAS NO ORDER, so a round holding one would mark a correct answer
+     wrong - the rule higher or lower keeps for a level pair and the quiz
+     keeps for a shared lead, arriving a third time. And a round shipped IN
+     order is the answer printed on the readable page above the `<details>`
+     that is supposed to hold it, which four items make one round in four if
+     the rotation is allowed to be nought. */
+  {
+    const tied = bank.order.filter((r) => {
+      const v = r.items.map((x) => x.v);
+      return new Set(v).size !== v.length;
+    });
+    check('no ordering round holds two figures that are level',
+      tied.length === 0, tied.map((r) => r.k).join(' '));
+    const dupLabel = bank.order.filter((r) => {
+      const n = r.items.map((x) => x.n);
+      return new Set(n).size !== n.length;
+    });
+    /* ORDERING FOUR MATCHES BY DATE PRINTS EACH AS "Away to Brockwell
+       Violets", and this club plays everybody twice, so two items can carry
+       one label and the reader is asked to order two things he cannot tell
+       apart. */
+    check('no ordering round holds two items a reader cannot tell apart',
+      dupLabel.length === 0, dupLabel.map((r) => r.k).join(' '));
+    check('every ordering round has four items and its evidence',
+      bank.order.every((r) => r.items.length === 4 && r.q && r.why));
+    /* The correct order is descending on the figure, which is what the
+       question says, so an item's rank has to be its place in that order. */
+    const unsorted = bank.order.filter((r, i) => {
+      const v = r.items.map((x) => x.v);
+      const asc = v.slice().sort((a, b) => a - b);
+      const desc = v.slice().sort((a, b) => b - a);
+      return !(v.every((x, j) => x === asc[j]) || v.every((x, j) => x === desc[j]));
+    });
+    check('every ordering round is stored in its own correct order',
+      unsorted.length === 0, unsorted.map((r) => r.k).join(' '));
+
+    /* ---- Read off the shipped markup, not back through the bank -------- */
+    const osec = gh.slice(gh.indexOf('data-gm="order"'));
+    const oitems = (osec.slice(0, osec.indexOf('</section>'))
+      .match(/data-gm-item[\s\S]*?<\/ul>/g) || []);
+    check('every ordering round ships four items with a position on each',
+      oitems.length === bank.order.length
+      && oitems.every((x) => (x.match(/data-rank="\d"/g) || []).length === 4),
+      `${oitems.length} of ${bank.order.length}`);
+    const inOrder = oitems.filter((x) => (x.match(/data-rank="(\d)"/g) || [])
+      .map((m) => m.replace(/\D/g, '')).join('') === '0123');
+    check('not one ordering round ships in its own correct order',
+      inOrder.length === 0, `${inOrder.length} of ${oitems.length}`);
+
+    /* THE CATALOGUE MUST NOT QUIETLY LOSE THE HALF THAT WAS ADDED FOR
+       VARIETY. The pool is built family by family and was then capped with a
+       flat slice, so it came out as fourteen player rankings and not one
+       afternoon: the dates and the margins were computed, correct, and
+       dropped. */
+    const fams = new Set(bank.order.map((r) => r.k.replace(/-\d+$/, '')));
+    check('the ordering pool draws on afternoons as well as rankings',
+      fams.has('dates') && fams.has('margin'), [...fams].join(' '));
+    probe('an ordering round holding a tie would be caught',
+      [{ items: [{ v: 3 }, { v: 3 }, { v: 2 }, { v: 1 }] }]
+        .filter((r) => new Set(r.items.map((x) => x.v)).size !== r.items.length).length === 1);
+    probe('a round shipped in its correct order would be caught',
+      ['data-rank="0" data-rank="1" data-rank="2" data-rank="3"']
+        .filter((x) => (x.match(/data-rank="(\d)"/g) || [])
+          .map((m) => m.replace(/\D/g, '')).join('') === '0123').length === 1);
+  }
+
+  /* ---- 7. Who scored it ------------------------------------------------
+     THE PAGE MAKES A CLAIM IN WORDS - "every name offered was on the team
+     sheet that day" - so that is what is checked, against the records rather
+     than against the function that built the options. A distractor off the
+     sheet is a question offering a man who was not at the ground. */
+  {
+    const bySheet = new Map();
+    for (const m of (dG.competitive || []).filter((x) => x.played)) {
+      const det = m.detail || {};
+      bySheet.set(m.opponent + '|' + m.homeAway + '|' + (m.slug || m.id),
+        new Set([...(det.starters || []), ...(det.bench || [])].map((x) => Number(x.num))));
+    }
+    const nameOf = new Map((dG.squad || []).map((p) => [p.num, p.name]));
+    const sheetNames = (href) => {
+      for (const [k, nums] of bySheet) {
+        if (href.endsWith(`${k.split('|')[2]}.html`)) {
+          return new Set([...nums].map((n) => nameOf.get(n)).filter(Boolean));
+        }
+      }
+      return null;
+    };
+    const bad = bank.goal.filter((g) => new Set([g.a, ...g.w]).size !== 4);
+    check('every goal round offers four distinct men',
+      bad.length === 0, bad.map((g) => g.opp).slice(0, 3).join(' | '));
+    const offSheet = bank.goal.filter((g) => {
+      const s = sheetNames(g.href);
+      return !s || [g.a, ...g.w].some((n) => !s.has(n));
+    });
+    check('every name offered was on that match’s own team sheet',
+      offSheet.length === 0, offSheet.map((g) => `${g.opp} ${g.a}`).slice(0, 3).join(' | '));
+    /* A KEEPER IS A WASTED OPTION, which the first round this game produced
+       proved: who scored on 14 minutes, and Luke Munns among the four. */
+    const gks = new Set((dG.squad || []).filter((p) => p.gk).map((p) => p.name));
+    const keeperOffered = bank.goal.filter((g) => !gks.has(g.a) && g.w.some((n) => gks.has(n)));
+    check('no goalkeeper is offered as a candidate scorer',
+      keeperOffered.length === 0, keeperOffered.map((g) => g.opp).slice(0, 3).join(' | '));
+    check('every goal round links at its own match',
+      bank.goal.every((g) => /^\/matches\/[a-z0-9-]+\.html$/.test(g.href)));
+    /* NOTHING IS INVENTED. Only 44 of 184 recorded goals carry a minute, so
+       a round claiming one for a goal the record does not time would be the
+       game writing football that did not happen. */
+    const timed = new Set();
+    for (const m of (dG.competitive || []).filter((x) => x.played)) {
+      ((m.detail || {}).goals || []).forEach((g, i) => {
+        const min = String(g.minute == null ? '' : g.minute).trim();
+        if (/^\d+$/.test(min)) timed.add(`${m.slug || m.id}|${i}|${min}`);
+      });
+    }
+    const invented = bank.goal.filter((g) => g.min
+      && ![...timed].some((t) => g.href.includes(t.split('|')[0]) && t.endsWith(`|${g.min}`)));
+    check('no goal is given a minute the record does not hold',
+      invented.length === 0, invented.map((g) => `${g.opp} ${g.min}`).slice(0, 3).join(' | '));
+    probe('a name off the team sheet would be caught',
+      [{ a: 'Nobody At All', w: [], href: bank.goal[0].href }]
+        .filter((g) => {
+          const st = sheetNames(g.href);
+          return !st || [g.a, ...g.w].some((n) => !st.has(n));
+        }).length === 1);
+    probe('a goalkeeper among the options would be caught',
+      [{ a: 'Charlie Dunkley', w: [...gks][0] ? [[...gks][0]] : ['x'] }]
+        .filter((g) => !gks.has(g.a) && g.w.some((n) => gks.has(n))).length === 1);
+  }
+
+  /* ---- 8. Odd one out --------------------------------------------------
+     THE SENTENCE UNDER THE ANSWER IS A CLAIM ABOUT THREE FIGURES, and it
+     shipped as a fixed phrase per dimension - "the other three have one goal
+     apiece" - which is true of the FIRST window down a ranking and of no
+     other: the third was 2, 3 and 3, and the clean-sheet pair 2, 2 and 2,
+     each under a sentence saying one each. Read back off the `why` and
+     compared with the record. */
+  {
+    const { gamePlayers } = await import(path.join(ROOT, 'src', 'lib', 'games-bank.mjs'));
+    const byName = new Map(gamePlayers(dG).map((p) => [p.name, p]));
+    const DIM = { goals: 'goals', assists: 'assists', motm: 'motm', cleanSheets: 'cleanSheets' };
+
+    const bad = bank.odd.filter((r) => new Set([r.a, ...r.w]).size !== 4 || !r.q || !r.why);
+    check('every odd-one-out round has four distinct names and its evidence',
+      bad.length === 0, bank.odd.filter((r) => !r.why).map((r) => r.k).join(' '));
+
+    /* The exception really is one, checked against the record rather than
+       through the function that chose it. */
+    const wrong = [];
+    for (const r of bank.odd) {
+      const k = DIM[r.k.replace(/-\d+$/, '')];
+      if (!k) continue;
+      const odd = byName.get(r.a);
+      if (!odd || odd[k] !== 0) { wrong.push(`${r.k} odd=${odd ? odd[k] : '?'}`); continue; }
+      if (r.w.some((n) => !byName.get(n) || byName.get(n)[k] <= 0)) wrong.push(`${r.k} three`);
+    }
+    check('the odd man out really lacks what the other three have',
+      wrong.length === 0, wrong.slice(0, 3).join(' | '));
+
+    /* AND THE FIGURE IN THE SENTENCE IS THE FIGURE IN THE RECORD. */
+    const lied = [];
+    for (const r of bank.odd) {
+      const k = DIM[r.k.replace(/-\d+$/, '')];
+      if (!k) continue;
+      const v = r.w.map((n) => (byName.get(n) || {})[k]);
+      const lo = Math.min(...v);
+      const hi = Math.max(...v);
+      const said = lo === hi ? `have ${lo} ` : `have between ${lo} and ${hi} `;
+      if (!r.why.includes(said)) lied.push(`${r.k}: ${v.join(',')} v "${r.why}"`);
+    }
+    check('what the other three are said to have is what they have',
+      lied.length === 0, lied.slice(0, 2).join(' | '));
+
+    /* A GOALKEEPER WHO HAS NEVER SCORED IS NOT A FACT ABOUT THIS CLUB, and
+       he was the very first odd man the rule produced. */
+    const gks = new Set(gamePlayers(dG).filter((p) => p.gk).map((p) => p.name));
+    const freebie = bank.odd.filter((r) => /^(goals|assists)-/.test(r.k) && gks.has(r.a));
+    check('the odd man out is never the goalkeeper on goals or assists',
+      freebie.length === 0, freebie.map((r) => r.a).join(' '));
+
+    /* The clubs round is the one family that is not about a person, and a
+       flat cap dropped it entirely the first time. */
+    check('odd one out asks about clubs as well as about players',
+      bank.odd.some((r) => r.k.startsWith('beaten')),
+      bank.odd.map((r) => r.k).join(' '));
+    probe('a sentence claiming a figure the record does not hold would be caught',
+      ['The other three have 1 goal apiece.']
+        .filter((w) => !w.includes('have between 2 and 3 ')).length === 1);
+    probe('an odd man who has the property would be caught',
+      [{ a: 'Charlie Dunkley' }]
+        .filter((r) => (byName.get(r.a) || {}).goals !== 0).length === 1);
+  }
+
   /* ---- The script is this page's, and nobody else's -------------------- */
   {
     check('games.js is linked by games.html',
@@ -15583,7 +15801,8 @@ console.log(`  classes on an element no rule reaches, one page per family: ${orp
 
   /* ---- `[hidden]` loses to any class that sets a display ---------------- */
   {
-    const needs = ['.gm__live', '.gm__static', '.gm-card', '.gm-btn', '.gm-opt'];
+    const needs = ['.gm__live', '.gm__static', '.gm-card', '.gm-btn', '.gm-opt',
+      '.gm-rank'];
     const miss = needs.filter((c) => !gcss.includes(`${c}[hidden]`));
     check('every part the script hides has a rule that beats the user-agent one',
       miss.length === 0, miss.join(' '));

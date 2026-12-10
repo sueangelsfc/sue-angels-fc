@@ -257,7 +257,7 @@ const quizV = crypto.createHash('sha256').update(quizJs).digest('hex').slice(0, 
 write('quiz.js', quizJs);
 
 /* The games page's own script, for the same reason and on the same terms:
-   five games is more code than the quiz, not less, and none of it is wanted
+   eight games is more code than the quiz, not less, and none of it is wanted
    on the other 198 pages. */
 const gamesJs = minifyJs(fs.readFileSync(path.join(ROOT, 'src', 'games', 'games.js'), 'utf8'));
 const gamesV = crypto.createHash('sha256').update(gamesJs).digest('hex').slice(0, 8);
@@ -1817,8 +1817,8 @@ if (isLive('quiz.html')) {
 if (isLive('games.html')) {
   const gamesOut = games(d);
   write('games.html', page({
-    title: `Games: five of them, built from the record · ${CLUB.name}`,
-    description: `Higher or lower, guess the score, how close can you get, guess the player, two truths and a lie: five games counted out of the club's own match record.`,
+    title: `Games: eight of them, built from the record · ${CLUB.name}`,
+    description: `Higher or lower, guess the score, who scored it, odd one out and four more: eight games counted out of ${CLUB.name}'s own match record.`,
     path: '/games.html',
     body: gamesOut.body,
     bodyClass: gamesOut.bodyClass,

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   FIVE GAMES
+   EIGHT GAMES
 
    home.css vocabulary only: --fg, --ink-1/2/3, --volt, --volt-rgb,
    --volt-text, --text-on-brand, --text-on-brand-2, --display, --ui, --r,
@@ -18,7 +18,7 @@
 
    UNLIKE THE QUIZ, THESE DO MARK AS THEY GO, and the stylesheet has the
    rules to do it. That is a difference in the games rather than a relaxation
-   of the quiz's decision: three of the five are made entirely of the
+   of the quiz's decision: four of the eight are made entirely of the
    feedback, and a slider that will not tell you how close you were is a
    control with nothing on the other end of it.
 
@@ -66,6 +66,8 @@
 .gm-btn[hidden],
 .gm-play__ev[hidden],
 .gm-opt[hidden]{display: none;}
+.gm-rank[hidden],
+.gm-rank__i[hidden]{display: none;}
 
 .gm-card{border: 1px solid var(--line-d); border-radius: var(--r);
   background: rgba(var(--lift), 0.04); padding: clamp(18px, 3vw, 34px);}
@@ -210,6 +212,53 @@
 .gm-clues--live li:nth-child(n + 2){border-left-color: var(--line-d);
   color: var(--ink-3);}
 
+/* ---- 6. Put them in order ----------------------------------------------
+   TAP TO RANK, BECAUSE DRAGGING IS NOT AN ANSWER ON A PHONE. A drag needs a
+   pointer that can hold, a target that can be seen under a thumb and a
+   keyboard route that has to be written from nothing; four buttons carrying
+   an ordinal need none of those and work with a keyboard for free.
+
+   THE CHIP SAYS "1st", NOT "1". A bare numeral beside a player's name is the
+   one thing this site refuses to print, because the number is a storage key,
+   and the suite asks every page about every player's own. */
+.gm-rank{display: grid; gap: 10px; margin-bottom: clamp(16px, 2.4vw, 22px);}
+.gm-rank__i{display: grid; grid-template-columns: 42px 1fr auto; gap: 12px;
+  align-items: center; text-align: left; width: 100%;
+  padding: 14px 16px; border-radius: var(--r-sm);
+  border: 1px solid var(--line-d); background: rgba(var(--lift), 0.05);
+  color: var(--fg); font-family: var(--ui); font-size: 14.5px; cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease,
+    transform 0.18s var(--ease-out-quint);}
+.gm-rank__i:hover:not(:disabled){transform: translateY(-1px);
+  border-color: rgba(var(--volt-rgb), 0.5);}
+.gm-rank__i:focus-visible{outline: 2px solid var(--volt); outline-offset: 3px;}
+.gm-rank__i:disabled{cursor: default;}
+.gm-rank__k{display: grid; place-items: center; min-height: 26px;
+  border-radius: 6px; background: rgba(var(--lift), 0.12);
+  font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em;
+  color: var(--ink-2);}
+.gm-rank__t{font-weight: 600;}
+.gm-rank__m{font-family: var(--ui); font-size: 10px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2);
+  text-align: right;}
+.gm-rank__i.is-set{border-color: rgba(var(--volt-rgb), 0.55);
+  background: rgba(var(--volt-rgb), 0.08);}
+.gm-rank__i.is-set .gm-rank__k{background: var(--volt);
+  color: var(--text-on-brand);}
+.gm-rank__i.is-right{background: var(--volt); border-color: var(--volt);
+  color: var(--text-on-brand);}
+.gm-rank__i.is-right .gm-rank__k{background: rgba(0, 0, 0, 0.14);
+  color: var(--text-on-brand-2);}
+.gm-rank__i.is-right .gm-rank__m{color: var(--text-on-brand-2);}
+.gm-rank__i.is-wrong{border-color: var(--fg); border-width: 2px;
+  background: transparent;}
+
+/* The correct order, under Show the answer. An `<ol>` rather than numerals
+   in the text, so the position is the browser's marker and no figure of ours
+   is ever printed next to a name. */
+.gm-q__ord{margin: 10px 0 0; padding-left: 1.3em; display: grid; gap: 5px;
+  font-size: 14px; line-height: 1.55; color: var(--fg);}
+
 /* ---- The readable page ------------------------------------------------- */
 .gm__sh{font-family: var(--ui); font-size: 11px; font-weight: 700;
   letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2);
@@ -253,8 +302,8 @@
 .gm-tbl thead th:first-child{text-align: left;}
 
 @media (prefers-reduced-motion: reduce){
-  .gm-btn, .gm-opt, .gm-vs__p, .gm-menu__a{transition: none;}
-  .gm-btn:hover, .gm-opt:hover:not(:disabled),
+  .gm-btn, .gm-opt, .gm-vs__p, .gm-rank__i, .gm-menu__a{transition: none;}
+  .gm-btn:hover, .gm-opt:hover:not(:disabled), .gm-rank__i:hover:not(:disabled),
   .gm-vs__p:hover:not(:disabled){transform: none;}
 }
 

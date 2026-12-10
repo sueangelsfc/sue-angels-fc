@@ -21,6 +21,7 @@ import { buildDataset } from '../src/lib/dataset.mjs';
 import { oppBadgeSrc } from '../src/templates/home.mjs';
 import { quizBank, quizSeason } from '../src/lib/quiz-bank.mjs';
 import { gamesBank } from '../src/lib/games-bank.mjs';
+import { GAME_NAMES } from '../src/templates/games.mjs';
 
 const ROOT = process.cwd();
 const PROFILE = path.join(os.tmpdir(), 'sa-stories-profile');
@@ -187,20 +188,54 @@ function cardFor(key) {
      it is worth a tap than any adjective would. */
   if (key === 'games') {
     const g = gamesBank(d);
-    const items = [
-      ['Higher or lower', g.hilo.rows.length, 'players, and it never runs out'],
-      ['Guess the score', g.score.length, 'real afternoons'],
-      ['How close can you get', g.close.length, 'figures, on a slider'],
-      ['Guess the player', g.who.length, 'rounds, a clue at a time'],
-      ['Two truths and a lie', g.lie.length, 'rounds, one lie each'],
-    ].filter((x) => x[1] > 0);
+    const TAIL = {
+      hilo: ['players, and it never runs out', g.hilo.rows.length],
+      score: ['real afternoons', g.score.length],
+      close: ['figures, on a slider', g.close.length],
+      who: ['rounds, a clue at a time', g.who.length],
+      lie: ['rounds, one lie each', g.lie.length],
+      order: ['rounds, four things to rank', g.order.length],
+      goal: ['goals, four men who played', g.goal.length],
+      odd: ['rounds, find the exception', g.odd.length],
+    };
+    /* NAMED OFF THE PAGE'S OWN LIST, never typed here. A story advertising a
+       game the page does not carry is the two-sources fault this repository
+       keeps having, in the one place nobody would ever check. */
+    const items = GAME_NAMES.map((x) => [x.name, (TAIL[x.key] || [])[1] || 0, (TAIL[x.key] || [])[0] || ''])
+      .filter((x) => x[1] > 0 && x[2]);
     if (items.length < 3) return null;
     return {
       file: 'games.jpg',
       eyebrow: 'Games',
-      title: esc('Five games, built from the record.'),
+      title: esc(`${items.length === 8 ? 'Eight' : items.length} games, built from the record.`),
       asks: items.map(([t, n, tail]) => esc(`${t} \u2014 ${n} ${tail}`)),
       sub: esc('Not a figure typed in, and no wrong answer invented either. Nothing to sign in to.'),
+      foot: 'suesangelsfc.co.uk/games.html',
+      date: '',
+    };
+  }
+
+  /* THE GENERIC ONE, AND IT IS GENERIC ON PURPOSE. Every other card here is
+     about a thing that happened on a day - a result, an article, the table as
+     it stood - and goes stale the moment the next one does. This is an
+     invitation to a page, so it carries NO figure, NO season and NO count:
+     the club posts it on any quiet week of any season and it is still true,
+     and nothing on it has to be redrawn when a game's pool grows by a round.
+     `games.jpg` is the other half of the pair and keeps the counts, for the
+     week the club wants to say how much is in there.
+
+     IT NAMES THE GAMES AND NOTHING ELSE, because the ask is that a reader
+     opens the page and plays whichever one they fancy rather than being sent
+     at a particular game. The names come off `GAME_NAMES`, the same list the
+     page's own jump menu is built from. */
+  if (key === 'play') {
+    if (GAME_NAMES.length < 3) return null;
+    return {
+      file: 'play.jpg',
+      eyebrow: 'Play',
+      title: esc('Eight games. Take your pick.'),
+      asks: GAME_NAMES.map((x) => esc(x.name)),
+      sub: esc('All of them counted out of the club\u2019s own record, nothing typed in. Nothing to sign in to and no score kept. The club trivia quiz is on the same page.'),
       foot: 'suesangelsfc.co.uk/games.html',
       date: '',
     };
@@ -340,6 +375,14 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
   letter-spacing:-.04em;color:#FF7034}
 .ask span{font-family:Geist;font-size:42px;line-height:1.28;
   color:rgba(255,248,243,.92)}
+/* A LIST OF EIGHT IS NOT A LIST OF THREE SET LARGER. Those sizes are for a
+   card carrying three questions, and eight rows at them run off the bottom
+   of a 1920px frame - which nothing would say, because the card is drawn by
+   a screenshot and simply loses whatever fell past the edge. */
+.asks--many{gap:22px;margin-top:52px}
+.asks--many .ask{grid-template-columns:62px 1fr;gap:0 20px;align-items:center}
+.asks--many .ask b{font-size:40px}
+.asks--many .ask span{font-size:36px;line-height:1.2}
 .tr{display:grid;grid-template-columns:62px 76px 1fr 72px 88px 108px;
   align-items:center;gap:0 14px;padding:10px 18px;border-radius:14px;
   min-height:104px;font-family:Geist;font-size:36px;color:rgba(255,248,243,.86);
@@ -386,7 +429,7 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
         ${c.inside.length ? `<div class="sc"><i>Inside the issue</i>${c.inside.join('<br>')}</div>` : ''}
       </div>
       ${c.sub ? `<div class="venue">${c.sub}</div>` : ''}`
-    : c.hs == null ? `<div class="title">${c.title}</div><div class="rule"></div>${(c.asks || []).length ? `<div class="asks">${c.asks.map((q, i) => `<div class="ask"><b>${i + 1}</b><span>${q}</span></div>`).join('')}</div>` : ''}${(c.figs || []).length ? `<div class="figs">${c.figs.map((f) => `<div class="fig"><b>${f.v}</b><i>${f.k}</i></div>`).join('')}</div>` : ''}${c.asks && c.sub ? `<div class="venue">${c.sub}</div>` : ''}` : `
+    : c.hs == null ? `<div class="title">${c.title}</div><div class="rule"></div>${(c.asks || []).length ? `<div class="asks${c.asks.length > 5 ? ' asks--many' : ''}">${c.asks.map((q, i) => `<div class="ask"><b>${i + 1}</b><span>${q}</span></div>`).join('')}</div>` : ''}${(c.figs || []).length ? `<div class="figs">${c.figs.map((f) => `<div class="fig"><b>${f.v}</b><i>${f.k}</i></div>`).join('')}</div>` : ''}${c.asks && c.sub ? `<div class="venue">${c.sub}</div>` : ''}` : `
       <div class="score">
         <div class="side"><img class="badge" src="/${c.homeBadge}" alt=""><div class="club">${c.home}</div></div>
         <div class="nums">${c.hs}&ndash;${c.as}</div>

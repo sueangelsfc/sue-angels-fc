@@ -1,5 +1,5 @@
 /* ==========================================================================
-   FIVE GAMES
+   EIGHT GAMES
 
    `/games.html`. The pools are counted in `src/lib/games-bank.mjs`; this file
    is the page they are played on, and it follows the quiz's three structural
@@ -14,18 +14,27 @@
      question with its answer behind a `<details>`, readable in its own right.
    - AND THE STATIC LIST IS HIDDEN BY THE SCRIPT, never by `html.js`. That
      class says a browser runs JavaScript; it does not say THIS file arrived,
-     parsed and built five working games. A 404, a parse error or a throw
+     parsed and built eight working games. A 404, a parse error or a throw
      leaves the lot.
+
+   THE READABLE LIST MUST NOT BE THE ANSWER SHEET. Four options rotate so
+   the right one is not always first, and the ordering game ships its four
+   items ROTATED with the correct position on each as an attribute, because
+   printing them in order would put the answer on the screen above the
+   `<details>` that is supposed to hold it. The script reads those attributes
+   and shuffles again per visit.
 
    WHERE IT DIVERGES FROM THE QUIZ, AND WHY. The quiz marks nothing until the
    end, at the club's request, because being told the answer to question four
    spoils question four. That reasoning does not reach here and copying it
-   would break three of the five games outright: higher or lower with the
+   would break four of the eight games outright: higher or lower with the
    result withheld is two names and no game, "how close can you get" is a
    mechanic made entirely of the feedback, and guess the player scores by how
    few clues it took, which the reader has to see to play the next round
-   differently. Every game here answers immediately and says so on the way
-   in, so nobody arrives expecting the quiz's manners.
+   differently, and putting four things in order with no idea whether they
+   landed is a shape with nothing on the other end of it. Every game here
+   answers immediately and says so on the way in, so nobody arrives
+   expecting the quiz's manners.
 
    NOTHING IS KEPT. No sign-in, no score stored, no leaderboard. A stored
    result needs a table in the database and only an admin session can create
@@ -40,7 +49,23 @@ import { gamesBank } from '../lib/games-bank.mjs';
 
 /* How many rounds one run of each game is. Higher or lower has none: it runs
    until the reader is wrong, which is the only shape that game has. */
-export const ROUNDS = { score: 8, close: 6, who: 5, lie: 5 };
+export const ROUNDS = { score: 8, close: 6, who: 5, lie: 5, order: 5, goal: 8, odd: 6 };
+
+/* THE EIGHT, NAMED ONCE. The jump menu reads this, every section heading is
+   checked against it, and `make-stories.mjs` draws its story card off it - so
+   a card cannot advertise a game the page does not carry, and a game renamed
+   here is renamed everywhere. The list typed twice is the fault this
+   repository keeps having, and a story is the place nobody would check. */
+export const GAME_NAMES = [
+  { key: 'hilo', name: 'Higher or lower', hash: '#higher-or-lower' },
+  { key: 'score', name: 'Guess the score', hash: '#guess-the-score' },
+  { key: 'close', name: 'How close can you get', hash: '#how-close' },
+  { key: 'who', name: 'Guess the player', hash: '#guess-the-player' },
+  { key: 'lie', name: 'Two truths and a lie', hash: '#two-truths' },
+  { key: 'order', name: 'Put them in order', hash: '#in-order' },
+  { key: 'goal', name: 'Who scored it', hash: '#who-scored-it' },
+  { key: 'odd', name: 'Odd one out', hash: '#odd-one-out' },
+];
 
 const rail = (n, label) => `<div class="xrail" aria-hidden="true">
     <span class="xrail__n">${esc(String(n).padStart(2, '0'))}</span>
@@ -108,17 +133,11 @@ export function games(d) {
   const b = gamesBank(d);
 
   /* ---- 01 THE INVITATION ---------------------------------------------- */
-  const menu = [
-    ['Higher or lower', '#higher-or-lower'],
-    ['Guess the score', '#guess-the-score'],
-    ['How close can you get', '#how-close'],
-    ['Guess the player', '#guess-the-player'],
-    ['Two truths and a lie', '#two-truths'],
-  ];
+  const menu = GAME_NAMES.map((g) => [g.name, g.hash]);
   const hero = `<section class="sec gm-hero" aria-labelledby="gm-h">
       <div class="wrap">
         <p class="eyebrow"><i class="eyebrow__dash" aria-hidden="true"></i>Games</p>
-        <h1 class="gm-hero__title" id="gm-h">Five games, and the club's own
+        <h1 class="gm-hero__title" id="gm-h">Eight games, and the club's own
           <span class="volt">record behind every one.</span></h1>
         <p class="gm-hero__lede">Not a figure here was typed in, and neither was a single wrong
           answer: every question is counted out of ${esc(CLUB.name)}'s matches, and so is everything
@@ -305,13 +324,134 @@ export function games(d) {
           </ol>
         </div>`);
 
+
+  /* ---- 07 PUT THEM IN ORDER -------------------------------------------
+     THE ITEMS SHIP ROTATED, NOT IN ORDER, with the correct position on each
+     as `data-rank`. Shipping them in order would print the answer on the
+     readable page directly above the `<details>` holding it, and the
+     ordering game is the one game here where the items ARE the answer. The
+     `<ol>` under Show the answer carries the figures; the items themselves
+     never do, because the figure is what is being asked for. */
+  const orderItems = b.order.map((r, i) => {
+    /* NEVER A ROTATION OF NOUGHT. `i` would leave every fourth round shipped
+       in its correct order with the answer printed above the `<details>`
+       that holds it, and four items make that one round in four. */
+    const shown = rotate(r.items.map((x, j) => ({ ...x, rank: j })), (i % 3) + 1);
+    return `<li class="gm-q" data-gm-item data-unit="${attr(r.unit)}" data-one="${attr(r.one)}"
+              data-why="${attr(r.why)}">
+              <h4 class="gm-q__h">${esc(r.q)}</h4>
+              <ul class="gm-q__o" role="list">
+                ${shown.map((x) => `<li data-gm-o data-rank="${x.rank}"${x.href ? ` data-href="${attr(x.href)}"` : ''}>${esc(x.n)}</li>`).join('\n                ')}
+              </ul>
+              <details class="gm-q__d"><summary>Show the answer</summary>
+                <ol class="gm-q__ord" role="list">
+                ${r.items.map((x) => `<li>${esc(x.n)}, ${esc(x.shown || `${x.v} ${x.v === 1 ? r.one : r.unit}`)}</li>`).join('\n                ')}
+                </ol>
+                <p class="gm-q__a">${esc(r.why)}</p>
+              </details>
+            </li>`;
+  }).join('\n          ');
+
+  const order = sec(7, 'order', 'Put them in order', 'in-order',
+    `Four real things and twenty-four ways to arrange them, so there is nothing to invent and
+     knowing three of the four does not finish the round. Tap them first to last, then lock it in.
+     No two figures in a round are level, because two things level have no order between them.`,
+    `${shell('order', `<div class="gm-rank" data-gm-rank role="group" aria-labelledby="order-q">
+            ${[0, 1, 2, 3].map((i) => `<button class="gm-rank__i" type="button" data-gm-rankpick="${i}">
+              <span class="gm-rank__k" data-gm-rank-k></span>
+              <span class="gm-rank__t" data-gm-rank-t></span>
+              <span class="gm-rank__m" data-gm-rank-m></span>
+            </button>`).join('\n            ')}
+          </div>
+          <button class="gm-btn gm-btn--go" type="button" data-gm-lock disabled>Lock it in</button>`)}
+        <div class="gm__static" data-gm-static>
+          <h3 class="gm__sh">Every round, and every order</h3>
+          <ol class="gm-list" role="list">
+          ${orderItems}
+          </ol>
+        </div>`);
+
+  /* ---- 08 WHO SCORED IT -----------------------------------------------
+     The badge ships once in the readable list and the script clones it into
+     the card, exactly as guess the score does. The minute and the manner sit
+     in the heading's own sub-line rather than loose above the names, which is
+     what keeps a bare figure from ever standing next to a player's name - the
+     leak this site checks every page for. */
+  const goalItems = b.goal.map((g, i) => {
+    const o = rotate([g.a, ...g.w], i);
+    const bits = [g.date, g.comp, g.min ? `${g.min} minutes` : '', g.how].filter(Boolean);
+    return `<li class="gm-q" data-gm-item data-a="${o.indexOf(g.a)}"
+              data-opp="${attr(g.opp)}" data-ha="${attr(g.ha)}" data-date="${attr(g.date)}"
+              data-comp="${attr(g.comp)}" data-nth="${attr(g.nth)}" data-how="${attr(g.how)}"
+              data-min="${attr(g.min)}" data-href="${attr(g.href)}">
+              <p class="gm-q__badge">${oppBadge(g.opp, d.badges, 44, 44, 'gm-q__b')}</p>
+              <h4 class="gm-q__h">The ${esc(g.nth)} goal, ${esc(g.ha.toLowerCase())} to ${esc(g.opp)}<span class="gm-q__sub">${esc(bits.join(' · '))}</span></h4>
+              <ul class="gm-q__o" role="list">
+                ${o.map((x) => `<li data-gm-o>${esc(x)}</li>`).join('\n                ')}
+              </ul>
+              <details class="gm-q__d"><summary>Show the answer</summary>
+                <p class="gm-q__a"><b>${esc(g.a)}.</b> Every name offered was on the team sheet that day.</p>
+                <a class="gm-q__p" href="${attr(g.href)}">See the match</a>
+              </details>
+            </li>`;
+  }).join('\n          ');
+
+  const goal = sec(8, 'goal', 'Who scored it', 'who-scored-it',
+    `One goal out of the club's record, and four men who were all on the team sheet that afternoon.
+     Nothing is invented: the clue says which goal of the match it was, who it was against, and the
+     minute or the manner where the record holds one.`,
+    `${shell('goal', `<div class="gm-match" data-gm-match>
+            <div class="gm-match__b" data-gm-badge></div>
+            <p class="gm-match__m" data-gm-meta></p>
+          </div>
+          <div class="gm-opts" role="group" aria-labelledby="goal-q" data-gm-opts>
+            ${[0, 1, 2, 3].map(optBtn).join('\n            ')}
+          </div>`)}
+        <div class="gm__static" data-gm-static>
+          <h3 class="gm__sh">Every goal, and every answer</h3>
+          <ol class="gm-list" role="list">
+          ${goalItems}
+          </ol>
+        </div>`);
+
+  /* ---- 09 ODD ONE OUT -------------------------------------------------- */
+  const oddItems = b.odd.map((r, i) => {
+    const o = rotate([r.a, ...r.w], i);
+    return `<li class="gm-q" data-gm-item data-a="${o.indexOf(r.a)}" data-why="${attr(r.why)}"${r.href ? ` data-href="${attr(r.href)}"` : ''}>
+              <h4 class="gm-q__h">${esc(r.q)}</h4>
+              <ul class="gm-q__o" role="list">
+                ${o.map((x) => `<li data-gm-o>${esc(x)}</li>`).join('\n                ')}
+              </ul>
+              <details class="gm-q__d"><summary>Show the answer</summary>
+                <p class="gm-q__a"><b>${esc(r.a)}.</b> ${esc(r.why)}</p>
+                ${r.href ? `<a class="gm-q__p" href="${attr(r.href)}">See it on the site</a>` : ''}
+              </details>
+            </li>`;
+  }).join('\n          ');
+
+  const odd = sec(9, 'odd', 'Odd one out', 'odd-one-out',
+    `Three of four share something and one does not, which is a question four options with one right
+     answer cannot ask. The three that share it are the three nearest the line, never three men on
+     thirty goals beside a centre half on none.`,
+    `${shell('odd', `<div class="gm-opts" role="group" aria-labelledby="odd-q" data-gm-opts>
+            ${[0, 1, 2, 3].map(optBtn).join('\n            ')}
+          </div>`)}
+        <div class="gm__static" data-gm-static>
+          <h3 class="gm__sh">Every round, and every answer</h3>
+          <ol class="gm-list" role="list">
+          ${oddItems}
+          </ol>
+        </div>`);
+
   const counts = {
     hilo: b.hilo.rows.length, score: b.score.length, close: b.close.length,
-    who: b.who.length, lie: b.lie.length,
+    who: b.who.length, lie: b.lie.length, order: b.order.length,
+    goal: b.goal.length, odd: b.odd.length,
   };
 
   return {
-    body: siteHeader('/games.html') + hero + hilo + score + close + who + lie,
+    body: siteHeader('/games.html') + hero + hilo + score + close + who + lie
+      + order + goal + odd,
     preMain: sitePreMain(),
     footerHtml: siteFooter(),
     shell: 'home',
@@ -321,12 +461,12 @@ export function games(d) {
     rounds: ROUNDS,
     schema: [{
       '@type': 'Game',
-      name: `Five games · ${CLUB.name}`,
+      name: `Eight games · ${CLUB.name}`,
       about: { '@type': 'SportsTeam', name: CLUB.name },
       /* The questions are not in the structured data, for the reason the
          quiz's are not: a node carrying the answers is a page handing a
          search engine the answers to its own games. */
-      description: `Five games built from ${CLUB.name}'s own match record.`,
+      description: `Eight games built from ${CLUB.name}'s own match record.`,
     }],
   };
 }

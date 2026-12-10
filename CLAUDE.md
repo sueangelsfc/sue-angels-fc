@@ -33,7 +33,7 @@ src/
   admin/lazy/*.js     one module per file, fetched when its panel is first opened
   quiz/quiz.js        the quiz page's own player, linked by quiz.html alone
   data/               recovered evidence + runtime config
-  test/run.mjs        6,077-check suite against the generated output
+  test/run.mjs        6,106-check suite against the generated output
   test/dom.mjs        a small, strict DOM that throws rather than guessing
   test/panel-render.mjs  the panel, rendered, and asked what came out
 ```
@@ -3154,7 +3154,7 @@ decided was good.
 **Cost: the heaviest profile went 23.4 to 23.5KB gzipped of its 24KB
 ceiling**, measured, and the ceiling did not move.
 
-### Five games the quiz cannot ask
+### Eight games the quiz cannot ask
 
 `/games.html`, `src/lib/games-bank.mjs`, `src/templates/games.mjs`,
 `src/games/games.js`, band `52-games.css`. Same contract as the quiz in every
@@ -3190,15 +3190,34 @@ it away. Each game trades that shape for something:
 - **Two truths and a lie** holds the only made-up number on the site, and it
   is made by moving a real one by about two fifths rather than invented, so
   the answer screen can always say what the figure actually is.
+- **Put them in order** asks for a SEQUENCE, which no four-option question
+  can express: there are twenty-four orders of four things, so knowing three
+  of them does not finish the round. Tap to rank rather than drag, because a
+  drag needs a pointer that can hold and a keyboard route written from
+  nothing. **The chip reads "1st", never "1"** - a bare numeral beside a
+  player's name is the one thing this site refuses to print, and although
+  that chip is written by the script rather than shipped, an ordinal keeps
+  the rule true in the DOM as well as in the file. The correct order is in
+  the readable list as an `<ol>`, so the position is the browser's marker
+  and no figure of ours is ever set next to a name.
+- **Who scored it** draws its wrong options off **that match's own team
+  sheet**, which is the only place on the site where the distractors are a
+  fact about one afternoon rather than about a ranking. The scorer has to be
+  on the sheet too: five archive records credit a goal to a man on no sheet
+  for it, and offering one would ask a question whose answer the page itself
+  says was not playing.
+- **Odd one out** asks for the EXCEPTION, which four options with one right
+  answer cannot: three of them would be correct.
 
 **THESE MARK IMMEDIATELY, AND THAT IS NOT THE QUIZ'S DECISION RELAXED.** The
 quiz withholds every answer until the end at the club's request, because
 being told the answer to question four spoils question four. Copying that
-here would break three of the five outright: higher or lower with the result
+here would break four of the eight outright: higher or lower with the result
 withheld is two names and no game, "how close can you get" is a mechanic made
-entirely of the feedback, and guess the player scores by clues used, which
-the reader has to see to play the next round differently. The page says so on
-the way in.
+entirely of the feedback, guess the player scores by clues used, which the
+reader has to see to play the next round differently, and putting four things
+in order with no idea whether they landed is a shape with nothing on the
+other end of it. The page says so on the way in.
 
 **Nothing is kept.** No sign-in, no stored score, no leaderboard: a stored
 result needs a table in the database and only an admin session can create
@@ -3211,11 +3230,62 @@ awards" at the reader, because the singular was derived by dropping an "s".
 And two truths and a lie shuffles its three statements, so a round opened on
 "It has conceded 32." with nothing on the screen for "it" to mean - the
 quiz's own DANGLING rule arriving by a different door, as `LEANS`. So
-`npm run visual` plays all five, **answers every round correctly** (one wrong
+`npm run visual` plays all eight, **answers every round correctly** (one wrong
 answer ends higher or lower, and the thing a game can get worse than wrong is
 telling somebody who was right that they were not), and reads the answers off
 the SHIPPED list rather than out of the player - a drive that asks the game
-for the right answer and hands it back can only ever agree with it.
+for the right answer and hands it back can only ever agree with it. **A round
+is identified by its options as well as its question**, because four ordering
+rounds share the sentence "Most goals first" and three odd-one-out rounds
+share "Three of these four have scored for the club": matching on the
+question alone picks the wrong round and the drive answers with a name that
+is not on the screen, and it refuses outright where two still match.
+
+**FIVE MORE FOUND THE SAME WAY, IN THE THREE ADDED ON 10 DECEMBER**, every
+one of them by running the thing rather than by reading it.
+
+- **The two new pools were capped with a flat slice** and both were built
+  family by family, so the tail was deleted rather than thinned: *put them in
+  order* came out as fourteen player rankings with **not one afternoon in
+  it**, and *odd one out* never once asked about a club. Both were computed,
+  correct, and dropped. `roundRobin` takes one from each family in turn.
+- **The odd-one-out sentence claimed a figure it had not counted.** Each
+  dimension carried a fixed phrase - "the other three have one goal apiece" -
+  which is true of the FIRST window down a ranking and of no other: the third
+  was 2, 3 and 3 and the clean-sheet pair 2, 2 and 2, each under a sentence
+  saying one each. **Three typed figures disagreeing with the page printing
+  them, in a file whose first paragraph says nothing is typed.** It is
+  counted now, and the check reads the sentence back against the record.
+- **The first odd man out was the goalkeeper**, offered among three men on a
+  goal apiece, which anybody rules out without knowing a thing about this
+  club. Same fault in the mirror on *who scored it*: the first round asked
+  who scored on 14 minutes and offered Luke Munns. A keeper is excluded from
+  the odd slot on goals and assists, and from the candidate scorers unless
+  the scorer is himself a keeper.
+- **The ordering rounds shipped rotated by `i`**, so one round in four - four
+  items, so every fourth rotation is the identity - shipped **in its correct
+  order**, with the answer printed on the readable page directly above the
+  `<details>` holding it. Rotated by `(i % 3) + 1`, and the check reads the
+  shipped `data-rank` attributes rather than the bank.
+- **Andrew Allen was a distractor in the first three goal rounds**, because a
+  team sheet is stored in one order and an even spread over it picks the same
+  slots every time. Rotated by which goal of the match it is.
+
+**THE EIGHT ARE NAMED ONCE**, in `GAME_NAMES` in `src/templates/games.mjs`.
+The jump menu reads it, every section heading and anchor is checked against
+it, and `scripts/make-stories.mjs` draws its story cards off it - so a card
+posted to a story cannot advertise a game the page does not carry, which is
+the two-sources fault in the one place nobody would ever check, because
+nothing on the site links a story.
+
+**Two story cards, and the generic one is generic on purpose.** `games` keeps
+the counts ("20 real afternoons"), which says more about whether a game is
+worth a tap than any adjective would and goes out of date the week a pool
+grows. **`play` carries no figure, no season and no count**: it names the
+eight and points at the page, so the club can post it on any quiet week of
+any season and it is still true. Neither is committed and nothing on the site
+links them - a share card is an `og:image`, this is a picture somebody puts
+on a story.
 
 ### This week in the club's history
 
@@ -3350,7 +3420,7 @@ npm run covers    # redraw the committed share cards (needs a local Chrome)
 npm run visual    # render every page family and panel screen in a headless Chrome
 npm run guard     # refuse to publish output that is broken (the deploy runs this)
 npm run verify    # assert derived stats against the published league table
-npm test          # 6,077 checks against the generated output and the rendered panel
+npm test          # 6,106 checks against the generated output and the rendered panel
 npm run serve     # local preview on :4321
 ```
 

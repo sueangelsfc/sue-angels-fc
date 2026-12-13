@@ -1315,7 +1315,16 @@ It does not fall back to something sensible: the whole declaration is invalid at
   17 goals from three men against a table row claiming 13. Merging it fails
   `npm run verify`, which runs inside Vercel's `buildCommand`, so the club
   could not have published anything. The page has to be read with the
-  competition set to League Eight.
+  competition set to League Eight. **IT WAS, ON 13 DECEMBER 2026**, and the
+  two views sent side by side settle the rule rather than restate it: Victor
+  Awosanya is 18 in Summary and 13 in League Only, Ade Owolana 15 and 13.
+  **Three men prove the cut as well as the scope.** Summary gives Owen
+  Dagnall two goals and Etiosa Egheavbanre two, and League Only - sorted by
+  surname inside each goal group - would have printed them in places it
+  leaves empty, so at least one of each pair was a cup goal and neither is a
+  two-goal league scorer. The same test reads this club's own Elis Brumpton,
+  whose figures are derived rather than transcribed, so there it is
+  confirmation and not an entry.
 - **THE STAT LEADERS PAGE SHOWS 25 ROWS AND THE DIVISION HAS MORE**, so a re-read is MERGED, never a wholesale replacement. The cut falls inside the one-goal group at surname R, and replacing the list would have deleted three real scorers and taken a goal off Three Little Birds, Bristol City and Haydons Park - each of which reconciles exactly with them in it. **Reconciling every club's scorers against the goals its table row claims is how a transcription is checked**: eight of the ten matched to the goal, and the two that did not named their own reason (one own goal, which Full-Time credits to nobody, and three scorers below the cut).
 - **A transcribed fixture is a claim about who is playing.** The 4 October round was typed as Pure Football FC 1st Team v Sue's Angels when Full-Time has it as Pure Football v TSM Rovers, so the site carried a fixture the club is not in and the next-match card, the countdown and the programme all pointed at Barn Elms. A round that covers eight of ten clubs leaves two out, and nothing is invented for them.
 - **`npm run verify` checks the transcription against itself.** `compareDivision()` in `stats.mjs` derives the table from the results and compares every club, treating a club the results never mention as a row of noughts, because on the first weekend five of nine clubs have not played and `compareTable` alone would fail all five. A published row claiming a match nobody transcribed still fails, which is the typo it exists for. The suite runs the same function, with two probes.

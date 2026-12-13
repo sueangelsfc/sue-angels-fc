@@ -2936,6 +2936,59 @@ where there are no stored words, so that branch is skipped and the empty case
 is asserted instead; the `> 20` guard stays, because it is what stops the check
 passing by having nothing to compare.
 
+### The year in review, as a PDF
+
+`npm run review` writes `assets/review/<year>.pdf`. `src/lib/review-year.mjs`
+holds the derivation, the seven chart types and the fifteen sections;
+`scripts/make-review.mjs` prints it with Chrome's CLI, the way the programme
+and the share cards are printed and for the same three reasons.
+
+**A CALENDAR YEAR IS NOT A SEASON, AND THAT IS WHY IT EXISTS.** Every figure
+the site publishes is derived per season, because a season is what a league
+table describes, so no page can show 2026: the back half of an unbeaten
+League Ten title and the front half of League Eight. Ask the engine instead
+for the matches between January and December and it answers, because
+`stats.mjs` takes a MATCH LIST rather than a season. Thirty-two competitive
+matches, 28 won, 130 scored and 24 conceded.
+
+- **Not one figure is typed, and three were.** The first draft said "Three of
+  the 32 were decided without football" (the all-time walkover count, not the
+  year's two), "The club did not play in June or July", and "2026 opened with
+  the club nine matches into an unbeaten season". All three read perfectly and
+  one of them was simply wrong. They are derived now - and deriving the quiet
+  months off `r.months` called **August a month with no football in a year the
+  club played six friendlies in it**, because that list is the COMPETITIVE
+  record. It reads `r.played`.
+- **A neutral ground is not an away match.** The cup list and the match table
+  both took `weAreHome`, so the Dylan Rigobert Trophy final read "away to FC
+  Porto of London" when neither club was at home. `m.neutral` has been on the
+  record since `neutral-venues.json` was written and this was a third reader
+  that did not ask it.
+- **It came out at 6MB and it is 1.7MB, and both halves of that are the same
+  lesson about Chrome.** A JPEG source is embedded in the PDF as it stands; a
+  WebP or a PNG is decoded and re-encoded LOSSLESSLY, so a 133KB cover
+  photograph filling an A4 page became a **4.95MB** Flate stream. And a crest
+  is embedded at its SOURCE resolution, once per appearance and never shared,
+  so 27 badges held at 512px and drawn at 4.6mm came to **2.3MB** across the 76
+  places they appear. The cover is flattened to a JPEG and the crests are
+  resized into the temp folder; the site's own files are never touched, and a
+  crest stays lossless PNG because flattening a transparent mark would put a
+  white tile round every club in the document.
+- **The cover bleeds through a named page.** A 210mm block with negative
+  margins inside a page box that already has margins is CLIPPED by Chrome, so
+  the photograph floated in a white frame on the one page that is pure design.
+  `@page cover { margin: 0 }` and `page: cover` on the cover alone.
+- **It declares its own fonts, which the programme does not and should.**
+  Naming Archivo in a stylesheet with no `@font-face` rule gets you Helvetica.
+  The files are in `assets/fonts/` and the script's own little server is
+  already serving them.
+- **The contents page is read off the document**, by matching the rendered
+  rail and heading, rather than typed - the same rule as the home page's rail
+  numbers, for the same reason.
+- **Coverage is printed beside every share.** Goal detail covers 85 of the 130
+  goals, so the band says so and the other 45 are left out of the bar rather
+  than distributed across it.
+
 ### The digital match programme
 
 **IT SHIPPED, AND THE RULE SAYING NOT TO COMMIT IT IS DEAD.** `programme-long.mjs`

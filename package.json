@@ -18,7 +18,8 @@
     "visual": "node scripts/visual.mjs",
     "programme": "node scripts/make-programme.mjs",
     "waveform": "node scripts/make-waveform.mjs",
-    "indexnow": "node scripts/indexnow.mjs"
+    "indexnow": "node scripts/indexnow.mjs",
+    "review": "node scripts/make-review.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.24.0"

@@ -3014,6 +3014,33 @@ club cancels in the panel leaves the calendar on the next publish.
 - The `text/calendar` header is **asserted against `vercel.json`, never
   generated into it**, for the reason the CSP is not.
 
+### The rest of the season, confirmed and undated
+
+On 13 December the club gave the five League Eight fixtures it has left, with
+no dates: **Junction Elite (H), Bristol City (London) Supporters (H), Three
+Little Birds (A), Barnes Stormers (A), TSM Rovers (A)**. They are in
+`fixtures-2627.json` carrying `tbc: true`, which is the flag that says the
+league has confirmed a fixture and not dated it.
+
+- **The club is the source, and the derivation only agrees with it.** A
+  nine-club double round robin leaves exactly those five *plus both against
+  Pure Football FC 1st Team*, and agreeing is not the same as being the
+  source: a fixture is a claim about who is playing, and this file has
+  already published one the club was not in by reasoning about a round.
+- **PURE FOOTBALL IS DELIBERATELY ABSENT.** They have played three of
+  sixteen, have not played since 4 October, and are the club named in
+  `atRisk`. The club did not list them, so the site does not advertise two
+  matches that may never be scheduled. The day the league dates one, it goes
+  in like any other.
+- **A home venue is The Reeves and an away venue is left out.** Where this
+  club plays is a fact about this club; which ground and which pitch an
+  unscheduled away match lands on is not, and the league has not said.
+- **They are the only fixtures left, so one of them becomes the next match.**
+  `d.upcoming` orders the undated last, so the next-match card falls to them
+  only once nothing dated is ahead - which is the rule the President's Cup
+  tie already proved, and it is why the card says "Date to be confirmed" in
+  words rather than drawing an empty plate.
+
 ### A fixture the league has confirmed and has not dated
 
 `tbc: true` has been in `fixtures-2627.json` since the Celtic Swans tie, and

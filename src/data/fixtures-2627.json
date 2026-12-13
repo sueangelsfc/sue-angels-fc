@@ -147,7 +147,15 @@
    "venue": "Clapham Common, Pitch 7",
    "competition": "League Eight"
   },
-  {"id": "f20261213-haydons", "date": "13 Dec 2026", "kick": "10:30", "home": "Haydons Park", "away": "Sue's Angels FC", "venue": "Nursery Road Playing Fields, Pitch 3", "competition": "League Eight"},
+  {
+   "id": "f20261213-haydons",
+   "date": "13 Dec 2026",
+   "kick": "10:30",
+   "home": "Haydons Park",
+   "away": "Sue's Angels FC",
+   "venue": "Nursery Road Playing Fields, Pitch 3",
+   "competition": "League Eight"
+  },
   {
    "id": "f2627-pcup-qf-balham",
    "date": "",
@@ -156,8 +164,51 @@
    "away": "Sue's Angels FC",
    "venue": "Clapham Common, Pitch 3",
    "competition": "Brian Howard President's Cup"
+  },
+  {
+   "id": "f2627-l8-junction-h",
+   "date": "",
+   "tbc": true,
+   "home": "Sue's Angels FC",
+   "away": "Junction Elite FC Sunday 3rd Team",
+   "venue": "The Reeves Sports Club",
+   "competition": "League Eight"
+  },
+  {
+   "id": "f2627-l8-bristol-h",
+   "date": "",
+   "tbc": true,
+   "home": "Sue's Angels FC",
+   "away": "Bristol City (London) Supporters",
+   "venue": "The Reeves Sports Club",
+   "competition": "League Eight"
+  },
+  {
+   "id": "f2627-l8-tlb-a",
+   "date": "",
+   "tbc": true,
+   "home": "Three Little Birds FC",
+   "away": "Sue's Angels FC",
+   "competition": "League Eight"
+  },
+  {
+   "id": "f2627-l8-barnes-a",
+   "date": "",
+   "tbc": true,
+   "home": "Barnes Stormers FC",
+   "away": "Sue's Angels FC",
+   "competition": "League Eight"
+  },
+  {
+   "id": "f2627-l8-tsm-a",
+   "date": "",
+   "tbc": true,
+   "home": "TSM Rovers",
+   "away": "Sue's Angels FC",
+   "competition": "League Eight"
   }
  ],
  "_tbc": "A fixture with `tbc: true` is one the league has CONFIRMED but not yet dated. The flag is required rather than inferred from an empty date, because a fixture whose date went missing by accident and one the league has not set yet look identical in the data and are completely different things. The suite holds every undated fixture to carrying it.",
- "_removedFixture": "A TRANSCRIBED FIXTURE IS A CLAIM ABOUT WHO IS PLAYING, so when a club stops existing the claim stops being true and the row goes. 18 Oct 2026, Sue's Angels FC v Mousa Mountain FC, League Eight: the club folded on 17 October and the league removed them from the division. The club's own stored row was deleted in Control panel -> Fixtures on 19 October and fixture-cancellations.json retired with it - but this copy was still here, and with nothing left to lose to it came back as a dated match in the past with no score, published under \"Played, not yet counted\" on the results page as though somebody had forgotten to enter it. Removed rather than cancelled: a cancellation is for a match the club has a row for, and there is no row. Mousa Mountain are still named under the League Eight table, which is `removed` in league-eight-2627.json and a different thing: that is a fact about the division, not about one match."
+ "_removedFixture": "A TRANSCRIBED FIXTURE IS A CLAIM ABOUT WHO IS PLAYING, so when a club stops existing the claim stops being true and the row goes. 18 Oct 2026, Sue's Angels FC v Mousa Mountain FC, League Eight: the club folded on 17 October and the league removed them from the division. The club's own stored row was deleted in Control panel -> Fixtures on 19 October and fixture-cancellations.json retired with it - but this copy was still here, and with nothing left to lose to it came back as a dated match in the past with no score, published under \"Played, not yet counted\" on the results page as though somebody had forgotten to enter it. Removed rather than cancelled: a cancellation is for a match the club has a row for, and there is no row. Mousa Mountain are still named under the League Eight table, which is `removed` in league-eight-2627.json and a different thing: that is a fact about the division, not about one match.",
+ "_remainingLeague": "The five League Eight fixtures still to play, given by the club on 13 December 2026 and CONFIRMED BY THE CLUB RATHER THAN DERIVED. The derivation agrees - a nine-club double round robin leaves exactly these five plus both against Pure Football FC 1st Team - and agreeing is not the same as being the source: the league has not published a date for any of them, and a fixture is a claim about who is playing. PURE FOOTBALL FC 1ST TEAM IS DELIBERATELY NOT HERE. They have played three of sixteen, they have not played since 4 October, and they are the club named in `atRisk` in league-eight-2627.json. The club did not list them, so the site does not advertise two matches that may never be scheduled. Add them the day the league does. A home venue is The Reeves because that is where this club plays; an AWAY venue is left out, because the league has not scheduled these and the opponent's ground on the day is not something to guess. `tbc: true` is what says the league has confirmed the fixture and not dated it, and every one of these loses to a real row the moment the club enters it in the panel."
 }

@@ -22,44 +22,44 @@
     "Pure Football FC 1st Team",
     "Barnes Stormers FC"
   ],
-  "tableAsOf": "2026-12-06",
-  "resultsAsOf": "2026-12-06",
+  "tableAsOf": "2026-12-13",
+  "resultsAsOf": "2026-12-13",
   "table": [
     {
       "p": 1,
       "c": "Sue's Angels FC",
-      "pl": 8,
-      "w": 8,
+      "pl": 9,
+      "w": 9,
       "d": 0,
       "l": 0,
-      "gf": 34,
+      "gf": 39,
       "ga": 5,
-      "gd": 29,
-      "pts": 24
+      "gd": 34,
+      "pts": 27
     },
     {
       "p": 2,
       "c": "Brockwell Violets FC",
-      "pl": 10,
-      "w": 6,
+      "pl": 11,
+      "w": 7,
       "d": 0,
       "l": 4,
-      "gf": 22,
+      "gf": 25,
       "ga": 17,
-      "gd": 5,
-      "pts": 18
+      "gd": 8,
+      "pts": 21
     },
     {
       "p": 3,
       "c": "Three Little Birds FC",
-      "pl": 6,
-      "w": 5,
+      "pl": 7,
+      "w": 6,
       "d": 0,
       "l": 1,
-      "gf": 18,
-      "ga": 10,
-      "gd": 8,
-      "pts": 15
+      "gf": 25,
+      "ga": 11,
+      "gd": 14,
+      "pts": 18
     },
     {
       "p": 4,
@@ -76,13 +76,13 @@
     {
       "p": 5,
       "c": "TSM Rovers",
-      "pl": 5,
+      "pl": 6,
       "w": 3,
       "d": 0,
-      "l": 2,
+      "l": 3,
       "gf": 18,
-      "ga": 14,
-      "gd": 4,
+      "ga": 17,
+      "gd": 1,
       "pts": 9
     },
     {
@@ -100,25 +100,25 @@
     {
       "p": 7,
       "c": "Barnes Stormers FC",
-      "pl": 7,
+      "pl": 8,
       "w": 1,
       "d": 0,
-      "l": 6,
-      "gf": 10,
-      "ga": 23,
-      "gd": -13,
+      "l": 7,
+      "gf": 11,
+      "ga": 30,
+      "gd": -19,
       "pts": 3
     },
     {
       "p": 8,
       "c": "Haydons Park",
-      "pl": 7,
+      "pl": 8,
       "w": 1,
       "d": 0,
-      "l": 6,
+      "l": 7,
       "gf": 14,
-      "ga": 31,
-      "gd": -17,
+      "ga": 36,
+      "gd": -22,
       "pts": 3
     },
     {
@@ -377,6 +377,30 @@
       "hs": 2,
       "as": 5,
       "away": "Brockwell Violets FC"
+    },
+    {
+      "date": "13 Dec 26",
+      "kick": "10:30",
+      "home": "Brockwell Violets FC",
+      "hs": 3,
+      "as": 0,
+      "away": "TSM Rovers"
+    },
+    {
+      "date": "13 Dec 26",
+      "kick": "10:30",
+      "home": "Haydons Park",
+      "hs": 0,
+      "as": 5,
+      "away": "Sue's Angels FC"
+    },
+    {
+      "date": "13 Dec 26",
+      "kick": "10:30",
+      "home": "Three Little Birds FC",
+      "hs": 7,
+      "as": 1,
+      "away": "Barnes Stormers FC"
     }
   ],
   "_scorersNote": "RE-READ 11 NOVEMBER 2026, AND THE BASIS CHANGED, WHICH MATTERS MORE THAN THE FIGURES. Both views of Full-Time's stat leaders page were sent, Summary and League Only, and the Summary one CANNOT BE CHECKED HERE. Summary counts the league's own cup football as well as the league, and this file holds no results for most of those ties, so the pool `compareScorers` reconciles against is smaller than the figures: merged from Summary, Three Little Birds came to 18 goals against a pool of 13 and Junction Elite to 11 against 10. Neither is a transcription error - both are cup goals with nowhere to be counted - and a check that fails on correct data is a check somebody turns off. League Only is the view the division's own results can answer, so it is the basis now, and every figure read today is a LEAGUE figure. \n\nTHE LIST IS THEREFORE MIXED, deliberately and visibly. Rows read today carry league goals; rows below today's cut still carry whatever the Summary read of 4 October left them, which can only ever be the same or higher. That is the merge rule doing its job rather than a lapse: the page shows 25 rows and the division has more, so replacing the list would delete every scorer below the cut. The reconciliation is what keeps the mixture honest - no club is credited with more than its results say it scored. \n\nTODAY'S CUT FALLS AT SURNAME D IN THE ONE-GOAL GROUP (Drew Daley, row 25), so the league figure of anybody with one goal and a later surname is unreadable. Three men the Summary view shows with goals are left OUT rather than guessed at - Kokulan Thananjeyan 3, Evan Hoblyn 2, Illo Sissoko 2 - because Summary cannot say how many of those were league goals and League Only hides them. Mamadou Barry is the same question answered: Summary gives him one goal and League Only, sorted by surname, would have printed him two rows above Boniface if it were a league goal. It does not, so it was a cup goal, and he is not a league scorer. \n\nMEDDY DESCHAMPS AND SAMUEL SAYER ARE RESTORED. Their rows were deleted on 27 October because their only goals came in the three Pure Football FC 1st Team matches the league expunged. The league put those results back in - the table published on 1 November carries the club and all three - so the goals stand again, at the figures held before the removal. Everybody else the removal touched is read fresh today and corrects itself. \n\nThe division's scorers, spelt as Full-Time prints them. `npm run verify` fails if a club's scorers add up to more goals than its results say it scored. Full-Time lists Drew Daley of Haydons Park with a goal and no appearance, which is its own figure and is kept as printed rather than corrected here. ASSISTS ARE STILL HELD EMPTY in `assisters` at the club's request; what a scorer's own row carries is what the page printed beside him, which is not a complete assist read because the chart is sorted by goals and a man with assists and no goals never appears on it.",
@@ -636,30 +660,6 @@
       "home": "Brockwell Violets FC",
       "away": "Sue's Angels FC",
       "venue": "Clapham Common, Pitch 8"
-    },
-    {
-      "iso": "2026-12-13",
-      "date": "13 Dec 26",
-      "kick": "10:30",
-      "home": "Brockwell Violets FC",
-      "away": "TSM Rovers",
-      "venue": "Clapham Common, Pitch 9"
-    },
-    {
-      "iso": "2026-12-13",
-      "date": "13 Dec 26",
-      "kick": "10:30",
-      "home": "Haydons Park",
-      "away": "Sue's Angels FC",
-      "venue": "Nursery Road Playing Fields, Pitch 3"
-    },
-    {
-      "iso": "2026-12-13",
-      "date": "13 Dec 26",
-      "kick": "10:30",
-      "home": "Three Little Birds FC",
-      "away": "Barnes Stormers FC",
-      "venue": "Dundonald Recreation Ground, Pitch 2"
     }
   ],
   "_cancelledNote": "Mousa Mountain FC folded on 17 October 2026 and the league confirmed their removal from League Eight. They are out of `table` and out of `clubs`, and the 18 October fixture against them is cancelled in src/data/fixture-cancellations.json, which is what removes the club's own copy of it from the database. No points were awarded to anyone for the cancelled fixtures. The division is nine clubs now, so the published results and the derived table are reconciled over nine. Pure Football FC 1st Team collapsed on 25 October 2026 and were removed in turn: they are out of `table`, `clubs`, `results` and `fixtures`, and because their three played matches were EXPUNGED rather than left standing, Brockwell Violets, TSM Rovers and Bristol City all lost the record of a match they had played. Brockwell go 12 points to 9, TSM 6 to 3, Bristol City 4 to 3 - a draw taken away, not a win, which is why they drop a point rather than three. The division is eight clubs and the derived table reconciles over eight.",

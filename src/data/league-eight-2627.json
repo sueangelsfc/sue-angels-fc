@@ -724,7 +724,7 @@
     "clubs": [
       "Pure Football FC 1st Team"
     ],
-    "note": "Have not played since 4 October and were reported to have collapsed on 25 October. The league expunged their results once and put them back; if they are expunged again, these are the standings the division is left with."
+    "note": "Have not played since 4 October. Reported to have collapsed on 25 October; the league expunged their results once and put them back on 1 November. On 13 December the club said they are out of the division and their results are to be expunged. Full-Time's table read that same day still carries them in ninth on one point, so the standings above are what the league publishes and these are the standings the division is left with if the results go."
   },
   "_atRiskNote": "A SECOND TABLE ON THE LEAGUE PAGE ONLY, and it is a what-if, never the record. `table` stays exactly what Full-Time prints. This names the clubs whose results the league has already struck off once and may strike off again, and the page derives the standings without them from the division's own results. It is drawn nowhere else: the front page and the programme publish the league's table and nothing else. Empty the list and the second table disappears with no code change.",
   "fixturesAsOf": "2026-12-13",

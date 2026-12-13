@@ -1114,6 +1114,20 @@ and out of `removed`, and `_tableProvenance` went with them.
 - **`tableAsOf` is the last day the rows account for** and `resultsAsOf` the
   day the results page was read. They are not the same day and conflating
   them is how a cut silently drops a round.
+- **ASKED AGAIN ON 13 DECEMBER, AND ANSWERED THE SAME WAY.** The club said
+  Pure Football are out of the division and their results are to be
+  expunged - which is the identical instruction that produced the derived
+  table in November. **Full-Time's table, read by the club that same
+  morning, still has them ninth on one point with all three results
+  counting.** So the two sources say opposite things on the same day, and
+  the rule this block exists for decides it: `table` is a transcription, the
+  rows stay exactly as the league prints them, and the club's word goes into
+  `atRisk.note` where the what-if band already publishes the answer the club
+  actually wants. Nothing was expunged and nothing was derived. **The half
+  of the instruction that IS the club's to give was followed in full**: the
+  two fixtures against them are not on the site, because whether to
+  advertise a match is a decision about this club's own season rather than a
+  claim about the league's record.
 
 #### A transcribed row carries no score when the league awarded the match
 

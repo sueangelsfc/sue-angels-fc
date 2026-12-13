@@ -2777,6 +2777,24 @@ ties that decide the round rather than a flat list of names.
 - **`seen` guards the recursion**, because a draw is read off a PDF and a tie
   pointing at itself would otherwise take the build down rather than print
   nothing.
+- **A RESULT SHORTENS THE LADDER, AND 13 DECEMBER IS THE FIRST TIME IT HAS.**
+  Second-round tie 14 was Junction Elite against Pure FC 2.0 and it was the
+  top step of the final's path: Junction Elite won 1-1 on penalties, 3-2, so
+  the step is gone, the field falls from five clubs to four, and the
+  quarter-final under it stops being a branch - Old Freemen's at home to
+  Junction Elite, named rather than "the winner plays Old Freemen's". That is
+  the walk stopping at the first settled side, which is the rule the band was
+  written on, working on real data for the first time.
+- **The shootout is why it settles at all.** The tie finished 1-1, and a drawn
+  tie with no shootout on record eliminates nobody - correctly, because a
+  replay is coming or nobody has read the result yet. `pens` is what tells
+  those apart, and without it Pure FC 2.0 would still be listed as a club this
+  one could meet in a final.
+- **PURE FC 2.0 IS NOT PURE FOOTBALL FC 1ST TEAM.** Two sides of one club,
+  kept apart by the team qualifier in `clubIdentity()` - the rule that exists
+  because reducing both to one string would publish a record against a side
+  this club has never met. The 1st Team went out of this cup in the first
+  round, to BPR Men's, on a walkover.
 
 ### A match that is not going to be played
 

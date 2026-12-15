@@ -29,6 +29,7 @@ import os from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
 import { buildDataset } from '../src/lib/dataset.mjs';
 import { reviewYear, reviewBody } from '../src/lib/review-year.mjs';
+import { oppBadge } from '../src/templates/home.mjs';
 import { esc } from '../src/lib/html.mjs';
 import * as S from '../src/lib/stats.mjs';
 
@@ -158,7 +159,14 @@ em { font-style: normal; }
 .rv-tbl tbody tr { page-break-inside: avoid; }
 .rv-num { text-align: right !important; }
 .rv-tbl--clubs th:first-child, .rv-tbl--matches td:nth-child(2) { white-space: nowrap; }
-.rv-crest { display: inline-block; width: 4.6mm; vertical-align: -1.1mm; margin-right: 1.6mm; }
+/* HEIGHT IS AUTO, and that is load-bearing now the crests come through the
+   site's resolver: oppBadge writes width="40" height="40" from its own
+   parameters, so a SHIELD badge carries a square ratio in its attributes and
+   a browser given a width alone would draw it squashed. Auto lets the
+   image's real intrinsic ratio win once it has loaded. The descendant rule
+   below still covers the one club with no badge at all, where oppBadge falls
+   back to clubCrest's lettered span. */
+.rv-crest { display: inline-block; width: 4.6mm; height: auto; vertical-align: -1.1mm; margin-right: 1.6mm; }
 .rv-crest img { width: 100%; height: auto; display: block; }
 .rv-crest.crest--letter { width: 4.6mm; height: 4.6mm; border-radius: 50%; background: #1a1a1a;
   border: 0.22mm solid ${ORANGE}; color: ${ORANGE}; font-family: Archivo; font-weight: 700;
@@ -269,7 +277,9 @@ const cover = `<section class="rv-cover">
 /* THE CONTENTS, READ OFF THE DOCUMENT RATHER THAN TYPED. A list that is
    written by hand is a list that disagrees with the document the first time
    a section is added, which is the same fault as a hard-coded rail number. */
-const body = reviewBody(d, r);
+/* The site's own resolver, handed in: see the note on reviewBody. A script
+   may import a template; the library it calls may not. */
+const body = reviewBody(d, r, (n) => oppBadge(n, d.badges, 40, 40, 'rv-crest'));
 const heads = [...body.matchAll(/<p class="rv-rail"><span class="rv-rail__n">(\d+)<\/span>([^<]*)<\/p>\s*<h2 class="rv-h2">([^<]*)<\/h2>/g)];
 const toc = `<section class="rv-toc">
   <p class="rv-rail"><span class="rv-rail__n">00</span>Contents</p>

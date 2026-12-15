@@ -14,6 +14,9 @@ import { CLUB } from '../lib/club.mjs';
 import * as statusMod from '../lib/squad-status.mjs';
 import { seasonOf } from '../lib/stats.mjs';
 import { VOCAB, ASSIST_TYPE, describeAssist } from '../lib/football.mjs';
+/* The page's own escaper, so a check comparing a club name against shipped
+   markup cannot disagree with the markup about what an ampersand is. */
+import { esc } from '../lib/html.mjs';
 
 const ROOT = process.cwd();
 let pass = 0;
@@ -8824,8 +8827,12 @@ check('outbound links are https and safely targeted', badOutbound.length === 0,
   const docP = progDoc(dP);
   const docText = flatten(docP.cover + docP.body);
 
+  /* THE NAME IS COMPARED ESCAPED, because the page escapes it and `flatten`
+     strips tags without decoding entities. Balham & Clapham Albion is the
+     first opponent the club has drawn whose name carries an ampersand, so
+     this went red on a page naming the fixture perfectly well. */
   check('the programme names the fixture it is for',
-    dP.nextFixture ? textP.includes(dP.nextFixture.opponent) : true,
+    dP.nextFixture ? textP.includes(esc(dP.nextFixture.opponent)) : true,
     (dP.nextFixture || {}).opponent || 'no fixture');
 
   /* TWO STATES, AND THE ONE WITHOUT A FILE MUST PROMISE NOTHING. The dataset
@@ -11882,11 +11889,17 @@ console.log(`\n${'='.repeat(66)}`);
     /* The front page is asked this more than any other, and the answer must
        be the NEXT fixture rather than the list. */
     const hg = eventsIn(ldOf('index.html'));
+    /* AND THE NEXT FIXTURE CAN BE AN UNDATED ONE, which is what 14 December
+       2026 was: nothing dated left in the record at all. The node is then
+       correctly one node with NO startDate - the rule the check above
+       enforces - and comparing it with the fixture's empty `iso` failed a
+       page that was right. Asked the way that check is asked, on `in`. */
+    const nf = dE.nextFixture;
+    const nfWhen = nf && (nf.isoDateTime || nf.iso);
     check('the front page publishes the next match and only the next match',
-      dE.nextFixture ? hg.length === 1
-        && hg[0].startDate === (dE.nextFixture.isoDateTime || dE.nextFixture.iso)
+      nf ? hg.length === 1 && (nfWhen ? hg[0].startDate === nfWhen : !('startDate' in hg[0]))
         : hg.length === 0,
-      `${hg.length} on the home page`);
+      `${hg.length} on the home page${nf && !nfWhen ? ', next fixture undated' : ''}`);
   }
 
   /* ---- WHICH SIDE WAS AT HOME, WHICH THE NODE NEVER SAID ---- */
@@ -12043,9 +12056,21 @@ console.log(`\n${'='.repeat(66)}`);
        undated fixture must be ABSENT rather than guessed onto a day, which is
        the same trap as an unminuted substitution at minute zero. */
     const dated = (dI.upcoming || []).filter((f) => /^\d{4}-\d{2}-\d{2}$/.test(String(f.iso || '')));
+    /* AND `events > 0` WAS THE SAME FAULT ONE LAYER DOWN. The paragraph above
+       records this check being true only while every fixture had a date; this
+       clause was true only while at least ONE did, and on 14 December 2026
+       none did - the league had confirmed the last five of the season without
+       dating them, so a correct and necessarily empty feed failed. The floor
+       is conditioned on there being something to put in the feed, because
+       `0 === 0` is what a feed that has stopped emitting anything also looks
+       like, and the empty case is asked its own question instead: the
+       calendar still ships and is still a calendar. */
     check('one event per DATED fixture still to be played, and no more',
-      events === dated.length && events > 0,
+      events === dated.length && (dated.length === 0 || events > 0),
       `${events} events, ${dated.length} dated of ${(dI.upcoming || []).length} fixtures`);
+    check('with nothing dated the feed is empty and is still a calendar',
+      dated.length > 0 || (events === 0 && /BEGIN:VCALENDAR/.test(raw) && /END:VCALENDAR/.test(raw)),
+      `${dated.length} dated`);
     const undated = (dI.upcoming || []).filter((f) => !/^\d{4}-\d{2}-\d{2}$/.test(String(f.iso || '')));
     check('and a fixture the league has not dated is in it nowhere',
       undated.every((f) => !raw.includes(`UID:${f.id}@`)),

@@ -396,9 +396,24 @@ function scorerLine(m, name) {
   return [...tally].map(([who, n]) => `${who.split(' ').slice(-1)[0]}${n > 1 ? ` x${n}` : ''}`).join(', ');
 }
 
-export function reviewBody(d, r) {
+/* A CREST IS RESOLVED BY THE SITE'S OWN CHAIN, NEVER BY AN EXACT NAME.
+   `clubCrest` looks a badge up by the key it is given and nothing else, which
+   is right for the club's own crest and wrong for an opponent: the registry is
+   keyed by the club's canonical name and the archive stores whatever somebody
+   typed into the panel. `oppBadgeSrc` is the three-stage answer - the key, then
+   a needle, then the reduced name - and it is the reason "Woking Veterans
+   Sundays" finds the Woking Vets crest.
+
+   This document drew six of its twenty-six opponents as a grey letter (BPR
+   Men's, Barking Mad, Clapham Chiefs, Junction Elite FC Sunday 3rd Team,
+   Tattenham Rovers 1st and TSM Rovers) while every page of the website drew
+   their crests perfectly, which reads as six clubs the club has no badge for.
+   THE SAME FAULT AS THE SHARE COVERS AND THE PANEL'S OWN DRAWER, a third time,
+   and the same fix: the caller hands the resolver in, the way the programme's
+   bands already take theirs, so there is one definition of what a crest is. */
+export function reviewBody(d, r, crestFn) {
   const b = d.badges;
-  const crest = (n) => clubCrest(n, b, 'rv-crest');
+  const crest = crestFn || ((n) => clubCrest(n, b, 'rv-crest'));
   const s = r.summary;
   const out = [];
 
@@ -511,8 +526,22 @@ export function reviewBody(d, r) {
     <p>${r.margins.scored} of the ${r.margins.wins} wins were played out;
     ${plural(r.margins.awarded, 'was', 'were')} awarded. The commonest scoreline of the year was
     ${esc(r.scorelines[0] ? r.scorelines[0].scoreline : '')}, ${r.scorelines[0] ? r.scorelines[0].count : 0} times.</p>
-    ${r.goalsByGroup && r.goalsByGroup.length ? table(['Where they came from', 'Goals'],
-    r.goalsByGroup.map((g) => [esc(g.label || g.group), g.goals ?? g.n])) : ''}`));
+    ${/* A BAND THAT EMPTIED ITSELF FOR THE WRONG REASON, which is the fault
+          this project keeps finding and is the reason every emptiness test
+          here is written against the thing it draws. goalsByGroup returns
+          {rows, total, unknown, of} and this asked it for `.length`, which an
+          object does not have, so the table was skipped on every build and
+          the one figure it carries - that defenders scored 29 of the club's
+          goals, nearly a quarter of them - reached no reader at all. It read
+          exactly like a year in which nothing was worth saying about where
+          the goals came from. */''}
+    ${r.goalsByGroup && r.goalsByGroup.rows && r.goalsByGroup.rows.length
+    ? table(['Where they came from', 'Goals', 'Share'],
+      r.goalsByGroup.rows.map((g) => [esc(g.label || g.key), g.n, `${g.pct}%`]))
+      + (r.goalsByGroup.unknown
+        ? `<p class="rv-note">${plural(r.goalsByGroup.unknown, 'goal is', 'goals are')} credited to
+           nobody in the record and left out of the table.</p>` : '')
+    : ''}`));
 
   /* ---- 06 THE PLAYERS ---- */
   out.push(sec(6, 'The squad', `${r.players.length} men used`, `

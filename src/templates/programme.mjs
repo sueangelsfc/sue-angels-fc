@@ -469,7 +469,7 @@ export function programme(d) {
               <span class="pr-book__k">Matchday programme</span>
               ${crest('pr-book__crest')}
               <span class="pr-book__fx">${m ? `${esc(String(m.home).replace(/\s+(A?FC)$/i, ''))} <i>v</i> ${esc(String(m.away).replace(/\s+(A?FC)$/i, ''))}` : esc(CLUB.short)}</span>
-              <span class="pr-book__d">${m ? esc(`${m.competition} · ${fmtDate(m.date)}`) : esc(season)}</span>
+              <span class="pr-book__d">${m ? esc([m.competition, fmtDate(m.date)].filter(Boolean).join(' · ')) : esc(season)}</span>
             </span>
           </div>`;
 

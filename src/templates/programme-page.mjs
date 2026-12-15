@@ -82,7 +82,23 @@ export function gameWeek(d, m) {
    second would flood a screen reader, and the time is printed beside it. */
 const COUNTDOWN_JS = `<script>(function(){var el=document.querySelector('[data-pr-count]');if(!el)return;var at=Date.parse(el.getAttribute('data-pr-count'));if(!at)return;var u=el.querySelectorAll('[data-u]');function p(n){return(n<10?'0':'')+n}function t(){var s=Math.max(0,Math.floor((at-Date.now())/1000));var v=[String(Math.floor(s/86400)),p(Math.floor(s/3600)%24),p(Math.floor(s/60)%60),p(s%60)];for(var i=0;i<4;i++){if(u[i].textContent!==v[i]){u[i].textContent=v[i];u[i].classList.remove('is-tick');void u[i].offsetWidth;u[i].classList.add('is-tick')}}if(s>0){setTimeout(t,1000)}else{el.classList.add('is-live')}}t()})();</script>`;
 
-/* ================= THE POSTER ================= */
+/* ================= THE POSTER =================
+   EVERY FIXTURE LEFT CAN BE UNDATED, and on 14 December 2026 every one was.
+   The league had confirmed the last five of the season without dating them
+   and the President's Cup quarter-final arrived the same way, so the moment
+   13 December passed there was no dated fixture anywhere in the record - a
+   state this page had never been rendered in, because until now the next
+   match always had a day.
+
+   Three things broke, all of them the same missing string read three ways:
+   the giant watermark is the day and month of a league fixture or GW<n> for
+   a game week, and with neither it printed `undefined.undefined` in the
+   largest type on the club's most-read page; the line under the kick-off
+   time was empty, which reads as a date that failed to draw rather than one
+   nobody has set; and the download card's caption ended on a dangling
+   separator. A watermark with nothing to say is decoration, so it is simply
+   absent - the same rule as the date plate, and the one this project already
+   wrote down for an unminuted substitution: nothing is guessed onto a day. */
 export function heroBand(d, m, season) {
   const gw = gameWeek(d, m);
   const kickAt = londonKick(m.iso, m.kick);
@@ -96,7 +112,7 @@ export function heroBand(d, m, season) {
 
   return `<section class="sec pr-hero" aria-labelledby="pr-h">
       <span class="pr-hero__glow" aria-hidden="true"></span>
-      <span class="pr-hero__mark" aria-hidden="true">${esc(gw ? `GW${gw}` : `${dd}.${mm}`)}</span>
+      ${gw || dd ? `<span class="pr-hero__mark" aria-hidden="true">${esc(gw ? `GW${gw}` : `${dd}.${mm}`)}</span>` : ''}
       <div class="wrap">
         <div class="pr-hero__head">
           <p class="eyebrow"><i class="eyebrow__dash" aria-hidden="true"></i>
@@ -112,7 +128,7 @@ export function heroBand(d, m, season) {
           <div class="pr-ticket__cell">
             <small>Kick-off</small>
             <b class="pr-ticket__big">${esc(m.kick || 'TBC')}</b>
-            <span>${esc(fmtDate(m.date, { weekday: true, long: true }))}</span>
+            <span>${esc(fmtDate(m.date, { weekday: true, long: true }) || 'Date to be confirmed')}</span>
           </div>
           <div class="pr-ticket__cell">
             <small>Venue</small>

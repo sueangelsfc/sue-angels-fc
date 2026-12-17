@@ -113,6 +113,16 @@ export const plainText = (text) => String(text || '')
      something anybody should see in a card or a meta description. */
   .replace(/^(?:\?\?|>)[ \t]+/gm, '')
   .replace(/^\|.*\|[ \t]*$/gm, '')
+  /* A FIGURE STRIP IS A CHART, so it comes out exactly as a table does. The
+     marker is `= value | words`, and shortened text kept both halves and the
+     pipe, so a meta description opened `19 | League matches, all won 27 |
+     Points in League Eight` - a search result made of fragments, and two
+     figures that read as one sentence. That second part is the sharper cost:
+     "all won" and "League Eight" ended up thirty characters apart and the
+     suite correctly read the page as claiming a title the club has not won
+     yet. Two numbers the writer never put in the same sentence became one
+     claim purely because a chart was flattened into prose. */
+  .replace(/^=[ \t]+[^|\n]+\|[ \t]*.*$/gm, '')
   /* A link reads as its words. */
   .replace(/(?<!!)\[([^\]\n]+)\]\((?:\/[^\s)]*|https:\/\/[^\s)]+)\)/g, '$1')
   .replace(/\n{3,}/g, '\n\n')

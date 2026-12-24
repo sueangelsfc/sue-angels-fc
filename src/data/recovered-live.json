@@ -7078,7 +7078,7 @@
           }
         ],
         "captain": 25,
-        "savedAt": "2026-10-29T10:59:02.957Z",
+        "savedAt": "2026-12-13T21:42:29.101Z",
         "approach": {},
         "redCards": [],
         "starters": [
@@ -7289,7 +7289,7 @@
         "opponentRedCards": [],
         "penaltiesConceded": 0
       },
-      "updated_at": "2026-10-29T10:59:02.957+00:00"
+      "updated_at": "2026-12-13T21:42:29.101+00:00"
     },
     {
       "key": "r20260927-barnes",
@@ -7994,7 +7994,7 @@
           }
         ],
         "captain": 25,
-        "savedAt": "2026-10-29T10:51:47.883Z",
+        "savedAt": "2026-12-13T21:42:18.611Z",
         "approach": {
           "build": "counter",
           "press": "mid",
@@ -8203,7 +8203,7 @@
         "opponentRedCards": [],
         "penaltiesConceded": 0
       },
-      "updated_at": "2026-10-29T10:51:47.883+00:00"
+      "updated_at": "2026-12-13T21:42:18.611+00:00"
     },
     {
       "key": "r20261025-juizo",
@@ -8284,7 +8284,7 @@
         "keeper": 28,
         "assists": [],
         "captain": 25,
-        "savedAt": "2026-10-28T20:14:30.389Z",
+        "savedAt": "2026-12-13T21:42:10.190Z",
         "approach": {},
         "redCards": [],
         "starters": [
@@ -8446,10 +8446,26 @@
           }
         ],
         "formation": "3-5-2",
+        "saveSpots": [],
         "commentary": "",
         "cleanSheets": [
           {
             "num": 28
+          },
+          {
+            "num": 20
+          },
+          {
+            "num": 10
+          },
+          {
+            "num": 40
+          },
+          {
+            "num": 25
+          },
+          {
+            "num": 2
           }
         ],
         "competition": "Supreme Trophies Marcus Lipton Cup",
@@ -8472,7 +8488,7 @@
         ],
         "penaltiesConceded": 0
       },
-      "updated_at": "2026-10-28T20:14:30.389+00:00"
+      "updated_at": "2026-12-13T21:42:10.19+00:00"
     },
     {
       "key": "r20261101-tsm",
@@ -9794,6 +9810,7 @@
       "data": {
         "as": 0,
         "hs": 8,
+        "id": "r20261129-celtic",
         "away": "Celtic Swans FC",
         "date": "29 Nov 2026",
         "home": "Sue's Angels FC",
@@ -10098,7 +10115,7 @@
           }
         ],
         "captain": 25,
-        "savedAt": "2026-11-29T19:11:02.280Z",
+        "savedAt": "2026-12-13T21:41:12.947Z",
         "approach": {},
         "redCards": [],
         "starters": [
@@ -10277,7 +10294,29 @@
           }
         ],
         "commentary": "",
-        "cleanSheets": [],
+        "cleanSheets": [
+          {
+            "num": 28
+          },
+          {
+            "num": 20
+          },
+          {
+            "num": 43
+          },
+          {
+            "num": 40
+          },
+          {
+            "num": 25
+          },
+          {
+            "num": 38
+          },
+          {
+            "num": 21
+          }
+        ],
         "competition": "Brian Howard President's Cup",
         "yellowCards": [],
         "opponentGoals": [],
@@ -10286,13 +10325,14 @@
         "opponentRedCards": [],
         "penaltiesConceded": 0
       },
-      "updated_at": "2026-11-29T19:11:02.281+00:00"
+      "updated_at": "2026-12-13T21:41:12.947+00:00"
     },
     {
       "key": "r20261206-bristol",
       "data": {
         "as": 2,
         "hs": 0,
+        "id": "r20261206-bristol",
         "away": "Sue's Angels FC",
         "date": "06 Dec 2026",
         "home": "Bristol City (London) Supporters",
@@ -10403,7 +10443,7 @@
           }
         ],
         "captain": 10,
-        "savedAt": "2026-12-06T15:47:23.895Z",
+        "savedAt": "2026-12-13T21:40:09.756Z",
         "approach": {},
         "redCards": [],
         "starters": [
@@ -10591,7 +10631,26 @@
           }
         ],
         "commentary": "",
-        "cleanSheets": [],
+        "cleanSheets": [
+          {
+            "num": 28
+          },
+          {
+            "num": 20
+          },
+          {
+            "num": 10
+          },
+          {
+            "num": 43
+          },
+          {
+            "num": 4
+          },
+          {
+            "num": 38
+          }
+        ],
         "competition": "League Eight",
         "yellowCards": [],
         "opponentGoals": [],
@@ -10600,7 +10659,378 @@
         "opponentRedCards": [],
         "penaltiesConceded": 0
       },
-      "updated_at": "2026-12-06T15:47:25.919+00:00"
+      "updated_at": "2026-12-13T21:40:09.756+00:00"
+    },
+    {
+      "key": "r20261213-haydons",
+      "data": {
+        "as": 5,
+        "hs": 0,
+        "away": "Sue's Angels FC",
+        "date": "13 Dec 2026",
+        "home": "Haydons Park",
+        "kick": "10:30",
+        "kind": "score",
+        "motm": null,
+        "subs": [],
+        "bench": [],
+        "cover": "https://hvbquuvxcswylyguplfb.supabase.co/storage/v1/object/public/gallery/cover-match-1797197972693.jpg",
+        "goals": [
+          {
+            "num": 12,
+            "spot": {
+              "x": 52.9,
+              "y": 3.4
+            },
+            "zone": "six",
+            "assist": {
+              "num": 20,
+              "spot": {
+                "x": 46.4,
+                "y": 4
+              },
+              "type": "flickon",
+              "zone": "box"
+            },
+            "minute": null,
+            "penalty": false,
+            "bodyPart": "left",
+            "situation": "open"
+          },
+          {
+            "num": 9,
+            "spot": {
+              "x": 55.8,
+              "y": 3.4
+            },
+            "zone": "six",
+            "assist": {
+              "num": 23,
+              "spot": {
+                "x": 44.2,
+                "y": 19.5
+              },
+              "type": "pass",
+              "zone": "outside"
+            },
+            "minute": null,
+            "penalty": false,
+            "bodyPart": "right",
+            "situation": "open"
+          },
+          {
+            "num": 12,
+            "spot": {
+              "x": 47.3,
+              "y": 5.6
+            },
+            "zone": "box",
+            "assist": {
+              "num": 20,
+              "spot": {
+                "x": 89.6,
+                "y": 5.4
+              },
+              "type": "cross",
+              "zone": "outside"
+            },
+            "minute": null,
+            "penalty": false,
+            "bodyPart": "left",
+            "situation": "open"
+          },
+          {
+            "num": 40,
+            "spot": {
+              "x": 50.1,
+              "y": 4.6
+            },
+            "zone": "box",
+            "assist": {
+              "num": 4,
+              "spot": {
+                "x": 60.1,
+                "y": 19.4
+              },
+              "type": "freekick",
+              "zone": "outside"
+            },
+            "minute": null,
+            "penalty": false,
+            "bodyPart": "left",
+            "situation": "rebound"
+          },
+          {
+            "num": 48,
+            "spot": {
+              "x": 37.1,
+              "y": 6
+            },
+            "zone": "box",
+            "assist": {
+              "num": 20,
+              "spot": {
+                "x": 58.4,
+                "y": 9.2
+              },
+              "type": "pass",
+              "zone": "box"
+            },
+            "minute": null,
+            "penalty": false,
+            "bodyPart": "right",
+            "situation": "open"
+          }
+        ],
+        "saves": 4,
+        "shape": "",
+        "venue": "Nursery Road Playing Fields",
+        "keeper": 28,
+        "assists": [
+          {
+            "num": 20,
+            "type": "flickon",
+            "minute": null,
+            "forGoalBy": 12
+          },
+          {
+            "num": 23,
+            "type": "pass",
+            "minute": null,
+            "forGoalBy": 9
+          },
+          {
+            "num": 20,
+            "type": "cross",
+            "minute": null,
+            "forGoalBy": 12
+          },
+          {
+            "num": 4,
+            "type": "freekick",
+            "minute": null,
+            "forGoalBy": 40
+          },
+          {
+            "num": 20,
+            "type": "pass",
+            "minute": null,
+            "forGoalBy": 48
+          }
+        ],
+        "captain": 10,
+        "savedAt": "2026-12-13T21:39:31.576Z",
+        "approach": {},
+        "redCards": [],
+        "starters": [
+          {
+            "num": 28,
+            "role": "SHS",
+            "spells": [
+              {
+                "pos": "GK",
+                "half": "1",
+                "role": "SHS"
+              }
+            ],
+            "positions": [
+              "GK"
+            ]
+          },
+          {
+            "num": 20,
+            "role": "OFB",
+            "spells": [
+              {
+                "pos": "RWB",
+                "half": "1",
+                "role": "OFB"
+              }
+            ],
+            "positions": [
+              "RWB"
+            ]
+          },
+          {
+            "num": 38,
+            "role": "BPD",
+            "spells": [
+              {
+                "pos": "RCB",
+                "half": "1",
+                "role": "BPD"
+              }
+            ],
+            "positions": [
+              "RCB"
+            ]
+          },
+          {
+            "num": 40,
+            "role": "COV",
+            "spells": [
+              {
+                "pos": "CB",
+                "half": "1",
+                "role": "COV"
+              }
+            ],
+            "positions": [
+              "CB"
+            ]
+          },
+          {
+            "num": 10,
+            "role": "BPD",
+            "spells": [
+              {
+                "pos": "LCB",
+                "half": "1",
+                "role": "BPD"
+              }
+            ],
+            "positions": [
+              "LCB"
+            ]
+          },
+          {
+            "num": 4,
+            "role": "UFB",
+            "spells": [
+              {
+                "pos": "LWB",
+                "half": "1",
+                "role": "UFB"
+              }
+            ],
+            "positions": [
+              "LWB"
+            ]
+          },
+          {
+            "num": 23,
+            "role": "REG",
+            "spells": [
+              {
+                "pos": "LCM",
+                "half": "1",
+                "role": "REG"
+              }
+            ],
+            "positions": [
+              "LCM"
+            ]
+          },
+          {
+            "num": 47,
+            "role": "BWM",
+            "spells": [
+              {
+                "pos": "RCM",
+                "half": "1",
+                "role": "BWM"
+              }
+            ],
+            "positions": [
+              "RCM"
+            ]
+          },
+          {
+            "num": 12,
+            "role": "TRQ",
+            "spells": [
+              {
+                "pos": "CAM",
+                "half": "1",
+                "role": "TRQ"
+              }
+            ],
+            "positions": [
+              "CAM"
+            ]
+          },
+          {
+            "num": 48,
+            "role": "DLF",
+            "spells": [
+              {
+                "pos": "ST",
+                "half": "1",
+                "role": "DLF"
+              }
+            ],
+            "positions": [
+              "ST"
+            ]
+          },
+          {
+            "num": 9,
+            "role": "CHR",
+            "spells": [
+              {
+                "pos": "ST",
+                "half": "1",
+                "role": "CHR"
+              }
+            ],
+            "positions": [
+              "ST"
+            ]
+          }
+        ],
+        "formation": "3-4-1-2",
+        "saveSpots": [
+          {
+            "x": 58.5,
+            "y": 18.7
+          },
+          {
+            "x": 39.2,
+            "y": 14.8
+          },
+          {
+            "x": 49.9,
+            "y": 20.1
+          },
+          {
+            "x": 42.8,
+            "y": 14
+          }
+        ],
+        "commentary": "",
+        "cleanSheets": [
+          {
+            "num": 28
+          },
+          {
+            "num": 20
+          },
+          {
+            "num": 38
+          },
+          {
+            "num": 40
+          },
+          {
+            "num": 10
+          },
+          {
+            "num": 4
+          }
+        ],
+        "competition": "League Eight",
+        "yellowCards": [
+          {
+            "num": 38
+          }
+        ],
+        "opponentGoals": [],
+        "penaltiesSaved": [],
+        "penaltiesMissed": [],
+        "opponentRedCards": [],
+        "penaltiesConceded": 0
+      },
+      "updated_at": "2026-12-13T21:39:33.201+00:00"
     }
   ],
   "articles": [
@@ -14021,19 +14451,6 @@
         "competition": "League Eight"
       },
       "updated_at": "2026-11-15T22:11:37.802+00:00"
-    },
-    {
-      "key": "f20261213-haydons",
-      "data": {
-        "away": "Sue's Angels FC",
-        "date": "13 Dec 2026",
-        "home": "Haydons Park",
-        "kick": "10:30",
-        "kind": "fixture",
-        "venue": "Nursery Road Playing Fields, Pitch 3",
-        "competition": "League Eight"
-      },
-      "updated_at": "2026-12-05T20:50:53.326+00:00"
     },
     {
       "key": "f2627-pcup-qf-balham",

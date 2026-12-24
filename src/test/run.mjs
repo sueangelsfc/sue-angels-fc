@@ -1916,6 +1916,27 @@ for (const f of shipped) {
     const ALLOWED = new Set([
       /* awards.html: rank 5, Andrew Allen, 2 awards. Not his number. */
       'awards.html :: Andrew Allen 2',
+      /* stats.html, the club-record card for most clean sheets: the figure,
+         then the holder, then the sentence under it. Read in the markup as
+         "Most clean sheets / 20 / Dean Knight / 20 clean sheets in 41
+         appearances", so the 20 is stated twice as a count and his key
+         happening to be 20 is the coincidence. It retires the moment he
+         keeps another. */
+      'stats.html :: 20 Dean Knight',
+      /* games.html, the every-player table a guessing round is built from:
+         name, appearances, goals, assists, clean sheets, Man of the Match.
+         Ade Owolana's row opens 12, 15, 3, 0, 2 and his key is 12, so the
+         appearances column collides with it. Verified by reading the row
+         against the ones above and below, which carry the same columns. */
+      'games.html :: Ade Owolana 12',
+      /* The 2026 review, part four. Both are a labelled column in a table
+         whose header names the figure, which is the one thing that tells a
+         reader a count from a shirt: the debut table's Appearances column
+         gives Ade Owolana 12 of them, and the ever-present table's Starts
+         column gives Luke Munns 28. Each equals the man's own key by
+         accident and each is stated under a heading that says what it is. */
+      'news/thirty-three-men-eleven-of-them-for-the-first-time.html :: Ade Owolana 12',
+      'news/thirty-three-men-eleven-of-them-for-the-first-time.html :: Luke Munns 28',
       /* league.html: the League Eight goals-and-assists table's "#" column,
          Leon Burnett joint third on three. A rank, not his number. */
       'league.html :: 3 Leon Burnett',
@@ -15147,19 +15168,51 @@ console.log(`  classes on an element no rule reaches, one page per family: ${orp
      database, and an addition is not in the database: without a way to switch
      them off, "the record with this season's competitive matches removed"
      silently kept one. */
+  /* AN ENTRY THAT HAS RETIRED IS NOT AN ENTRY, and reading the file as
+     though every line of it still applies is what turned five checks red on
+     24 December 2026 for the mechanism working perfectly. The club entered
+     the Haydons result in the panel, the stored row won on identity exactly
+     as designed, and the file's own doctrine is that forgetting to delete
+     the line costs nothing - which was true of the website and cost the
+     suite a red run. `live` is the entries the record does not already hold,
+     asked with the same identity test addMatches guards itself with, so the
+     next one to retire (the Brockwell walkover, the day somebody types it
+     in) passes through here without anybody editing a check. */
+  /* THE RECORDED RESULTS, never `matches`. A fixture shares its result's
+     identity - that is the entire point of matchIdentity, and it is how the
+     addition takes the fixture off the site - so a set built from the match
+     list says the club already holds the Brockwell walkover when what it
+     holds is the fixture the walkover replaces. Asked of what was PLAYED. */
+  const held = new Set((none.played || []).map(miAM));
+  const live = entries.filter((a) => !held.has(miAM(a)));
+  const retired = entries.length - live.length;
+
+  /* AND A RETIRED ENTRY MUST CHANGE NOTHING, which is the property the whole
+     file rests on and which no check had ever been able to ask: until now
+     every entry applied, so there was nothing retired to test. */
+  check('an entry the club has since recorded itself changes nothing',
+    retired === 0 || entries.filter((a) => held.has(miAM(a)))
+      .every((a) => {
+        const m = dAM.matches.find((x) => miAM(x) === miAM(a));
+        /* The stored row wins outright: the published match carries the
+           club's own detail, not the file's bare scoreline. */
+        return m && (!!m.detail || m.kind === 'walkover');
+      }),
+    `${retired} retired of ${entries.length}`);
+
   /* COUNTED ON WHAT IS PLAYED, not on the match list. The list is the same
      length either way, because taking the addition out puts the fixture it
      replaces back - which is itself the mechanism working. */
   check('an addition can be switched off, which is how a crafted state stays craftable',
-    none.played.length === dAM.played.length - entries.length,
-    `${dAM.played.length} played with, ${none.played.length} without, ${entries.length} in the file`);
+    none.played.length === dAM.played.length - live.length,
+    `${dAM.played.length} played with, ${none.played.length} without, ${live.length} live of ${entries.length} in the file`);
 
   /* Conditioned on the file, so this block retires with the entry rather than
      going red the day the club records it in the panel. */
-  if (entries.length) {
-    const added = entries.map((a) => dAM.matches.find((m) => m.id === a.id)).filter(Boolean);
-    check('every addition is a match the site publishes', added.length === entries.length,
-      `${added.length} of ${entries.length}`);
+  if (live.length) {
+    const added = live.map((a) => dAM.matches.find((m) => m.id === a.id)).filter(Boolean);
+    check('every addition is a match the site publishes', added.length === live.length,
+      `${added.length} of ${live.length}`);
     check('and each has a page of its own',
       added.every((m) => fs.existsSync(path.join(ROOT, 'matches', `${m.id}.html`))));
     /* A WALKOVER IS THREE POINTS AND NO GOALS, which is the league's own
@@ -15202,7 +15255,12 @@ console.log(`  classes on an element no rule reaches, one page per family: ${orp
       .replace(/^[^{]*/, '').replace(/;?\s*$/, ''));
     const offered = (seedAM.matchAdditions || []).map((m) => m.id);
     check('the panel is offered every one of them to adopt',
-      entries.every((a) => offered.includes(a.id)), offered.join(', '));
+      live.every((a) => offered.includes(a.id)), offered.join(', '));
+    /* AND NOT THE RETIRED ONE. A banner inviting the club to import a match
+       it has already recorded is an offer to write a duplicate. */
+    check('and never one the club has already recorded',
+      entries.filter((a) => held.has(miAM(a))).every((a) => !offered.includes(a.id)),
+      offered.join(', '));
     check('and the whole record, so adopting is one write and not a half-filled form',
       (seedAM.matchAdditions || []).every((m) => m.date && m.home && m.away && m.kind
         && m.competition));

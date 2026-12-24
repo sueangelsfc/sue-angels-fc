@@ -1335,10 +1335,11 @@ export async function panelChecks() {
      pitch was thrown away on save. Each had a check beside it asserting the
      mechanism existed. */
   {
-    const seedAdds = JSON.parse(
+    const seedAll = JSON.parse(
       fs.readFileSync(path.join(ROOT, 'control-seed.js'), 'utf8')
         .replace(/^window\.SA_SEED=/, '').trim().replace(/;$/, '')
-    ).playerAdditions || [];
+    );
+    const seedAdds = seedAll.playerAdditions || [];
     check('the build seeds the panel the players it is publishing from code',
       Array.isArray(seedAdds), 'SEED.playerAdditions must exist, even empty');
     /* THE REAL FILE IS THE SUBJECT WHERE IT HAS AN ENTRY, and crafted where
@@ -1395,11 +1396,31 @@ export async function panelChecks() {
       /* The roster has no notion of a season or a signing date, so neither
          rides in that record: both go into the status row, which is where
          `signedOn()` reads the date from. */
-      check('and writes the status row, so he is at the club rather than absent',
-        !!stat && !!(((stat.d || {}).status || {})[String(ADD.num)] || {})[ADD.season],
-        stat ? JSON.stringify((stat.d || {}).status || {}).slice(0, 160) : 'no status write');
-      check('and the status row carries the day he signed',
-        !!stat && JSON.stringify((stat.d || {}).status || {}).includes(ADD.from),
+      /* THE OUTCOME, NOT THE MECHANISM, and the difference bit on 24 December
+         2026. The rule is that a status is written only where the season
+         answers `absent`, because `absent` is the one answer nobody can type
+         and so is the test for "the club has said nothing about him". Mennar
+         Saleh was picked at 48 in the Haydons team sheet before anybody added
+         him to the roster, so the archive now PROVES he was here, `wasHere`
+         answers yes, the season no longer answers absent and the panel
+         correctly writes no status at all. The check asserted the write and
+         went red at the code behaving exactly as written down.
+
+         So the real entry is asked what the club actually cares about - that
+         adopting him leaves him at the club rather than Not at the club - and
+         the branch that writes the row is asked of a CRAFTED signing below,
+         because the real file has moved past that state and a check over it
+         alone would quietly stop exercising the write. */
+      const played = ((seedAll.namedIn || {})[String(ADD.num)] || []).includes(ADD.season);
+      const wrote = !!(((stat || {}).d || {}).status || {})[String(ADD.num)];
+      check('and after importing he is at the club rather than absent',
+        played || wrote,
+        played ? 'proven by a team sheet' : JSON.stringify(((stat || {}).d || {}).status || {}).slice(0, 160));
+      check('and a status the archive already proves is not written a second time',
+        !played || !wrote,
+        'a man with a team sheet for the season needs no status row');
+      check('and where one IS written it carries the day he signed',
+        played || (!!stat && JSON.stringify((stat.d || {}).status || {}).includes(ADD.from)),
         stat ? 'date missing' : 'no status write');
       /* The roster record must not carry the two fields that belong to the
          status row, or the site would read a season off a squad entry. */
@@ -1408,6 +1429,36 @@ export async function panelChecks() {
       check('the squad entry carries no season and no signing date of its own',
         !!mine && !('season' in mine) && !('from' in mine),
         mine ? JSON.stringify(mine) : 'not written');
+    }
+
+    /* THE WRITE BRANCH, ON A MAN THE ARCHIVE HAS NEVER SEEN. The real entry
+       cannot reach it any more - he has a team sheet - and a check that only
+       ever runs against the real file would have gone quiet on the day the
+       club picked him, which is the same shape as every "correct mechanism
+       attached to nothing" fault this panel has had. A number no match
+       record holds is the state the file exists for: the club has signed
+       him, the roster does not know, and nothing can prove he was here. */
+    {
+      const NEW = { num: 993, first: 'Crafted', last: 'Newsigning', position: 'Winger', season: '26/27', from: '2026-12-09' };
+      const cCtx = PR.boot({ rows: withRoster([]), transform: patchAdds([NEW]) });
+      const cOffer = await PR.openPanel(cCtx, 'squad');
+      const cBtn = cOffer.body.querySelector('[data-import-players]');
+      check('a signing the archive cannot prove is still offered for import', !!cBtn);
+      if (cBtn) {
+        cCtx.store.writes.length = 0;
+        cBtn.click();
+        for (let i = 0; i < 120; i += 1) await Promise.resolve();
+        await PR.settle(cCtx);
+        const cw = cCtx.store.writes.filter((x) => x.op === 'upsert' && x.t === 'player_photos');
+        const cStat = cw.filter((x) => x.k === 'roster:status').pop();
+        const entry = (((cStat || {}).d || {}).status || {})[String(NEW.num)] || {};
+        check('adopting him writes the status row, so he is not published as Not at the club',
+          !!entry[NEW.season],
+          cStat ? JSON.stringify(((cStat.d || {}).status || {})[String(NEW.num)] || {}) : 'no status write');
+        check('and that row carries the day he signed',
+          JSON.stringify(entry[NEW.season] || {}).includes(NEW.from),
+          JSON.stringify(entry[NEW.season] || {}));
+      }
     }
 
     /* AND THE OFFER GOES AWAY once the club owns him. On the NAME, step for

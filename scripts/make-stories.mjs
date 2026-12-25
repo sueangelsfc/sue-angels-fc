@@ -271,14 +271,21 @@ function cardFor(key) {
       xmas: true,
       eyebrow: `Christmas ${year}`,
       title: 'Merry Christmas',
-      /* FROM THE PEOPLE, NAMED. "From everybody at the club" is nobody in
-         particular; the players and the coaches are who the club is, and
-         "everybody who has had a hand in" takes in the ones who never get a
-         line anywhere else. Understated on purpose: the thanks is for the
-         early starts and the cold mornings rather than for the 29 wins,
-         because a Christmas card is not a results post. */
+      /* FROM THE PEOPLE, NAMED, AND IN THE CLUB'S OWN WORD FOR THEM. "From
+         everybody at the club" is nobody in particular. The players and the
+         gaffer are who the club is, and "everybody who has had a hand in"
+         takes in the ones who never get a line anywhere else.
+
+         THE GAFFER, NOT THE MANAGER AND NOT THE COACHES. It is what this
+         club calls him - both of his interviews on the site are headed "The
+         gaffer on ..." - and a card that calls him something else is the
+         club being written about rather than speaking.
+
+         Understated on purpose: the thanks is for the early starts and the
+         cold mornings rather than for the 29 wins, because a Christmas card
+         is not a results post. */
       sub: [
-        esc('From all the players, the coaches, and everybody who has had a hand in this club.'),
+        esc('From all the players, the gaffer, and everybody who has had a hand in this club.'),
         esc('Thank you for every Sunday of 2026, for the early starts and the cold mornings, and for turning up. See you in the new year.'),
       ],
       foot: 'suesangelsfc.co.uk',

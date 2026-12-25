@@ -699,7 +699,7 @@ What it can now prove, none of which was checkable before:
 - It also knows two things no tab on the form holds: **how the club has done against this opponent before**, and **where the match sits in a run of pre-season friendlies**. Both are counted from the match list the panel already ships, walkovers carrying no goals exactly as the site counts them, and the suite reconciles the head-to-head against the site's own figures for every opponent.
 - It invents nothing either way: a goal with no minute does not acquire one.
 - **A goal carries what it was struck with, where from, what the ball was doing, and who made it and how.** The vocabulary is `src/lib/football.mjs`, following Opta's qualifiers, and it is shared by the panel, the stats engine and the pages so they cannot describe the same goal differently. The assist is a field ON the goal; the flat `assists` array is derived on save so everything downstream keeps working. Goalkeepers have saves. All of it surfaces on the player profile, with a line saying how many of his goals the detail actually covers - **and for months it surfaced on none of them.** `pf-how` is the band that publishes it and it appeared on **0 of the 47 profiles**: it reads `pr.byFoot`, and `pr` is `playerProfile`, which has never returned any of those tallies - they are `playerStats`' own, on the squad row. Every bar came out at nought, `detailBars` correctly refused to draw an empty chart, and the whole section vanished. A reader with no field, which is the one fault this file has written down in both directions and had never caught in this one. **Nothing failed, because every check about the band asked whether it EMPTIES itself when the detail is taken away** - and it did, perfectly, on every page, for the wrong reason. The questions now are the other ones: is it there for every player whose goals the club detailed, does every figure in it equal the record, is the coverage line printed where the detail is partial, does a keeper's saves reach his own page, and is the band still absent where there is nothing to say. Five probes, each turning one of those red.
-- **Winning the foul is an assist.** `wonfreekick` and `wonpenalty`, distinct from taking one (`freekick` is "from X's free kick"; these read "after the free kick won by X"). The club asked to be able to record it. **This note used to cite Leon Burnett's third assist of 26/27 as a free kick he won at Junction Elite, and no match record says that**: the stored goal is Ade Owolana, 30 minutes, left foot from outside the box, assisted by Burnett with type `freekick`, which is Burnett TAKING it. The claim started as a line in a data note, was copied into here and into `football.mjs`, and was later quoted back as evidence about how the goal happened. The club has confirmed its own figure of four, all four ordinary assists, so **the override in `league-eight-2627.json` is Full-Time counting one fewer, not a type the form could not express**. `wonpenalty` was first used on 6 December 2026: Jon Lloyd won the penalty Ade Owolana scored at Bristol City (London) Supporters, so the club credits Lloyd an assist and Full-Time will not. `wonfreekick` has still never been used. **The panel is not told about new types** - its dropdown is built from `VOCAB`, the same list the site describes a goal with, so what can be entered and what can be published cannot drift apart. Note that official stats do not award an assist on a penalty won or an own goal forced, so the club's figure and Full-Time's will differ by design.
+- **Winning the foul is an assist.** `wonfreekick` and `wonpenalty`, distinct from taking one (`freekick` is "from X's free kick"; these read "after the free kick won by X"). The club asked to be able to record it. **This note used to cite Leon Burnett's third assist of 26/27 as a free kick he won at Junction Elite, and no match record says that**: the stored goal is Ade Owolana, 30 minutes, left foot from outside the box, assisted by Burnett with type `freekick`, which is Burnett TAKING it. The claim started as a line in a data note, was copied into here and into `football.mjs`, and was later quoted back as evidence about how the goal happened. The club has confirmed its own figure of four, all four ordinary assists, so **the override in `league-eight-2627.json` is Full-Time counting one fewer, not a type the form could not express**. **`wonpenalty` was first used on 27 SEPTEMBER 2026, not 6 December**, and this note said the later one: Andrew Allen won the penalty Leon Burnett scored in the 7-1 against Barnes Stormers, ten weeks before Jon Lloyd won the one Ade Owolana scored at Bristol City (London) Supporters. Both are real and the club credits an assist for each where Full-Time will not; the date was wrong because it was written from the match being worked on rather than read off the record. Found by asking the archive for every assist carrying the type, which is the question that settles it: `grep` the record, never the note. `wonfreekick` has still never been used. **The panel is not told about new types** - its dropdown is built from `VOCAB`, the same list the site describes a goal with, so what can be entered and what can be published cannot drift apart. Note that official stats do not award an assist on a penalty won or an own goal forced, so the club's figure and Full-Time's will differ by design.
 - **Nobody assists his own goal**, asked in `05-record.js` so the form, the dashboard and the suite all ask it. `carryAssists` already refuses to PAIR a man's old-format assist with his own goal and does not cover this: here the assist is typed onto the goal, so there is nothing to pair and that rule never sees it. Barely reachable while an assist meant passing to somebody; reachable the moment winning the foul became one, because the man who wins a penalty and then takes it himself would be credited the goal AND the assist for it.
 - **An own goal has no scorer and can still have an assist.** Stored as `{og: true, num: null}` in `goals` (and `{og: true, name}` in `opponentGoals`, parsed from `(og)` in the free-text box); the engine reads `g.og || g.num == null` as belonging to nobody's record. It carries none of the shot detail, because what it was struck with is a fact about the side that put it in, and the card says so. It DOES carry its assist: the cross nobody else got a touch on was played by this club, and the picker reads **Forced by**. `reconcileAssists` needed no change, because it walks every goal rather than only the ones with a number.
 - **Share covers are drawn at build time and committed.** `npm run covers` writes `assets/covers/<id>.jpg` for every played match and every article, 1200x630, from the same records the pages are derived from: both badges either side, **VS** before a match is played and the score after, with home on the left the way the scoreline is written. Articles get the crest and the headline. 43 cards, 2.5MB. Before this every report shipped `og-match.jpg` and every article `og-news.jpg`, so a link to a win and a link to a defeat looked identical in WhatsApp. **The deploy cannot draw them** - Vercel's build has no browser - so the output is committed like the generated HTML, and a match published from the panel keeps the generic card until somebody runs the script. It degrades rather than breaking, and `npm test` prints how many pages are still on the generic card. Two Chrome details cost an hour: `--headless=new` hangs on macOS trying to open a display link, and without `--user-data-dir` a headless launch hands the URL to the Chrome already open and waits for a window that never appears. Chrome does not exit after `--screenshot` either, so the script polls for the file and kills it.
@@ -2989,6 +2989,38 @@ matches, 28 won, 130 scored and 24 conceded.
   goals, so the band says so and the other 45 are left out of the bar rather
   than distributed across it.
 
+### An article graphic is derived, not drawn by hand
+
+`scripts/make-figures.mjs`, `npm run figures`, output committed to
+`assets/articles/`. Sixteen graphics sat in that folder before it existed and
+**every one of them was made by hand**, which is two faults rather than one.
+The figures in them are TYPED, so nothing reconciles them against the record
+the way every figure on the site is reconciled - and the house style lived in
+sixteen separate documents, so the next one drifts and the drift is invisible
+until two of them sit on the same page.
+
+- **Each figure is a function over the dataset** and the style is declared
+  once, at the top. A figure whose underlying record changes is redrawn
+  rather than retyped.
+- **The deploy cannot draw them.** Vercel's build has no browser, exactly as
+  with the share cards and the programme, so the output is committed. A
+  missing file is loud rather than silent: `npm run guard` fails on a
+  referenced graphic that is not on disk.
+- **Chrome writes PNG whatever the extension says**, and a 1200px chart as a
+  PNG is three times the site's 100KB no-srcset allowance. The last step
+  steps the JPEG quality down until it fits rather than picking a number and
+  hoping.
+- **Orange is the only accent here too**, so a second measure on one chart is
+  told apart by a filled bar against an outlined one, never by a second hue.
+- **Writing the first four found three faults in the article they were for**,
+  which is the argument for deriving them. The piece called Andrew Allen a
+  left wing back five times and filed his figures under the back line, and he
+  started thirteen times in central midfield against seven at left wing back.
+  It said nobody in the back line scored as often, and two defenders scored
+  more. It headlined a win rate of 85.7% that is LOWER than the club's own
+  87.9%, so the figure argued against the player it was offered as evidence
+  for. None of those survive a chart that counts its own subject.
+
 ### The digital match programme
 
 **IT SHIPPED, AND THE RULE SAYING NOT TO COMMIT IT IS DEAD.** `programme-long.mjs`
@@ -3614,6 +3646,7 @@ Read leads in **Control panel → Inbox**; RLS blocks anonymous reads, so signin
 ```bash
 npm run build     # regenerate every route (run after any src/ change)
 npm run covers    # redraw the committed share cards (needs a local Chrome)
+npm run figures   # redraw the committed article graphics (needs a local Chrome)
 npm run visual    # render every page family and panel screen in a headless Chrome
 npm run guard     # refuse to publish output that is broken (the deploy runs this)
 npm run verify    # assert derived stats against the published league table

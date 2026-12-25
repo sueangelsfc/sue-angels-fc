@@ -15,6 +15,7 @@
     "sync": "node scripts/sync.mjs",
     "publish": "npm run sync && npm run build && npm run verify && npm run guard && npm test",
     "covers": "node scripts/make-covers.mjs",
+    "figures": "node scripts/make-figures.mjs",
     "visual": "node scripts/visual.mjs",
     "programme": "node scripts/make-programme.mjs",
     "waveform": "node scripts/make-waveform.mjs",

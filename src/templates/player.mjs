@@ -2082,12 +2082,34 @@ ${/* THE FILL, THE STROKE AND THE FONT ARE IN THE SHEET, NOT ON EVERY MARKER.
     detailBars('How he makes them for others', ASSIST_TYPES.map((a) => ({ label: a.label, n: asType[a.key] || 0 }))),
   ].filter(Boolean);
 
-  const howBand = (howSections.length || p.keeperApps) ? `<section class="sec pf-how" data-season-scope="all" aria-labelledby="pf-how-h">
+  /* FROM THE SPOT, AND THE HALF THAT DOES NOT GO IN. A scored penalty has
+     always ridden on the goal record, so "What the ball was doing" counts
+     it; a MISS is not a goal and could not ride anywhere, so no profile has
+     ever published one. The club has recorded three - Andrew Allen in the
+     Dylan Rigobert Trophy final and Frazier-Isaias Osunkoya three times -
+     and `penaltyRecord` counted them for the CLUB while the men who took
+     them carried nothing.
+
+     Six scored means nothing without the denominator: it is six of six or
+     six of nine and a reader cannot tell. So the taken column is the point
+     of the block, and the band is drawn only for a man who has had one. */
+  const pensTaken = (p.penalties || 0) + (p.penaltiesMissed || 0);
+  const penBlock = pensTaken ? `<section class="pf-sub">
+            <h3 class="pf-how__h">From the spot</h3>
+            <ul class="pf-how__keeper">
+              <li><b>${p.penalties || 0}</b><span>scored</span></li>
+              <li><b>${p.penaltiesMissed || 0}</b><span>missed</span></li>
+              <li><b>${pensTaken}</b><span>taken</span></li>
+            </ul>
+          </section>` : '';
+
+  const howBand = (howSections.length || p.keeperApps || pensTaken) ? `<section class="sec pf-how" data-season-scope="all" aria-labelledby="pf-how-h">
       <div class="wrap">
         ${rail(RAIL.next(), 'The detail', detailed ? `All seasons · ${detailed} of ${pr.goals} goals recorded in full` : 'All seasons · from the match records')}
         <h2 class="h2 rv" id="pf-how-h">How he <span class="volt">does it.</span></h2>
         <div class="pf-how__grid rv">
           ${howSections.join('\n          ')}
+          ${penBlock}
           ${p.keeperApps ? `<section class="pf-sub">
             <h3 class="pf-how__h">In goal</h3>
             <ul class="pf-how__keeper">

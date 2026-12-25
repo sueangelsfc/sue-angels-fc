@@ -540,7 +540,7 @@ export function playerStats(matches, squad, trialists = {}, signedOn = () => nul
            two places is a figure that can disagree with itself - so both go
            through minutesPlayed() in subs.mjs and neither has its own rule. */
         minutes: 0, minutesGames: 0,
-        penalties: 0, matches: [],
+        penalties: 0, penaltiesMissed: 0, matches: [],
       });
     }
     return table.get(num);
@@ -741,6 +741,24 @@ export function playerStats(matches, squad, trialists = {}, signedOn = () => nul
       if (g.bodyPart || g.zone || g.situation) p.goalsDetailed++;
       bump(g.num, 'goals');
     }
+    /* FROM THE SPOT, AND THE HALF THAT DOES NOT GO IN. `penaltiesMissed` has
+       been on the match form and in the record since before the archive -
+       the club has filled it in on three matches - and `penaltyRecord` counts
+       it for the CLUB. Nothing had ever counted it for the man who took it,
+       so a profile could publish six penalties scored and no reader could
+       tell whether that was six of six or six of nine.
+
+       A miss is not a goal, so it cannot ride on the goal list the way a
+       scored penalty does; it is its own field, and it is read here from the
+       same place the panel writes it. The entry is `{num, minute}` like the
+       card lists, and a bare number is accepted because the older records
+       store one. */
+    for (const x of d.penaltiesMissed || []) {
+      const num = x && x.num != null ? x.num : x;
+      if (num == null) continue;
+      ensure(num).penaltiesMissed++;
+      bump(num, 'penaltiesMissed');
+    }
     for (const a of d.assists || []) {
       const p = ensure(a.num);
       p.assists++;
@@ -792,7 +810,7 @@ export function playerStats(matches, squad, trialists = {}, signedOn = () => nul
   for (const p of squad) {
     const s = table.get(p.num) || {
       num: p.num, apps: 0, starts: 0, subApps: 0, benchUnused: 0, goals: 0, assists: 0,
-      yellow: 0, red: 0, motm: 0, cleanSheets: 0, captained: 0, penalties: 0, matches: [],
+      yellow: 0, red: 0, motm: 0, cleanSheets: 0, captained: 0, penalties: 0, penaltiesMissed: 0, matches: [],
       byFoot: { right: 0, left: 0, head: 0, other: 0 },
       byZone: { six: 0, box: 0, outside: 0 },
       bySituation: {}, assistsByType: {}, goalsDetailed: 0, saves: 0, keeperApps: 0, keeperGames: 0, keeperCleanSheets: 0,

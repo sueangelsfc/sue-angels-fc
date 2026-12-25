@@ -63,6 +63,30 @@ export function matchReport(m, d) {
   }));
   const assists = (det.assists || []).map((a) => nameFor(a.num));
 
+  /* A PENALTY THE CLUB MISSED IS A FACT ABOUT THE AFTERNOON, and the match
+     form has asked for it since before the archive. The club has answered on
+     three matches - the Dylan Rigobert Trophy final among them, where it
+     missed two - and no page had ever printed a single one. So that final
+     read "No goalscorer is recorded for this match" directly over a record
+     that says exactly why there was none: the field-with-no-reader fault, on
+     the one page somebody goes to for that afternoon.
+
+     Stored as `{num, minute}` like the card lists, and a bare number is
+     taken because the older records hold one. Said plainly and once: a miss
+     is not a goal, so it is not in the list above it; it is the sentence
+     that makes an empty one make sense. ONE DEFINITION, TWO CALL
+     SITES - the plain report and the drawn one both print it, and two
+     wordings of the same fact are two things that can disagree. */
+  const missedPens = ((det.penaltiesMissed) || []).map((x) => ({
+    name: nameFor(x && x.num != null ? x.num : x),
+    minute: (x && x.minute) || '',
+  })).filter((x) => x.name);
+  const missedLine = missedPens.length
+    ? `<p class="mr-col__cap">Penalt${missedPens.length === 1 ? 'y' : 'ies'} missed: ${esc(missedPens
+      .map((x) => [x.minute ? `${x.minute}′` : '', x.name].filter(Boolean).join(' '))
+      .join(', '))}</p>`
+    : '';
+
   /* Grouped so a player who scored twice reads "Name (2)" rather than twice. */
   const grouped = (list) => {
     const seen = new Map();
@@ -226,6 +250,7 @@ export function matchReport(m, d) {
       g.og ? `own goal${g.name && !/^unknown$/i.test(g.name) ? `, ${g.name}` : ''}`
         : (g.name && !/^unknown$/i.test(g.name) ? g.name : ''), g.penalty ? '(pen)' : '']
       .filter(Boolean).join(' ') || 'a goal').join(', '))}</p>` : ''}
+            ${missedLine}
           </div>
           <div class="mr-col">
             <h3 class="mr-col__h">Assists</h3>
@@ -313,6 +338,7 @@ export function matchReport(m, d) {
     : '<p class="mr-col__none">No assist is recorded for this match.</p>'}
           </div>
         </div>`}
+        ${missedLine}
         ${/* WHO SCORED IT, where anybody knows. "Scored through a goal" is
               what the named form reads as when nothing is named, so an
               unnamed goal is said by its minute instead and the preposition

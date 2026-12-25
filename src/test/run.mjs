@@ -16332,6 +16332,132 @@ console.log(`  classes on an element no rule reaches, one page per family: ${orp
 }
 
 /* ==========================================================================
+   A PENALTY MISSED IS A FACT THE CLUB RECORDED AND NOBODY COULD READ
+
+   `penaltiesMissed` has been on the match form, and in the record, since
+   before this archive existed. The club has answered on three matches and
+   `penaltyRecord()` has always counted them FOR THE CLUB - on a home band
+   that is switched off, so not one of the four had ever reached a reader.
+
+   Two consequences, and the club found the second. The Dylan Rigobert
+   Trophy final read "No goalscorer is recorded for this match" directly
+   above a record saying exactly why there was none: Andrew Allen missed on
+   50 minutes and Frazier-Isaias Osunkoya missed on 55. And no profile could
+   publish a man's own penalty record, so six scored was printed with no
+   denominator anywhere - six of six and six of nine look identical - which
+   is how a club article came to state in writing that he had never missed.
+
+   The checks are of the SHIPPED PAGES against the stored record, never back
+   through the function that derives it: a check that reads its subject
+   through the thing it is checking can only ever agree with it.
+   ========================================================================== */
+{
+  const { buildDataset: bdPM } = await import(path.join(ROOT, 'src', 'lib', 'dataset.mjs'));
+  const dPM = bdPM();
+  const missBy = new Map();
+  let missTotal = 0;
+  const pagesWithMiss = [];
+  for (const m of dPM.matches.filter((x) => x.played)) {
+    const list = ((m.detail || {}).penaltiesMissed) || [];
+    if (!list.length) continue;
+    pagesWithMiss.push({ m, list });
+    missTotal += list.length;
+    for (const x of list) {
+      const num = x && x.num != null ? x.num : x;
+      missBy.set(num, (missBy.get(num) || 0) + 1);
+    }
+  }
+
+  /* THE PRECONDITION, STATED. Every check below retires itself on an empty
+     archive, so without this the block goes quiet the day somebody tidies
+     the field away and reports all green. */
+  check('the archive records at least one missed penalty to check against',
+    missTotal >= 3, `${missTotal} across ${pagesWithMiss.length} matches`);
+
+  if (missTotal) {
+    /* 1. THE MATCH PAGE SAYS IT. Read off the shipped HTML, per match, with
+       the men named: a page printing the line with the wrong names is a page
+       that has invented an afternoon. */
+    const nameOfPM = dPM.nameFor || ((n) => `No. ${n}`);
+    let said = 0;
+    for (const { m, list } of pagesWithMiss) {
+      const f = path.join(ROOT, 'matches', `${m.id}.html`);
+      if (!fs.existsSync(f)) continue;
+      const txt = fs.readFileSync(f, 'utf8');
+      const line = (txt.match(/Penalt(?:y|ies) missed:[^<]*/) || [''])[0];
+      const everyone = list.every((x) => {
+        const nm = nameOfPM(x && x.num != null ? x.num : x);
+        return line.includes(esc(nm)) || line.includes(nm);
+      });
+      check(`the match page says a penalty was missed, and by whom (${m.id})`,
+        !!line && everyone, line || 'no line on the page');
+      if (line) said += 1;
+    }
+    check('every match that records one prints it', said === pagesWithMiss.length,
+      `${said} of ${pagesWithMiss.length}`);
+
+    /* AND NO OTHER MATCH PAGE CLAIMS ONE. The half that a check for presence
+       alone can never ask, and the one that would catch the line being
+       rendered off the wrong record. */
+    const idsWith = new Set(pagesWithMiss.map((x) => x.m.id));
+    const wrongly = dPM.matches.filter((m) => m.played && !idsWith.has(m.id))
+      .filter((m) => {
+        const f = path.join(ROOT, 'matches', `${m.id}.html`);
+        return fs.existsSync(f) && /Penalt(?:y|ies) missed:/.test(fs.readFileSync(f, 'utf8'));
+      });
+    check('and no match the club answered nothing for claims one',
+      wrongly.length === 0, wrongly.map((m) => m.id).join(', '));
+
+    /* 2. THE PROFILE'S FIGURE EQUALS THE RECORD. Read off the page, and the
+       taken column is the point of the block: six scored with no
+       denominator is the thing that could not be published before. */
+    let drew = 0;
+    for (const [num, n] of missBy) {
+      const pl = (dPM.players || []).find((x) => x.num === num);
+      if (!pl) continue;
+      const f = path.join(ROOT, 'players', `${pl.slug}.html`);
+      if (!fs.existsSync(f)) continue;
+      const txt = fs.readFileSync(f, 'utf8');
+      const seg = (txt.match(/From the spot[\s\S]{0,420}?<\/section>/) || [''])[0];
+      const nums = [...seg.matchAll(/<b>(\d+)<\/b>\s*<span>(scored|missed|taken)<\/span>/g)]
+        .reduce((a, mm) => ({ ...a, [mm[2]]: Number(mm[1]) }), {});
+      check(`${pl.name}'s profile publishes the penalties he missed`,
+        nums.missed === n, `page says ${nums.missed}, record says ${n}`);
+      check(`and his taken column is the two added up (${pl.name})`,
+        nums.taken === (nums.scored || 0) + (nums.missed || 0),
+        `${nums.scored} + ${nums.missed} against ${nums.taken}`);
+      if (seg) drew += 1;
+    }
+    check('every man who missed one has the band on his profile',
+      drew === [...missBy.keys()].filter((n) => (dPM.players || []).some((x) => x.num === n)).length,
+      `${drew} drawn`);
+
+    /* AND IT IS ABSENT WHERE HE HAS NEVER TAKEN ONE. A band that draws for
+       everybody is a row of noughts on forty profiles. */
+    const neverTook = (dPM.players || [])
+      .filter((x) => !(x.penalties || 0) && !(x.penaltiesMissed || 0));
+    const stray = neverTook.filter((x) => {
+      const f = path.join(ROOT, 'players', `${x.slug}.html`);
+      return fs.existsSync(f) && /From the spot/.test(fs.readFileSync(f, 'utf8'));
+    });
+    check('and no profile of a man who has never taken one draws it',
+      stray.length === 0 && neverTook.length > 0,
+      stray.map((x) => x.name).join(', ') || `${neverTook.length} have never taken one`);
+
+    /* 3. NO PAGE MAY SAY HE HAS NEVER MISSED. The club's own article said it
+       in writing, which is what this whole block is downstream of, and the
+       figure being right in the engine would not have caught a sentence. */
+    const liars = [];
+    for (const [f, txt] of pages) {
+      const t = txt.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ');
+      if (/\bnever missed\b|\bhas never miss/i.test(t)) liars.push(f);
+    }
+    check('no page claims a penalty taker has never missed one',
+      liars.length === 0, liars.join(', '));
+  }
+}
+
+/* ==========================================================================
    THE REPORT GOES LAST, AND THAT IS NOT A TIDINESS PREFERENCE
 
    It used to sit two thirds of the way down this file, because for a long

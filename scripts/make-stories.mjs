@@ -241,6 +241,42 @@ function cardFor(key) {
     };
   }
 
+  /* ---- MERRY CHRISTMAS ----------------------------------------------------
+     The crest in a Santa hat, under tinsel, with a sprig of mistletoe. Asked
+     for by the club on Christmas morning.
+
+     THE DECORATIONS ARE DRAWN, NOT FOUND. Every other picture on this card
+     is the club's own file; a Christmas hat pulled off the web is somebody
+     else's artwork, at somebody else's resolution, with somebody else's
+     licence on it. These are three SVG shapes sized against the crest, so
+     they are sharp at 1080 wide and they stay the club's.
+
+     IT CARRIES THE YEAR, AND THE CLOCK IS SAFE HERE. Reading `new Date()`
+     anywhere the generator writes committed output rewrites a page on a day
+     nobody touched the repository - the trap DTSTAMP fell into. Nothing this
+     script draws is committed: the cards are pictures somebody posts, so
+     "which Christmas is this" is a question only the clock can answer.
+
+     THE CLUB'S OWN COLOURS STAY THE CLUB'S. Orange is the only accent hue
+     on this site and that rule is not being bent: the red, the gold and the
+     green here belong to the OBJECTS - a hat is red, tinsel is gold, holly
+     and mistletoe are green - and not one of them is applied to the crest,
+     the type or the background. The card reads as the badge wearing a hat
+     rather than as a club that changed its colours for a week. The fur and
+     the berries are `#FFF8F3`, which is the club's own warm off-white. */
+  if (key === 'christmas') {
+    const year = new Date().getFullYear();
+    return {
+      file: 'christmas.jpg',
+      xmas: true,
+      eyebrow: `Christmas ${year}`,
+      title: 'Merry Christmas',
+      sub: esc('From everybody at Sue’s Angels FC. Thank you for every Sunday this year.'),
+      foot: 'suesangelsfc.co.uk',
+      date: '',
+    };
+  }
+
   const m = (d.played || []).find((x) => x.id === key || x.slug === key);
   if (m) {
     const nameOf = (n) => (d.players || []).find((p) => p.num === n);
@@ -294,6 +330,166 @@ function cardFor(key) {
     date: esc(a.date || ''),
   };
 }
+
+/* ==========================================================================
+   THE CHRISTMAS DECORATIONS, DRAWN
+
+   Three SVGs built here rather than fetched: a hat, a garland and a sprig.
+   Each is sized in its own viewBox and scaled by CSS, so nothing measures
+   the page and nothing depends on a font or an image loading.
+   ========================================================================== */
+
+const FUR = '#FFF8F3';
+
+/* A SANTA HAT, AND THE FIRST ONE WAS A HOOK. It was drawn as one thick
+   stroked path curving over, which cannot work: a stroke has ONE width, and
+   a hat is a cone - wide at the band, nothing at the tip. A constant-width
+   tube bent through 180 degrees is a red hook, which is exactly what it
+   came out as. So the cone is a FILLED path whose two edges meet at the
+   tip, and the taper is the shape itself rather than a property of a line.
+
+   The band is a rounded rectangle, not the ellipse of the first attempt:
+   an ellipse floated clear of the cone, because the cone's base is a chord
+   and the ellipse's widest point is its centre, so the two only touch at
+   one spot. A rounded rectangle shares the whole base. */
+const santaHat = () => `<svg class="hat" viewBox="0 0 340 310" fill="none"
+  xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="hatR" x1="30" y1="40" x2="300" y2="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#D93B44"/>
+      <stop offset=".55" stop-color="#B3202B"/>
+      <stop offset="1" stop-color="#8E1620"/>
+    </linearGradient>
+    <linearGradient id="furG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E3D7CC"/>
+    </linearGradient>
+  </defs>
+  <!-- the cone: up the left edge, a rounded tip leaning right, back down
+       the right edge, and the base closes it -->
+  <path d="M40 250 C62 150 112 58 198 30 C226 21 252 32 249 56
+           C242 124 268 198 302 250 Z" fill="url(#hatR)"/>
+  <!-- a soft inner edge so the cone reads as round rather than flat -->
+  <path d="M198 36 C180 112 192 190 214 250" stroke="rgba(0,0,0,.10)"
+        stroke-width="26" fill="none" stroke-linecap="round"/>
+  <!-- the band, sharing the whole base -->
+  <rect x="26" y="238" width="288" height="62" rx="31" fill="url(#furG)"/>
+  <!-- and the bobble at the tip -->
+  <circle cx="248" cy="46" r="42" fill="url(#furG)"/>
+</svg>`;
+
+/* TINSEL, GENERATED RATHER THAN TYPED. A garland is a strand with a few
+   hundred bristles off it, and drawing those by hand is a path nobody can
+   read or change. The bristles are placed along a quadratic curve, each at
+   the normal to it, with a varying length and a varying tilt so the strand
+   does not look combed. The jitter is a FIXED pseudo-random sequence, so
+   the same garland comes out every run: a card redrawn on a whim should not
+   be a different picture. */
+const tinsel = (w = 1080, h = 210) => {
+  const x0 = -20; const x1 = w + 20;
+  const cx = w / 2; const cy = h + 92;      // the sag
+  const at = (t) => {
+    const u = 1 - t;
+    return {
+      x: u * u * x0 + 2 * u * t * cx + t * t * x1,
+      y: u * u * 24 + 2 * u * t * cy + t * t * 24,
+    };
+  };
+  /* A fixed sequence: a plain LCG, so "random" is reproducible. */
+  let seed = 20261225;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const bristles = [];
+  const core = [];
+  const N = 420;
+  for (let i = 0; i <= N; i += 1) {
+    const t = i / N;
+    const a = at(Math.max(0, t - 0.002)); const b = at(Math.min(1, t + 0.002));
+    const dx = b.x - a.x; const dy = b.y - a.y;
+    const len = Math.hypot(dx, dy) || 1;
+    /* the normal, then tilted by up to a third of a radian either way */
+    const base = Math.atan2(dx, -dy) + (rnd() - 0.5) * 0.44;
+    const p = at(t);
+    if (i % 12 === 0) core.push(`${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
+    for (const side of [1, -1]) {
+      const l = 11 + rnd() * 21;
+      bristles.push(`<line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${
+        (p.x + Math.cos(base) * l * side).toFixed(1)}" y2="${
+        (p.y + Math.sin(base) * l * side).toFixed(1)}"/>`);
+    }
+  }
+  /* A few baubles hung off the strand, at thirds, so the garland has
+     something to be a garland FOR. */
+  const hung = [0.2, 0.42, 0.62, 0.84].map((t, i) => {
+    const p = at(t); const drop = 54 + (i % 2) * 22;
+    return `<g><line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${
+      (p.y + drop).toFixed(1)}" stroke="rgba(232,180,74,.7)" stroke-width="3"/>`
+      + `<circle cx="${p.x.toFixed(1)}" cy="${(p.y + drop + 17).toFixed(1)}" r="17" fill="${
+        i % 2 ? '#B3202B' : '#E8B44A'}"/>`
+      + `<circle cx="${(p.x - 5).toFixed(1)}" cy="${(p.y + drop + 11).toFixed(1)}" r="5"
+         fill="rgba(255,255,255,.5)"/></g>`;
+  }).join('');
+  return `<svg class="tinsel" viewBox="0 0 ${w} ${h + 170}" xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true" preserveAspectRatio="none">
+    <g stroke="#C9922F" stroke-width="2.6" stroke-linecap="round" opacity=".85">${
+  bristles.join('')}</g>
+    <g stroke="#FFD98A" stroke-width="1.8" stroke-linecap="round" opacity=".5">${
+  bristles.filter((_, i) => i % 4 === 0).join('')}</g>
+    ${/* THE CORE, which the first version had none of: a garland is a cord
+          with bristles off it, and bristles alone with nothing running
+          through them read as scribble, which is exactly how it looked. */''}
+    <path d="${core.join(' ')}" stroke="#E8B44A" stroke-width="9"
+      stroke-linecap="round" fill="none"/>
+    <path d="${core.join(' ')}" stroke="#FFE4A8" stroke-width="3"
+      stroke-linecap="round" fill="none" opacity=".75"/>
+    ${hung}
+  </svg>`;
+};
+
+/* A SPRIG OF MISTLETOE, HUNG RATHER THAN PLACED. Mistletoe is the one with
+   WHITE berries and leaves in opposite pairs; holly has red berries and a
+   spiked edge, and drawing one while calling it the other is exactly the
+   sort of thing somebody notices on a club's Christmas post.
+
+   It hangs from the garland, tied, because that is the only place anybody
+   has ever hung mistletoe. The first version sat it in the bottom-left
+   corner next to the crest, where it touched nothing and read as a sticker
+   somebody had dropped on the artwork; tied to the tinsel it has a reason
+   to be there, and it balances the hat on the opposite shoulder.
+
+   A leaf grows along +x from its own origin, so the left of each pair is
+   the right one mirrored - `scale(-1 1)` before the rotation, which mirrors
+   the angle with it, rather than a second path drawn by hand that can drift
+   out of step with the first. */
+const mistletoe = () => {
+  const leaf = (x, y, rot, sc, flip) => `<path transform="translate(${x} ${y})${
+    flip ? ' scale(-1 1)' : ''} rotate(${rot}) scale(${sc})"
+    d="M0 0 C20 -15 52 -13 70 8 C52 29 20 31 0 15 C-5 11 -5 4 0 0 Z"
+    fill="url(#mlG)" stroke="#1D4529" stroke-width="2.4"/>`;
+  const pair = (x, y, rot, sc) => leaf(x, y, rot, sc, false) + leaf(x, y, rot, sc, true);
+  return `<svg class="misl" viewBox="0 0 200 300" fill="none"
+    xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs><linearGradient id="mlG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#58A066"/><stop offset="1" stop-color="#24592F"/>
+    </linearGradient></defs>
+    ${/* the tie it hangs by, in the garland's own gold */''}
+    <path d="M100 2 C86 14 86 30 100 40 C114 30 114 14 100 2 Z"
+      fill="none" stroke="#E8B44A" stroke-width="6"/>
+    <path d="M100 40 C92 56 90 74 92 96" stroke="#E8B44A" stroke-width="4"
+      stroke-linecap="round"/>
+    ${/* the stems */''}
+    <path d="M100 36 C102 96 98 156 102 212" stroke="#2F6B3E" stroke-width="7"
+      stroke-linecap="round"/>
+    <path d="M101 112 C120 140 130 172 126 206" stroke="#2F6B3E" stroke-width="5.5"
+      stroke-linecap="round"/>
+    ${pair(101, 74, 38, 0.92)}
+    ${pair(100, 136, 52, 1)}
+    ${leaf(124, 176, 44, 0.84, false)}
+    ${/* and the berries, in the club's own warm off-white */''}
+    <g fill="${FUR}" stroke="#D3C6BA" stroke-width="2">
+      <circle cx="100" cy="228" r="16"/><circle cx="128" cy="238" r="13"/>
+      <circle cx="108" cy="254" r="12"/><circle cx="82" cy="246" r="11"/>
+    </g>
+  </svg>`;
+};
 
 const page = (c) => `<!doctype html><html><head><meta charset="utf-8">
 <style>
@@ -399,8 +595,84 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
 .tpts{text-align:right;font-family:Archivo;font-weight:700;font-size:46px;
   letter-spacing:-.02em;color:#FFF8F3}
 .tr--us .tpts{color:#1a0a02}
+/* ---- The Christmas card -------------------------------------------------
+   Its own layout, because the hero is the decorated crest and not a
+   headline: the standard card puts a 150px crest in the corner as a mark of
+   who is speaking, and here the crest IS the picture. */
+.xin{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;padding:150px 86px 96px;text-align:center}
+.tinselwrap{position:absolute;left:0;right:0;top:118px;height:380px;
+  pointer-events:none}
+.tinsel{width:100%;height:100%;display:block}
+/* The crest and its hat share one box so the hat is positioned against the
+   CREST rather than against the frame: change the crest size and the hat
+   follows it, which is the whole reason it is not an absolute offset from
+   the top of the card. */
+.xcrest{position:relative;width:560px;margin:264px 0 0}
+.xcrest img{width:100%;height:auto;display:block;
+  filter:drop-shadow(0 34px 60px rgba(0,0,0,.6))}
+/* SEATED ON THE SHOULDER, MEASURED OFF THE ARTWORK RATHER THAN NUDGED.
+   The shield's top is a shallow dome: the apex is 1.6% down the box at the
+   halfway mark and it falls to 12.7% by 87.5% across. A least-squares line
+   through that right-hand shoulder slopes at 18.5 degrees, which is the
+   rotation here, so the band lies ALONG the edge instead of crossing it and
+   the hat reads as resting on the badge rather than pasted over it.
+
+   THE DOME IS CONVEX, which is the whole difficulty: a straight band laid
+   tangent to it gaps at both ends, and pushed down far enough to close the
+   gap it swallows the shoulder. So the width, the angle and the two offsets
+   were solved together against the badge's own alpha channel - the band's
+   underside is read against the shield's top edge at a hundred points along
+   it, and the answer keeps the overlap between 3px at the shallowest and
+   19px at the deepest. Never nought, so it never floats; never 30, so the
+   shield's top-right corner is still there to rest on.
+
+   The band runs (288, -15) to (540, 64) in the crest's box, finishing past
+   the shield's own edge at 490, because a hat overhangs the head it is on.
+
+   THREE EARLIER PASSES ARE WHY THIS IS ARITHMETIC AND NOT TASTE. At 9
+   degrees the band crossed the dome at a visibly wrong angle and floated
+   clear of it on the left. Dropping it to close that gap put it through the
+   wordmark, and a hat covering the club's own name has eaten the thing it
+   was decorating. Seating it on the measured shoulder fixed the angle and
+   sank it 30px in, which hid the corner it was supposed to be sitting on -
+   correct by the measurement I had taken, and the measurement was of the
+   wrong edge: the band's CENTRE line against the dome rather than its
+   underside. */
+.hat{position:absolute;width:312px;height:auto;left:289px;top:-217px;
+  transform:rotate(17.5deg);
+  filter:drop-shadow(0 16px 26px rgba(0,0,0,.45))}
+/* TIED TO THE GARLAND, at the point the curve actually reaches. The strand
+   is a quadratic from (-20, 24) to (1100, 24) pulled down to (540, 302), so
+   at t = 0.14 it passes through (137, 91) inside the tinsel's own box, and
+   the tie is pinned there. Hard-coding a pleasing-looking offset would come
+   apart the first time the sag changed. */
+.misl{position:absolute;width:224px;height:auto;left:26px;top:80px;
+  transform:rotate(-7deg);transform-origin:50% 6%;
+  filter:drop-shadow(0 14px 22px rgba(0,0,0,.5))}
+.xeye{margin-top:74px;font-family:Geist;font-weight:700;font-size:28px;
+  letter-spacing:.26em;text-transform:uppercase;color:#FF7034}
+.xtitle{margin-top:26px;font-family:Archivo;font-weight:500;font-size:136px;
+  line-height:.96;letter-spacing:-.04em;font-variation-settings:'wdth' 106;
+  color:#FFF8F3}
+.xrule{width:132px;height:5px;background:#FF7034;margin:46px auto 0}
+.xsub{margin-top:44px;max-width:760px;font-family:Geist;font-weight:400;
+  font-size:38px;line-height:1.42;color:rgba(255,248,243,.78)}
 </style></head><body>
 <div class="bg"></div><div class="grain"></div>
+${c.xmas ? `<div class="tinselwrap">${tinsel()}${mistletoe()}</div>
+<div class="xin">
+  <div class="xcrest">
+    <img src="/assets/badge/sue-angels-badge-cutout.png" alt="">
+    ${santaHat()}
+  </div>
+  <div class="xeye">${c.eyebrow}</div>
+  <div class="xtitle">${c.title}</div>
+  <div class="xrule"></div>
+  <div class="xsub">${c.sub}</div>
+  <div style="flex:1"></div>
+  <div class="sticker"></div>
+</div>` : `
 <div class="in">
   <div><img class="crest" src="/assets/badge/sue-angels-badge-orange.png" alt="">
     <div class="eyebrow">${c.eyebrow}</div></div>
@@ -442,7 +714,7 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
       ${c.sub ? `<div class="venue">${c.sub}</div>` : ''}`}
   </div>
   <div><div class="date">${c.date}</div><div class="sticker"></div></div>
-</div></body></html>`;
+</div>`}</body></html>`;
 
 const PORT = 4399;
 const TYPES = { '.png': 'image/png', '.woff2': 'font/woff2', '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };

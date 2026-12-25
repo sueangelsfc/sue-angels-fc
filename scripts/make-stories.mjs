@@ -22,6 +22,7 @@ import { oppBadgeSrc } from '../src/templates/home.mjs';
 import { quizBank, quizSeason } from '../src/lib/quiz-bank.mjs';
 import { gamesBank } from '../src/lib/games-bank.mjs';
 import { GAME_NAMES } from '../src/templates/games.mjs';
+import { CLUB } from '../src/lib/club.mjs';
 
 const ROOT = process.cwd();
 const PROFILE = path.join(os.tmpdir(), 'sa-stories-profile');
@@ -264,6 +265,107 @@ function cardFor(key) {
      the type or the background. The card reads as the badge wearing a hat
      rather than as a club that changed its colours for a week. The fur and
      the berries are `#FFF8F3`, which is the club's own warm off-white. */
+  /* ---- THE CHRISTMAS LETTER ----------------------------------------------
+     A letter from the club to its own people, on paper, laid on the club's
+     own ground. Asked for after the card.
+
+     IT IS A LETTER, NOT A RESULTS POST. The first draft gave the record a
+     paragraph of its own - played, won, scored, conceded, twice over - and
+     the club read it back and said it was too much about the season. It was
+     right: a reader does not need telling in a Christmas letter that the
+     club scored 90 and conceded 11, and a wall of figures is the one thing
+     that stops a letter sounding like a person.
+
+     The record is one sentence now, and it is still DERIVED rather than
+     typed - the division, the title, whether that season was unbeaten, and
+     where the club stands today all come off the dataset the website
+     publishes from, so the letter cannot disagree with the site and next
+     Christmas it is right without anybody editing it.
+
+     THE FEELING COMES FROM WHAT A SUNDAY ACTUALLY IS, not from adjectives.
+     The house rule is to understate, and understating is not the same as
+     being flat: somebody driving somebody else across London, a ball being
+     pumped up on a frozen pitch and a little brother on a touchline in the
+     cold do the work that "incredible" and "historic" cannot.
+
+     ON THE CAUSE, IN THE CLUB'S OWN WORDS. The house rule elsewhere on this
+     site is to say plainly that Susan Anne Martin died of sepsis, because
+     the alternatives on offer are "lost her battle" and "fought", and those
+     are wrong about what an illness is. The club read this card and said
+     that sentence is tone deaf on Christmas Day, and it is right: /cause.html
+     is where the club explains itself, and a Christmas letter to its own
+     people is not a place that has to state a death to mean it.
+
+     "This club was created for a special reason" is the club's own phrasing,
+     and it is not a euphemism for dying - it says nothing about how she died
+     at all, which is the difference. Her name stays, the sepsis stays, and
+     the plain sentence stays on the page built for it.
+
+     The line about an empty chair is for everybody reading it, not about
+     her, because a club card is not the place to speak for a family.
+
+     THE THANK-YOU FOLLOWS THE MEN AND NOTHING ELSE. "Thank you to every one
+     of them" has no noun of its own, so with the fixtures paragraph in
+     between it thanked five league matches. Same fault the quiz bank calls
+     DANGLING, in prose rather than in a question. */
+  if (key === 'letter') {
+    const d8 = d.nextDivisionTable || {};
+    const us8 = (d8.table || []).find((r) => /Sue/i.test(r.c || ''));
+    const t10 = (d.table || []).find((r) => r.us);
+    const y = new Date().getFullYear();
+    const yr = (d.played || []).filter((m) => !m.friendly
+      && String(m.iso || '').startsWith(String(y)));
+    const won = yr.filter((m) => m.outcome === 'W').length;
+    const lost = yr.filter((m) => m.outcome === 'L').length;
+    /* MEN WHO ACTUALLY PLAYED, not the size of the roster and not the
+       starters either. A squad list counts people the club has registered;
+       the sentence underneath is about who turned up, so it is the eleven
+       plus anybody the record can prove came off the bench. Starters alone
+       came to 29, which also happens to be the number of matches won, and
+       two unrelated 29s in neighbouring sentences read as a mistake. */
+    const played2 = new Set(yr.flatMap((m) => [
+      ...(((m.detail || {}).starters) || []).map((x) => x.num),
+      ...(((m.detail || {}).bench) || []).filter((b) => b.on).map((b) => b.num),
+    ])).size;
+    const lgLeft = (d.upcoming || []).filter((f) => /League Eight/i.test(f.competition || '')).length;
+    const cupLeft = (d.upcoming || []).length - lgLeft;
+    const nWord = (n) => ['no', 'one', 'two', 'three', 'four', 'five', 'six',
+      'seven', 'eight', 'nine', 'ten'][n] || String(n);
+    return {
+      file: 'letter.jpg',
+      letter: true,
+      eyebrow: `Christmas ${y}`,
+      title: 'A letter to everyone at Sue\u2019s Angels',
+      body: [
+        esc('This club was created for a special reason. We play in memory of Susan '
+          + 'Anne Martin, and everything here comes back to her. We keep talking about '
+          + 'sepsis to anybody who will listen.'),
+        esc('Christmas is a time when a lot of people are thinking about somebody who '
+          + 'is not at the table. If that is you this week, you are not on your own.'),
+        esc('A Sunday here starts in the dark. Somebody is driving somebody else across '
+          + 'London. Somebody is pumping up a ball on a frozen pitch. Somebody\u2019s mum, or '
+          + 'girlfriend, or little brother is stood on a touchline in the cold with '
+          + 'nothing to gain from being there. None of that ends up in a league table.'),
+        t10 ? esc('What this lot have built is worth one sentence. '
+          + `${d.titleDivision} champions${t10.lost === 0 ? ', unbeaten' : ''}, promoted, and `
+          + (us8 ? `${us8.p === 1 ? 'top of' : `${us8.p} in`} ${d8.division} ` : '')
+          + 'going into the new year. The rest of the story is who kept turning up.') : '',
+        esc('Thank you to every player, to the gaffer and the coaches, to the families '
+          + 'on the touchline, to the businesses whose names are on the shirt, and to '
+          + 'everybody who has had a hand in this club without ever asking for a mention.'),
+        esc('Look after each other this week. Eat too much. Ring the people you have been '
+          + 'meaning to ring. We will see you in the new year, same as ever, in the cold.'),
+      ].filter(Boolean),
+      merry: 'Merry Christmas to you and yours',
+      /* NO LINE UNDER THE GREETING. It read "see you in the new year" directly
+         beneath a paragraph that had just said it, which is the letter
+         clearing its throat twice. The hand signs off on its own. */
+      close: '',
+      foot: 'suesangelsfc.co.uk',
+      date: '',
+    };
+  }
+
   if (key === 'christmas') {
     const year = new Date().getFullYear();
     return {
@@ -475,7 +577,7 @@ const tinsel = (w = 1080, h = 210) => {
    the right one mirrored - `scale(-1 1)` before the rotation, which mirrors
    the angle with it, rather than a second path drawn by hand that can drift
    out of step with the first. */
-const mistletoe = () => {
+const mistletoe = (tie = true) => {
   const leaf = (x, y, rot, sc, flip) => `<path transform="translate(${x} ${y})${
     flip ? ' scale(-1 1)' : ''} rotate(${rot}) scale(${sc})"
     d="M0 0 C20 -15 52 -13 70 8 C52 29 20 31 0 15 C-5 11 -5 4 0 0 Z"
@@ -486,11 +588,13 @@ const mistletoe = () => {
     <defs><linearGradient id="mlG" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#58A066"/><stop offset="1" stop-color="#24592F"/>
     </linearGradient></defs>
-    ${/* the tie it hangs by, in the garland's own gold */''}
-    <path d="M100 2 C86 14 86 30 100 40 C114 30 114 14 100 2 Z"
+    ${/* THE TIE IS WHAT MAKES IT HANG, so it comes off when the sprig is
+          laid in a corner instead. A loop of gold on a letter that is
+          pinned to nothing reads as a mistake. */''}
+    ${tie ? `<path d="M100 2 C86 14 86 30 100 40 C114 30 114 14 100 2 Z"
       fill="none" stroke="#E8B44A" stroke-width="6"/>
     <path d="M100 40 C92 56 90 74 92 96" stroke="#E8B44A" stroke-width="4"
-      stroke-linecap="round"/>
+      stroke-linecap="round"/>` : ''}
     ${/* the stems */''}
     <path d="M100 36 C102 96 98 156 102 212" stroke="#2F6B3E" stroke-width="7"
       stroke-linecap="round"/>
@@ -650,12 +754,18 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
    degrees the band crossed the dome at a visibly wrong angle and floated
    clear of it on the left. Dropping it to close that gap put it through the
    wordmark, and a hat covering the club's own name has eaten the thing it
+   IN PER CENT, NOT PIXELS, so the same hat sits correctly on a crest of
+   any size: 312/560, 289/560 and -217/560. The top offset resolves against the
+   containing block's height rather than its width, which is safe only
+   because the crest is square - it is, at 512 by 512, and the letter card
+   reuses the hat at a tenth of the size on the strength of it.
+
    was decorating. Seating it on the measured shoulder fixed the angle and
    sank it 30px in, which hid the corner it was supposed to be sitting on -
    correct by the measurement I had taken, and the measurement was of the
    wrong edge: the band's CENTRE line against the dome rather than its
    underside. */
-.hat{position:absolute;width:312px;height:auto;left:289px;top:-217px;
+.hat{position:absolute;width:55.71%;height:auto;left:51.61%;top:-38.75%;
   transform:rotate(17.5deg);
   filter:drop-shadow(0 16px 26px rgba(0,0,0,.45))}
 /* TIED TO THE GARLAND, at the point the curve actually reaches. The strand
@@ -682,9 +792,84 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
   font-size:31px;line-height:1.44;color:rgba(255,248,243,.80)}
 .xsub p + p{margin-top:22px}
 .xin .sticker{height:210px}
+/* ---- The Christmas letter ----------------------------------------------
+   Paper, laid on the club's own ground. The other cards here are the club
+   speaking on a dark field; a letter wants to look like a letter, so this
+   one is warm off-white with dark ink and the brand stays in the ground
+   behind it, the rule, and the crest.
+
+   #FFF8F3 is the club's own warm off-white, not a generic white, and the
+   ink is near-black rather than the site's own --text, which is a token
+   for a dark page and would be invisible here. */
+/* IT HUGS ITS CONTENT AND SITS CENTRED. Pinned top and bottom, the paper
+   was the height of the frame and the letter finished two thirds of the way
+   down it, leaving 400px of blank page above the sign-off that read as text
+   that had failed to load. Auto height and a centre line puts the dark
+   margin at both ends instead, clear of Instagram's own furniture. */
+.lt{position:absolute;left:58px;right:58px;top:50%;transform:translateY(-50%);
+  background:#FFF8F3;border-radius:8px;padding:56px 62px 48px;
+  display:flex;flex-direction:column;text-align:left;
+  box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08)}
+.lt__crest{position:relative;width:118px;align-self:center}
+.lt__crest img{width:100%;height:auto;display:block}
+.lt__eye{align-self:center;margin-top:22px;font-family:Geist;font-weight:700;
+  font-size:21px;letter-spacing:.24em;text-transform:uppercase;color:#C2521E}
+.lt__h{margin-top:16px;font-family:Archivo;font-weight:500;font-size:50px;
+  line-height:1.04;letter-spacing:-.03em;font-variation-settings:'wdth' 104;
+  color:#14100D;text-align:center}
+.lt__rule{width:108px;height:4px;background:#FF7034;margin:26px auto 0}
+.lt__body{margin-top:30px;font-family:Geist;font-weight:400;font-size:25px;
+  line-height:1.5;color:#2A231E}
+.lt__body p + p{margin-top:17px}
+/* THE TWO PLACES A LETTER IS HANDWRITTEN: the greeting and the name at the
+   bottom. Snell Roundhand because it is a real script face rather than an
+   oblique faked off a roman one - neither Archivo nor Geist ships an italic,
+   and a synthesised slant on a grotesque reads as a rendering fault, not as
+   a hand. It only has to exist on the machine that PRINTS the card, because
+   what ships is a JPEG. */
+.lt__merry{margin-top:30px;font-family:'Snell Roundhand','Apple Chancery',cursive;
+  font-weight:700;font-style:italic;font-size:50px;line-height:1.2;
+  color:#14100D;text-align:center;white-space:nowrap}
+.lt__close{margin-top:16px;font-family:Geist;font-weight:400;font-size:24px;
+  color:#5A4F47;text-align:center}
+/* SIGNED BY THE CLUB, which is the one signature that is honest here. A
+   hand reading "Stephen Epathite" would be a real person's name forged on
+   words he has not seen; the club's own name in the same hand says exactly
+   as much and nobody has been put behind it. */
+.lt__sign{margin-top:30px;padding-top:26px;border-top:1px solid rgba(20,16,13,.14);
+  display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.lt__from b{display:block;font-family:'Snell Roundhand','Apple Chancery',cursive;
+  font-weight:700;font-style:italic;font-size:46px;line-height:1.05;
+  letter-spacing:.01em;color:#14100D}
+.lt__from i{display:block;margin-top:5px;font-family:Geist;font-style:normal;
+  font-weight:400;font-size:20px;color:#6B5F56}
+.lt__url{font-family:Geist;font-weight:700;font-size:19px;letter-spacing:.11em;
+  text-transform:uppercase;color:#C2521E;white-space:nowrap}
+/* A sprig laid over the paper's top corner, the way a card has holly on it.
+   It overhangs the edge, which is what stops it reading as a picture
+   printed on the page. */
+.lt__sprig{position:absolute;width:188px;height:auto;left:-44px;top:-40px;
+  transform:rotate(128deg);
+  filter:drop-shadow(0 12px 20px rgba(0,0,0,.45))}
 </style></head><body>
 <div class="bg"></div><div class="grain"></div>
-${c.xmas ? `<div class="tinselwrap">${tinsel()}${mistletoe()}</div>
+${c.letter ? `<div class="lt">
+  ${mistletoe(false).replace('class="misl"', 'class="lt__sprig"')}
+  <div class="lt__crest">
+    <img src="/assets/badge/sue-angels-badge-cutout.png" alt="">
+    ${santaHat()}
+  </div>
+  <div class="lt__eye">${c.eyebrow}</div>
+  <div class="lt__h">${c.title}</div>
+  <div class="lt__rule"></div>
+  <div class="lt__body">${c.body.map((t) => `<p>${t}</p>`).join('')}</div>
+  <div class="lt__merry">${c.merry}</div>
+  ${c.close ? `<div class="lt__close">${c.close}</div>` : ''}
+  <div class="lt__sign">
+    <div class="lt__from"><b>Sue’s Angels FC</b><i>Playing for sepsis awareness since ${CLUB.founded}</i></div>
+    <div class="lt__url">${c.foot}</div>
+  </div>
+</div>` : c.xmas ? `<div class="tinselwrap">${tinsel()}${mistletoe()}</div>
 <div class="xin">
   <div class="xcrest">
     <img src="/assets/badge/sue-angels-badge-cutout.png" alt="">

@@ -14225,10 +14225,16 @@
             "last": "Morally",
             "first": "Sebastian",
             "position": "Midfielder"
+          },
+          {
+            "num": 48,
+            "last": "Saleh",
+            "first": "Mennar",
+            "position": "Winger"
           }
         ]
       },
-      "updated_at": "2026-09-28T11:42:54.077+00:00"
+      "updated_at": "2026-12-25T12:02:24.308+00:00"
     },
     {
       "key": "roster:status",
@@ -14397,7 +14403,7 @@
           }
         }
       },
-      "updated_at": "2026-09-28T11:43:35.652+00:00"
+      "updated_at": "2026-12-25T12:02:24.462+00:00"
     },
     {
       "key": "roster:trialists",

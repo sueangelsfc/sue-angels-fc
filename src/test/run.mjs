@@ -16458,6 +16458,75 @@ console.log(`  classes on an element no rule reaches, one page per family: ${orp
 }
 
 /* ==========================================================================
+   THE YEAR IN REVIEW IS A SHIPPED LIBRARY NOTHING IMPORTED
+
+   `src/lib/review-year.mjs` is 650 lines that produce a document the club
+   hands out, and no check in this file had ever loaded it. A SYNTAX ERROR
+   in it passed all 6,433 checks: `npm run build` does not import it, so the
+   whole suite went green over a module that could not be parsed, and the
+   only thing that said so was a person running `npm run review`.
+
+   That is the same shape as every other defect written down in this file -
+   a mechanism with no reader - and the cheapest possible fix is to render
+   it. Parsing it catches the syntax; rendering it catches the next
+   `goalsByGroup.length` on an object, which skipped a whole table on every
+   build for weeks and read exactly like a year with nothing to say about
+   where its goals came from.
+   ========================================================================== */
+{
+  const { reviewYear, reviewBody } = await import(path.join(ROOT, 'src', 'lib', 'review-year.mjs'));
+  const YR = '2026';
+  const { buildDataset: bdRV } = await import(path.join(ROOT, 'src', 'lib', 'dataset.mjs'));
+  const dRV = bdRV();
+  const rv = reviewYear(dRV, YR);
+  check('the year in review builds a model of the calendar year',
+    rv && rv.played && rv.played.length > 20, `${rv && rv.played && rv.played.length} matches`);
+
+  const body = reviewBody(dRV, rv, (n) => `<img alt="${n}">`);
+  check('and renders a document', body.length > 20000, `${body.length} chars`);
+
+  /* EVERY SECTION DRAWS. A section that quietly produces nothing is this
+     document's own recurring fault, and the count is the only thing that
+     notices. */
+  const secs = (body.match(/<section class="rv-sec/g) || []).length;
+  check('with every one of its sections drawn', secs === 15, `${secs} of 15`);
+
+  /* NOTHING THE READER SEES MAY BE A PLACEHOLDER. The own-goal entry read
+     as the bare word "goal" in a scorer list for as long as the document
+     has existed, because the surname reduction was applied to `Own goal`. */
+  const txt = body.replace(/<[^>]+>/g, ' ');
+  const junk = ['undefined', 'NaN', '[object Object]', 'Invalid Date', 'null-null']
+    .filter((w) => txt.includes(w));
+  check('and no placeholder in anything it prints', junk.length === 0, junk.join(', '));
+  check('and an own goal is named, not reduced to the word goal',
+    !/,\s*goal\s*[,<]/.test(txt), 'a scorer list printed a bare "goal"');
+
+  /* A SECOND MEASURE ON A BAR IS STACKED. Painted from the same origin it
+     drew `v` minus `v2` in the accent colour and vanished entirely wherever
+     v2 was the larger, which was true of three rows of the goals chart. */
+  const bars = [...body.matchAll(/<rect class="rv-bar" x="(\d+(?:\.\d+)?)"[^>]*width="(\d+(?:\.\d+)?)"[^>]*\/>\s*<rect class="rv-bar rv-bar--2" x="(\d+(?:\.\d+)?)"/g)];
+  check('a stacked bar starts where the first one ends', bars.length > 0
+    && bars.every(([, x, w, x2]) => Number(x2) >= Number(x) + Number(w)),
+    `${bars.length} stacked bars`);
+
+  /* THE LEGEND CANNOT DROP A CATEGORY. The labels used to live inside the
+     segments and a segment narrower than a constant was skipped, so the
+     chart showed two kinds of goal where the record holds three. */
+  const kinds = rv.goalKinds;
+  const keys = (body.match(/class="rv-key__sw rv-key__sw--\d+"/g) || []).length;
+  check('and the goal-kind legend names every kind the record holds',
+    keys === kinds.rows.length, `${keys} swatches for ${kinds.rows.length} kinds`);
+
+  /* THE CAUSE PAGE PUBLISHES THE SIGNS. It carried two sentences while the
+     six signs sat in club.mjs unused, which is the one thing in the whole
+     document a reader could actually use. */
+  const { SEPSIS: SX } = await import(path.join(ROOT, 'src', 'lib', 'club.mjs'));
+  const missing = SX.adultSigns.filter((x) => !body.includes(x.title));
+  check('and the last page carries all six signs of sepsis',
+    missing.length === 0, missing.map((x) => x.title).join(', '));
+}
+
+/* ==========================================================================
    THE REPORT GOES LAST, AND THAT IS NOT A TIDINESS PREFERENCE
 
    It used to sit two thirds of the way down this file, because for a long

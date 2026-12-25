@@ -123,7 +123,13 @@ em { font-style: normal; }
 .rv-toc li i { font-style: normal; color: #918b86; display: block; margin-left: 9mm; font-size: 8.4pt; }
 
 /* ---- Sections ---- */
+/* A SECTION NUMBER AND ITS HEADING ALONE AT THE FOOT OF A PAGE reads as a
+   section with nothing in it. Three of the fifteen shipped that way. The
+   rail, the heading and whatever comes first are kept together. */
 .rv-sec { page-break-inside: auto; margin-block-end: 9mm; }
+.rv-sec--fresh { page-break-before: always; break-before: page; }
+.rv-sec > .rv-rail { break-after: avoid; page-break-after: avoid; }
+.rv-h2 { break-after: avoid; page-break-after: avoid; }
 .rv-rail { display: flex; justify-content: space-between; font-size: 7.2pt; letter-spacing: 0.2em;
   text-transform: uppercase; color: ${ORANGE}; font-weight: 700; margin: 0 0 1.5mm; }
 .rv-rail__n { opacity: 0.55; margin-right: 3mm; }
@@ -137,8 +143,14 @@ em { font-style: normal; }
 
 /* ---- Tiles ---- */
 .rv-tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2.4mm; margin: 0 0 5mm; }
+/* A GRID ITEM'S min-width IS auto, so it refuses to shrink below the widest
+   thing in it, and a tile row that gains a longer label would push its last
+   tile off the right margin. Measured at the print content width before this
+   was added and nothing overflowed, so this is a guard rather than a fix:
+   the sixth tile ends flush with the margin, which is correct and reads in a
+   downsampled page image exactly like a tile that has been cut off. */
 .rv-tile { background: #17181c; border: 0.25mm solid #2a2b31; border-radius: 2mm; padding: 3mm 2.5mm;
-  page-break-inside: avoid; }
+  page-break-inside: avoid; min-width: 0; overflow-wrap: anywhere; }
 .rv-tile b { display: block; font-family: Archivo; font-size: 21pt; line-height: 1; color: #fff;
   font-variant-numeric: tabular-nums; }
 .rv-tile i { font-style: normal; display: block; font-size: 7.4pt; letter-spacing: 0.12em;
@@ -225,8 +237,21 @@ em { font-style: normal; }
 .rv-axis__k { fill: #7d7872; font-family: Geist; font-size: 9px; text-anchor: middle; }
 .rv-rail--0 { fill: ${ORANGE}; } .rv-rail--1 { fill: #b04f24; } .rv-rail--2 { fill: #6a3a22; }
 .rv-rail--none { fill: #26272c; }
-.rv-rail__k { fill: #e2ddd8; font-family: Geist; font-size: 10px; }
-.rv-rail__v { fill: ${ORANGE}; font-family: Geist; font-size: 11px; font-weight: 700; }
+.rv-signs { list-style: none; margin: 0 0 5mm; padding: 0;
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.6mm 5mm; }
+.rv-signs li { display: flex; gap: 3mm; align-items: flex-start; break-inside: avoid;
+  background: #17181c; border: 0.25mm solid #2a2b31; border-radius: 2mm; padding: 2.8mm 3mm; }
+.rv-signs b { font-family: Archivo; font-size: 15pt; line-height: 1; color: ${ORANGE};
+  width: 6mm; flex: 0 0 6mm; }
+.rv-signs em { display: block; font-style: normal; color: #fff; font-weight: 600; margin-bottom: 0.6mm; }
+.rv-signs span { font-size: 8.8pt; line-height: 1.4; color: #b9b2ac; }
+.rv-key { list-style: none; margin: 2mm 0 0; padding: 0; display: flex; flex-wrap: wrap;
+  gap: 1.5mm 6mm; font-size: 8.6pt; color: #ded8d2; }
+.rv-key li { display: flex; align-items: center; gap: 1.8mm; }
+.rv-key b { color: ${ORANGE}; font-weight: 700; }
+.rv-key__sw { display: block; width: 3.4mm; height: 2.2mm; border-radius: 0.6mm; }
+.rv-key__sw--0 { background: ${ORANGE}; } .rv-key__sw--1 { background: #b04f24; }
+.rv-key__sw--2 { background: #6a3a22; } .rv-key__sw--none { background: #26272c; }
 `;
 
 const s = r.summary;

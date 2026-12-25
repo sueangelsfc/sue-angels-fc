@@ -1,5 +1,5 @@
 {
-  "_source": "Told by the club on 13 September 2026: for 26/27 the club captain is Dan McLane and the vice-captain is Andrew Allen. No third-choice captain was named. Told by the club on 6 November 2026: Luke Munns is Player of the Month for October 2026, for the matches against Peps All Stars, Juizo and TSM Rovers. The club's own award, so the TSM match of 1 November counts towards it and the citation names the three rather than claiming a calendar month. Told by the club on 29 November 2026: Andrew Allen is Player of the Month for November 2026, for quality performances since moving into midfield. The citation names the three matches the record holds team sheets for (1, 8 and 15 November); the 22nd was a walkover and the 29th is not yet entered in the panel.",
+  "_source": "Told by the club on 13 September 2026: for 26/27 the club captain is Dan McLane and the vice-captain is Andrew Allen. No third-choice captain was named. Told by the club on 6 November 2026: Luke Munns is Player of the Month for October 2026, for the matches against Peps All Stars, Juizo and TSM Rovers. The club's own award, so the TSM match of 1 November counts towards it and the citation names the three rather than claiming a calendar month. Told by the club on 29 November 2026: Andrew Allen is Player of the Month for November 2026, for quality performances since moving into midfield. The citation names the three matches the record holds team sheets for (1, 8 and 15 November); the 22nd was a walkover and the 29th is not yet entered in the panel. Told by the club on 23 December 2026: Andrew Allen is Player of the Year for 2026, voted by the players. A CALENDAR-YEAR award, not an end-of-season one, which is why it is filed under the season the vote was held in (26/27) with the year in the title: the club's season awards are given in May and this was settled in December.",
   "_note": "Recognition the club has decided and not entered in Control panel -> Recognition. The same device as articles-extra.json: it sits under the database, so a record entered in the panel with the same id, or a leadership record for the same season, wins and this one drops out of the build. A leadership record is a fact about a SEASON, so 25/26's (Jim El Bayati, Dan McLane, Andrew Allen) stays in the site's own baseline and keeps its place on the 25/26 tabs; every page that shows today's armband reads the latest season's record.",
   "recognition": [
     {
@@ -29,6 +29,15 @@
       "playerId": 2,
       "playerName": "Andrew Allen",
       "reason": "Congratulations to Andy on being named Sue’s Angels FC Player of the Month for November.\n\nThree starts, three wins, and all three of them in the middle of the pitch. He had started the season at left wing back; the team sheets for 1, 8 and 15 November put him at left centre midfield, asked to do a different job in each one. A mezzala against TSM Rovers, a ball-winner at Brockwell, box to box against The Station.\n\nThe 6-1 at Clapham Common was his: the club named him Player of the Match. A fortnight later he played in Jon Lloyd for the 74th-minute winner that put us through in the county cup, the one afternoon in the month that was genuinely in doubt.\n\nA move into midfield eight games into a season is a thing that can quietly cost a side. This one has not.\n\nCongratulations, Andy."
+    },
+    {
+      "id": "season-2627-player-of-the-year-2026",
+      "type": "season_award",
+      "title": "Player of the Year 2026",
+      "season": "26/27",
+      "awardedOn": "2026-12-23",
+      "playerId": 2,
+      "description": "Voted by the players. Twenty-eight of the thirty-one matches the club contested in 2026, seven goals and eight assists, six penalties scored from seven taken, and six different jobs across five positions, which is more than the club asked of anybody else."
     }
   ]
 }

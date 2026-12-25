@@ -25,7 +25,7 @@
    rather than quietly preferring one.
    ========================================================================== */
 import { esc, attr, clubCrest } from './html.mjs';
-import { CLUB } from './club.mjs';
+import { CLUB, SEPSIS, SOURCES } from './club.mjs';
 import * as S from './stats.mjs';
 import { clubIdentity } from './club-name.mjs';
 
@@ -107,21 +107,37 @@ export function monthColumns(rows, label) {
    nothing here is a bare numeral sitting beside a person: this club plays with
    no squad numbers and a digit next to a name is the one thing the site
    refuses to print. */
+/* TWO MEASURES ON ONE BAR ARE STACKED, AND FOR A LONG TIME THEY WERE PAINTED
+   ON TOP OF EACH OTHER. The second rect was drawn from the same origin as the
+   first, so what the reader saw in the accent colour was `v` MINUS `v2` - a
+   quantity nobody asked for - and where v2 was the larger the bar vanished
+   under it entirely.
+
+   It was wrong on both charts in this document that use two measures. On the
+   goals chart Andrew Allen's seven and Danny Jackson's seven drew as a bar of
+   nothing, because each has more assists than goals, and Jon Lloyd's six goals
+   drew SIXTEEN units long, putting him fourth on a chart of goalscorers. On
+   the appearances chart a man who started every match he played was a bar with
+   no accent in it at all.
+
+   Stacked, the length is the total and each part is its own share, which is
+   the only reading that makes both numbers true at once. */
 export function rankBars(rows, { label = '', unit = '', second = '' } = {}) {
   if (!rows.length) return '';
-  const top = Math.max(1, ...rows.map((r) => r.v));
+  const top = Math.max(1, ...rows.map((r) => r.v + (r.v2 || 0)));
   const W = 660; const rowH = 24; const gut = 168; const tail = 54;
+  const span = W - gut - tail;
   return `<figure class="rv-chart">
     <svg viewBox="0 0 ${W} ${rows.length * rowH + 6}" role="img"
       aria-label="${attr(`${label}: ${rows.map((r) => `${r.k} ${r.v}${unit}`).join(', ')}`)}">
       ${rows.map((r, i) => {
     const y = i * rowH + 3;
-    const w = Math.max(2, (r.v / top) * (W - gut - tail));
-    const w2 = r.v2 ? Math.max(1.5, (r.v2 / top) * (W - gut - tail)) : 0;
+    const w = Math.max(2, (r.v / top) * span);
+    const w2 = r.v2 ? Math.max(1.5, (r.v2 / top) * span) : 0;
     return `<text class="rv-bar__k" x="0" y="${y + 14}">${esc(r.k)}</text>
       <rect class="rv-bar" x="${gut}" y="${y + 3}" width="${w.toFixed(1)}" height="13" rx="2"/>
-      ${w2 ? `<rect class="rv-bar rv-bar--2" x="${gut}" y="${y + 3}" width="${w2.toFixed(1)}" height="13" rx="2"/>` : ''}
-      <text class="rv-bar__v" x="${(gut + w + 6).toFixed(1)}" y="${y + 14}">${esc(String(r.v))}${esc(unit)}${r.v2 != null ? `<tspan class="rv-bar__v2"> / ${esc(String(r.v2))}</tspan>` : ''}</text>`;
+      ${w2 ? `<rect class="rv-bar rv-bar--2" x="${(gut + w + 1.5).toFixed(1)}" y="${y + 3}" width="${w2.toFixed(1)}" height="13" rx="2"/>` : ''}
+      <text class="rv-bar__v" x="${(gut + w + w2 + (w2 ? 8 : 6)).toFixed(1)}" y="${y + 14}">${esc(String(r.v))}${esc(unit)}${r.v2 ? `<tspan class="rv-bar__v2"> / ${esc(String(r.v2))}</tspan>` : ''}</text>`;
   }).join('')}
     </svg>
     ${label ? `<figcaption>${esc(label)}${second ? ` &middot; ${esc(second)}` : ''}</figcaption>` : ''}
@@ -212,12 +228,23 @@ export function railChart(rows, total, { label = '', note = '' } = {}) {
       ${rows.map((r, i) => {
     const w = (r.n / total) * W;
     const x = at; at += w;
-    return `<rect class="rv-rail rv-rail--${i}" x="${x.toFixed(1)}" y="0" width="${Math.max(0.5, w).toFixed(1)}" height="17" rx="2"/>
-      ${w > 54 ? `<text class="rv-rail__k" x="${(x + 5).toFixed(1)}" y="31">${esc(r.label)}</text>
-      <text class="rv-rail__v" x="${(x + 5).toFixed(1)}" y="45">${r.n}</text>` : ''}`;
+    return `<rect class="rv-rail rv-rail--${i}" x="${x.toFixed(1)}" y="0" width="${Math.max(0.5, w).toFixed(1)}" height="17" rx="2"/>`;
   }).join('')}
       ${known < total ? `<rect class="rv-rail rv-rail--none" x="${at.toFixed(1)}" y="0" width="${(W - at).toFixed(1)}" height="17" rx="2"/>` : ''}
     </svg>
+    ${/* THE LABELS USED TO SIT INSIDE THE SEGMENTS and two of the three
+          collided into "From a set pied-rom open play" while the THIRD was
+          never drawn at all: a segment narrower than 54 units was silently
+          skipped, and Penalties is 49 units wide, so the chart showed two
+          categories where the record holds three. A guard written as a
+          constant cannot know how wide the word it is hiding would be. A
+          legend always fits, and it can never drop a row. */''}
+    <ul class="rv-key">
+      ${rows.map((r, i) => `<li><i class="rv-key__sw rv-key__sw--${i}"></i>${esc(r.label)}
+        <b>${r.n}</b></li>`).join('')}
+      ${known < total ? `<li><i class="rv-key__sw rv-key__sw--none"></i>Not recorded
+        <b>${total - known}</b></li>` : ''}
+    </ul>
     <figcaption>${esc(label)}${note ? ` &middot; ${esc(note)}` : ''}</figcaption>
   </figure>`;
 }
@@ -304,8 +331,21 @@ export function reviewYear(d, year = '2026') {
   const potm = rec.filter((r) => r.type === 'potm' && yearOfMonth(r.season, r.month) === year)
     .map((r) => ({ ...r, who: name(r.playerId), mi: MONTHS.indexOf(String(r.month)) }))
     .sort((a, b) => a.season.localeCompare(b.season) || a.mi - b.mi);
+  /* AN AWARD BELONGS TO THE YEAR IT WAS GIVEN IN, and for a season award
+     that is the year its season ends: they are handed out in May. A
+     calendar-year award is the exception that rule cannot see - the club's
+     Player of the Year for 2026 was voted in December, inside the 26/27
+     season, so `endsIn` filed it under 2027 and the one award the club had
+     just decided was missing from its own year in review.
+
+     `awardedOn` is a second fact beside the season, never instead of it,
+     which is the same device the walkover's own `awardedOn` uses. A record
+     without one reads exactly as it always has. */
+  const yearOfAward = (r) => (r.awardedOn
+    ? String(r.awardedOn).slice(0, 4)
+    : endsIn(r.season));
   const honours = rec.filter((r) => (r.type === 'trophy' || r.type === 'season_award')
-    && endsIn(r.season) === year)
+    && yearOfAward(r) === year)
     .map((r) => ({ ...r, who: name(r.playerId) }))
     .sort((a, b) => (a.type === b.type ? 0 : a.type === 'trophy' ? -1 : 1));
 
@@ -362,7 +402,11 @@ export function reviewYear(d, year = '2026') {
    Fifteen sections, each one a question the record can answer. A section that
    has nothing to say prints nothing rather than a heading over an empty list.
    ========================================================================== */
-const sec = (n, rail, title, inner) => (inner ? `<section class="rv-sec">
+/* `fresh` starts the section on a new page. Only the cause asks for it: it
+   is the one section whose job is to be read on its own, and left to flow it
+   ended with its disclaimer and its two sources orphaned onto a sheet of
+   their own. */
+const sec = (n, rail, title, inner, fresh) => (inner ? `<section class="rv-sec${fresh ? ' rv-sec--fresh' : ''}">
   <p class="rv-rail"><span class="rv-rail__n">${String(n).padStart(2, '0')}</span>${esc(rail)}</p>
   <h2 class="rv-h2">${esc(title)}</h2>
   ${inner}
@@ -393,7 +437,13 @@ function scorerLine(m, name) {
     if (!who) continue;
     tally.set(who, (tally.get(who) || 0) + 1);
   }
-  return [...tally].map(([who, n]) => `${who.split(' ').slice(-1)[0]}${n > 1 ? ` x${n}` : ''}`).join(', ');
+  /* THE SURNAME REDUCTION MUST NOT BE APPLIED TO A THING THAT IS NOT A NAME.
+     An own goal belongs to nobody, so it is stored as `Own goal`, and taking
+     the last word of that printed the bare word "goal" in the middle of a
+     scorer list: "Dunkley x2, Owolana x2, Burnett, goal, Inman". The same
+     fault the results page had, in a third place. */
+  const OG = 'Own goal';
+  return [...tally].map(([who, n]) => `${who === OG ? OG : who.split(' ').slice(-1)[0]}${n > 1 ? ` x${n}` : ''}`).join(', ');
 }
 
 /* A CREST IS RESOLVED BY THE SITE'S OWN CHAIN, NEVER BY AN EXACT NAME.
@@ -435,7 +485,11 @@ export function reviewBody(d, r, crestFn) {
     <div class="rv-two">
       ${ring(s.won, s.drawn, s.lost, `Competitive matches in ${r.year}`)}
       <div>
-        ${ribbon(r.played, `Every match of ${r.year} in order, friendlies outlined`)}
+        ${/* THE STRIP DREW FOUR STATES AND THE CAPTION NAMED ONE. Won, drawn and
+          lost are three shades of the same ink here, and a reader could not
+          tell the two defeats of the year from the two draws - which are the
+          four squares on it anybody would look for. */''}
+    ${ribbon(r.played, `Every match of ${r.year} in order · won filled, drawn mid grey, lost dark, friendlies outlined`)}
         ${s.walkovers ? `<p class="rv-note">${plural(s.walkovers, 'of them was', 'of them were')} decided
         without football being played: a walkover the league awarded carries points and no goals, which is why
         ${s.played} played and ${s.onGoalRecord} on the goal record are different numbers.</p>` : ''}
@@ -515,7 +569,7 @@ export function reviewBody(d, r, crestFn) {
   const gk = r.goalKinds;
   out.push(sec(5, 'The goals', `${s.goalsFor} of them`, `
     ${rankBars(r.top('goals', 10).map((p) => ({ k: p.name, v: p.goals, v2: p.assists })),
-    { label: `Goals in ${r.year}`, second: 'the lighter bar is assists' })}
+    { label: `Goals in ${r.year}`, second: 'goals first, then assists' })}
     ${railChart(gk.rows, gk.total, { label: 'How the goals came',
     note: `recorded for ${gk.known} of the ${gk.total}, so the rest is not counted either way` })}
     <p>Detail is kept for ${gk.known} goals of ${gk.total}, which is ${pct(gk.known, gk.total)}%, so the shares above
@@ -550,8 +604,13 @@ export function reviewBody(d, r, crestFn) {
     an appearance, which is why the two columns differ for some and not for others.</p>
     ${table(['Player', 'Apps', 'Starts', 'Goals', 'Assists', 'Clean', 'Yel'],
     r.players.map((p) => [esc(p.name), p.apps, p.starts, p.goals, p.assists, p.cleanSheets, p.yellow || 0]))}
-    ${rankBars(r.top('apps', 8).map((p) => ({ k: p.name, v: p.apps, v2: p.starts })),
-    { label: 'Appearances', second: 'the lighter bar is starts' })}
+    ${/* STARTS AND BENCH OUTINGS, NOT APPEARANCES AND STARTS. An appearance
+          already contains its start, so stacking the two draws a bar of
+          twice the man's season - and Dean Knight, who started every match
+          he played, would have the longest bar on the chart for a reason
+          that is not about him. These two add up to the appearance. */''}
+    ${rankBars(r.top('apps', 8).map((p) => ({ k: p.name, v: p.starts, v2: Math.max(0, p.apps - p.starts) })),
+    { label: 'Appearances', second: 'starts first, then outings off the bench' })}
     ${rankBars(r.top('assists', 8).map((p) => ({ k: p.name, v: p.assists })), { label: 'Assists' })}`));
 
   /* ---- 07 AT THE BACK ---- */
@@ -610,7 +669,13 @@ export function reviewBody(d, r, crestFn) {
   const awards = r.honours.filter((h) => h.type === 'season_award');
   out.push(sec(12, 'Honours', 'What it won', `
     ${trophies.length ? `<ul class="rv-runs">${trophies.map((t) => `<li><b>${esc(t.title)}</b>${t.description ? ` ${esc(t.description)}` : ''}</li>`).join('')}</ul>` : ''}
-    ${awards.length ? table(['End of 25/26', 'Who'], awards.map((a) => [esc(a.title), esc(a.who || '')])) : ''}
+    ${/* THE HEADER TYPED A SEASON. "End of 25/26" is right for exactly one
+          year of this document and became wrong the moment an award from
+          another season joined the list. It is read off the awards it is
+          heading. */''}
+    ${[...new Set(awards.map((a) => a.season))].sort().reverse().map((sn) => table(
+    [`Awarded in ${sn}`, 'Who'],
+    awards.filter((a) => a.season === sn).map((a) => [esc(a.title), esc(a.who || '')]))).join('')}
     ${r.potm.length ? table(['Player of the Month', 'Who'],
     r.potm.map((p) => [`${esc(p.month)} ${r.year}`, esc(p.who || '')])) : ''}`));
 
@@ -622,7 +687,16 @@ export function reviewBody(d, r, crestFn) {
       `${crest(m.opponent)}<span class="rv-cn">${esc(m.opponent)}</span>`,
       m.neutral ? '<abbr title="Neutral ground">N</abbr>' : m.weAreHome ? 'H' : 'A',
       `<b class="rv-s rv-s--${(m.outcome || 'n').toLowerCase()}">${esc(m.kind === 'walkover' ? 'W/O' : m.ourScoreline)}</b>`,
-      esc(scorerLine(m, r.name)) || '<span class="rv-dash">not recorded</span>',
+      /* "NOT RECORDED" WAS SAID OF THREE DIFFERENT THINGS and was true of
+         one. A walkover has no scorers because no football was played; a 0-0
+         and the two 0-3s have none because the club did not score; and a
+         friendly the club won 4-1 with nobody named is the only one of the
+         three that is actually a gap in the record. Printing the same phrase
+         over all three asks a reader to go and look for scorers that cannot
+         exist. */
+      esc(scorerLine(m, r.name))
+        || `<span class="rv-dash">${m.kind === 'walkover' ? 'no football played'
+          : !m.ourGoals ? '\u2013' : 'not recorded'}</span>`,
       esc(m.competition),
     ]), 'rv-tbl--matches')}`));
 
@@ -646,11 +720,31 @@ export function reviewBody(d, r, crestFn) {
      Warm and plain. It is not pointed at an outcome, it does not ask the
      reader for anything, and it is the last thing in the document rather than
      a paragraph bolted onto the football. */
+  /* THE SIX SIGNS WERE IN THE LIBRARY AND NOT IN THE DOCUMENT. This page
+     carried two sentences on an otherwise empty sheet while `SEPSIS` in
+     club.mjs held the thing the club actually wants somebody to take away,
+     which the website's own cause page has published all along. A year in
+     review that ends with the reason the club exists should end with the
+     part of it a reader can use.
+
+     Still not medical advice: the signs are the UK Sepsis Trust's, the
+     disclaimer is the one the website carries, and both sources are named
+     so the reader goes to them rather than to us. */
   out.push(sec(15, 'Why', 'The reason the club exists', `
-    <p>Sue's Angels FC is named for Susan Anne Martin, who died of sepsis. The club was founded in her memory in
-    2025 and plays for sepsis awareness. ${r.year} was its second calendar year.</p>
-    <p>Sepsis is the body's extreme response to an infection, and it is treatable when it is caught early. The UK
-    Sepsis Trust is at sepsistrust.org, and the NHS page on the symptoms is at nhs.uk.</p>`));
+    <p class="rv-lede">Sue's Angels FC is named for Susan Anne Martin, who died of sepsis. The club was founded
+    in her memory in 2025 and plays for sepsis awareness. ${r.year} was its second calendar year.</p>
+    <p>${esc(SEPSIS.what)} Around ${esc(SEPSIS.livesLostUK)} lives are lost to it in the UK every year,
+    according to ${esc(SOURCES.sepsisTrust.name)}.</p>
+    <h3 class="rv-h3">The six signs in an adult</h3>
+    <ol class="rv-signs">${SEPSIS.adultSigns.map((x) => `<li>
+      <b>${esc(x.letter)}</b><span><em>${esc(x.title)}</em>${esc(x.body)}</span></li>`).join('')}</ol>
+    <h3 class="rv-h3">In a child</h3>
+    <p>Call 999 or go straight to A&amp;E if a child ${esc(SEPSIS.childSigns.map((c, i) => (i
+    ? c.charAt(0).toLowerCase() + c.slice(1) : c.charAt(0).toLowerCase() + c.slice(1)))
+    .join(', ').replace(/,([^,]*)$/, ', or$1'))}. ${esc(SEPSIS.babyNote)}</p>
+    <p class="rv-note">${esc(SEPSIS.disclaimer)}</p>
+    <p class="rv-note">${esc(SOURCES.sepsisTrust.name)} &middot; ${esc(SOURCES.sepsisTrust.href)}<br>
+    ${esc(SOURCES.nhs.name)} &middot; ${esc(SOURCES.nhs.href)}</p>`, true));
 
   return out.filter(Boolean).join('\n');
 }

@@ -3021,6 +3021,64 @@ until two of them sit on the same page.
   87.9%, so the figure argued against the player it was offered as evidence
   for. None of those survive a chart that counts its own subject.
 
+### The year in review, and four charts that were lying
+
+`npm run review` was improved on 25 December 2026, and what the improvements
+found is worth more than the improvements: **the document was never imported
+by `npm test`**, so 650 lines of shipped library could be anything at all. A
+SYNTAX ERROR in `review-year.mjs` passed all 6,433 checks while I was working
+on it, and the only thing that reported it was running the script by hand.
+The suite renders the whole document now (`reviewYear` then `reviewBody`),
+with four probes.
+
+- **A SECOND MEASURE ON A BAR WAS PAINTED OVER THE FIRST, not after it.** Both
+  rects started at the same x, so the accent colour showed `v` MINUS `v2` - a
+  quantity nobody asked for - and where `v2` was the larger the bar vanished
+  under it. On the goals chart Andrew Allen's seven and Danny Jackson's seven
+  drew as a bar of nothing, and **Jon Lloyd's six goals drew sixteen units
+  long**, putting him fourth on a chart of goalscorers. It was wrong on both
+  charts in the document that carry two measures, and it had been wrong since
+  the chart was written.
+- **And the appearances chart could not be fixed by stacking it**, because an
+  appearance already contains its start: apps and starts do not add up to
+  anything. It is starts then outings off the bench now, which do.
+- **A CATEGORY WAS SILENTLY DROPPED.** `railChart` drew its labels inside the
+  segments and skipped any segment narrower than 54 units. Penalties is 49
+  wide, so the one chart of how the goals came showed TWO kinds where the
+  record holds three, and the two that did draw overlapped into
+  `From a set pied-rom open play`. A guard written as a constant cannot know
+  how wide the word it is hiding would be. It is a legend now, which always
+  fits and can never drop a row.
+- **An own goal printed the bare word `goal`.** `Own goal` went through the
+  surname reduction, which takes the last word, so a scorer list read
+  "Dunkley x2, Owolana x2, Burnett, goal, Inman". **The third copy of that
+  rule to get it wrong**, after the results page and `goalFilmFor`.
+- **"Not recorded" was said of three different things and was true of one.**
+  A walkover has no scorers because no football was played; a 0-0 has none
+  because the club did not score; a friendly won 4-1 with nobody named is the
+  only one of the three that is a gap in the record.
+- **Three section headings orphaned at the foot of a page**, which reads as a
+  section with nothing in it.
+- **THE LAST PAGE CARRIED TWO SENTENCES AND THE SIX SIGNS WERE IN THE
+  LIBRARY.** `SEPSIS` in `club.mjs` holds the thing the club actually wants
+  somebody to take away, the cause page has published it all along, and the
+  year in review ended with a mostly empty sheet. It is a page of its own
+  now, derived, with the UK Sepsis Trust's disclaimer and both sources named.
+- **An award belongs to the year it was GIVEN in.** The honours section
+  filtered on the year a season ends, which is right for an award handed out
+  in May and filed the club's Player of the Year for 2026 - voted in December,
+  inside 26/27 - under 2027. So the one award the club had just decided was
+  missing from its own year in review. `awardedOn` is a second fact beside the
+  season, never instead of it, the same device the walkover's own `awardedOn`
+  uses, and a record without one reads exactly as before.
+- **The honours table header typed a season** (`End of 25/26`), which is right
+  for exactly one year of this document and became wrong the moment an award
+  from another season joined the list.
+- **The tiles were NOT broken**, and the note beside the `min-width: 0` says
+  so. The sixth tile ends flush with the page margin, which is correct and
+  which reads in a downsampled page image exactly like a tile that has been
+  cut off. Measured at the print content width before anything was changed.
+
 ### The digital match programme
 
 **IT SHIPPED, AND THE RULE SAYING NOT TO COMMIT IT IS DEAD.** `programme-long.mjs`

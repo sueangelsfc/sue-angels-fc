@@ -271,7 +271,16 @@ function cardFor(key) {
       xmas: true,
       eyebrow: `Christmas ${year}`,
       title: 'Merry Christmas',
-      sub: esc('From everybody at Sue’s Angels FC. Thank you for every Sunday this year.'),
+      /* FROM THE PEOPLE, NAMED. "From everybody at the club" is nobody in
+         particular; the players and the coaches are who the club is, and
+         "everybody who has had a hand in" takes in the ones who never get a
+         line anywhere else. Understated on purpose: the thanks is for the
+         early starts and the cold mornings rather than for the 29 wins,
+         because a Christmas card is not a results post. */
+      sub: [
+        esc('From all the players, the coaches, and everybody who has had a hand in this club.'),
+        esc('Thank you for every Sunday of 2026, for the early starts and the cold mornings, and for turning up. See you in the new year.'),
+      ],
       foot: 'suesangelsfc.co.uk',
       date: '',
     };
@@ -650,14 +659,22 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
 .misl{position:absolute;width:224px;height:auto;left:26px;top:80px;
   transform:rotate(-7deg);transform-origin:50% 6%;
   filter:drop-shadow(0 14px 22px rgba(0,0,0,.5))}
-.xeye{margin-top:74px;font-family:Geist;font-weight:700;font-size:28px;
+.xeye{margin-top:44px;font-family:Geist;font-weight:700;font-size:28px;
   letter-spacing:.26em;text-transform:uppercase;color:#FF7034}
 .xtitle{margin-top:26px;font-family:Archivo;font-weight:500;font-size:136px;
   line-height:.96;letter-spacing:-.04em;font-variation-settings:'wdth' 106;
   color:#FFF8F3}
-.xrule{width:132px;height:5px;background:#FF7034;margin:46px auto 0}
-.xsub{margin-top:44px;max-width:760px;font-family:Geist;font-weight:400;
-  font-size:38px;line-height:1.42;color:rgba(255,248,243,.78)}
+.xrule{width:132px;height:5px;background:#FF7034;margin:32px auto 0}
+/* THE ROOM FOR A LONGER MESSAGE CAME OUT OF THE GAPS AND THE STICKER, never
+   out of the crest or the decorations. Two paragraphs at 31px run five lines
+   and finish around y=1670, which is where Instagram's bottom furniture
+   starts: the sticker reserve is cut from 300 to 210 because the words now
+   need the room more than the blank does, and the hat, the garland and the
+   badge are untouched. */
+.xsub{margin-top:30px;max-width:820px;font-family:Geist;font-weight:400;
+  font-size:31px;line-height:1.44;color:rgba(255,248,243,.80)}
+.xsub p + p{margin-top:22px}
+.xin .sticker{height:210px}
 </style></head><body>
 <div class="bg"></div><div class="grain"></div>
 ${c.xmas ? `<div class="tinselwrap">${tinsel()}${mistletoe()}</div>
@@ -669,7 +686,7 @@ ${c.xmas ? `<div class="tinselwrap">${tinsel()}${mistletoe()}</div>
   <div class="xeye">${c.eyebrow}</div>
   <div class="xtitle">${c.title}</div>
   <div class="xrule"></div>
-  <div class="xsub">${c.sub}</div>
+  <div class="xsub">${[].concat(c.sub).map((t) => `<p>${t}</p>`).join('')}</div>
   <div style="flex:1"></div>
   <div class="sticker"></div>
 </div>` : `

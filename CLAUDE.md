@@ -2989,9 +2989,23 @@ matches, 28 won, 130 scored and 24 conceded.
   goals, so the band says so and the other 45 are left out of the bar rather
   than distributed across it.
 
-### An article graphic is derived, not drawn by hand
+### An article graphic is derived, and now it is not a picture either
 
-`scripts/make-figures.mjs`, `npm run figures`, output committed to
+**`scripts/make-figures.mjs` IS GONE, and `npm run figures` with it.** Its
+whole job was four JPEGs for the Player of the Year piece, and on 26
+December 2026 those became live charts in the page (`~~[name]`, see the
+chart library below): derived at build time, animated, carrying their
+figures as text, and incapable of drifting from the record the way a
+committed picture can. Every helper in that file was used only by those
+four generators, so with them retired the script could do nothing but
+redraw images that no longer exist. It is in git if it is ever wanted.
+
+What it got right is worth keeping and is what the chart library inherited:
+a figure is a function over the dataset, the house style is declared once,
+and nothing in a graphic is typed. The paragraph below is the record of why
+that mattered.
+
+The retired pipeline: output was committed to
 `assets/articles/`. Sixteen graphics sat in that folder before it existed and
 **every one of them was made by hand**, which is two faults rather than one.
 The figures in them are TYPED, so nothing reconciles them against the record
@@ -3704,7 +3718,6 @@ Read leads in **Control panel → Inbox**; RLS blocks anonymous reads, so signin
 ```bash
 npm run build     # regenerate every route (run after any src/ change)
 npm run covers    # redraw the committed share cards (needs a local Chrome)
-npm run figures   # redraw the committed article graphics (needs a local Chrome)
 npm run visual    # render every page family and panel screen in a headless Chrome
 npm run guard     # refuse to publish output that is broken (the deploy runs this)
 npm run verify    # assert derived stats against the published league table

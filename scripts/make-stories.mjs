@@ -894,6 +894,7 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
 /* A CHART CARD GIVES THE HEADLINE BACK SOME ROOM. The sticker reserve at
    the foot is not spare space, so a three-line headline at 104px plus a
    chart plus its note ran the date down into it. */
+.mid--chart{padding-bottom:120px}
 .mid--chart .title{font-size:84px}
 .mid--chart .rule{margin-top:36px}
 .crest{width:150px;height:auto;display:block}
@@ -1044,14 +1045,14 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
   letter-spacing:-.03em;color:#FFF8F3}
 .nw-ring__n i{font-family:Geist;font-style:normal;font-weight:700;font-size:26px;
   color:rgba(255,248,243,.7)}
-.nw-pt{width:460px;margin:10px auto}
+.nw-pt{width:360px;margin:6px auto}
 .nw-pt svg{width:100%;height:auto}
 .nw-pt__g{fill:rgba(255,112,52,.07);stroke:rgba(255,112,52,.34);stroke-width:.6}
 .nw-pt__l{fill:none;stroke:rgba(255,112,52,.34);stroke-width:.6}
 .nw-pt__m circle{fill:#FF7034}
 .nw-pt__m text{fill:#1A0A02;font-family:Geist;font-size:5.4px;font-weight:800;
   text-anchor:middle}
-.nw-pt__k{display:flex;flex-wrap:wrap;gap:10px 28px;margin:26px 0 0;padding:0;
+.nw-pt__k{display:flex;flex-wrap:wrap;gap:8px 26px;margin:18px 0 0;padding:0;
   list-style:none;font-family:Geist;font-weight:700;font-size:23px;
   color:rgba(255,248,243,.7)}
 .nw-pt__k b{color:#FF7034}

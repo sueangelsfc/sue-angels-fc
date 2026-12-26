@@ -439,9 +439,21 @@ function cardFor(key) {
     if (m2) { figs.push({ v: esc(m2[1].trim()), k: esc(m2[2].trim()) }); continue; }
     if (figs.length && line.trim()) break;
   }
+  /* A CARD IN A SERIES SAYS WHICH SERIES AND WHICH PART, and it is READ OFF
+     the piece's own opening line rather than typed here. A card posted to a
+     story carries no link text and nothing on the site links it, so "Club
+     news" over part three of six tells a reader nothing about the other five.
+     Short because the eyebrow is 28px at .24em of tracking in 888px of
+     content width, which is about 34 characters before it wraps onto a second
+     line and pushes the headline down. */
+  const ser = /^The story of ([^,]+), part (\w+) of (\w+)\./i
+    .exec(String(a.lede || a.body || '').trim().split('\n')[0] || '');
+
   return {
     file: `${a.slug}.jpg`,
-    eyebrow: a.category === 'Interview' || /Interview/i.test(a.cat || '') ? 'Interview' : 'Club news',
+    eyebrow: ser
+      ? esc(`${ser[1]} \u00b7 Part ${ser[2]} of ${ser[3]}`)
+      : a.category === 'Interview' || /Interview/i.test(a.cat || '') ? 'Interview' : 'Club news',
     title: esc(a.title),
     figs: figs.slice(0, 3),
     foot: `suesangelsfc.co.uk/news/${a.slug}.html`,

@@ -30,6 +30,7 @@
    ========================================================================== */
 import { esc, attr } from './html.mjs';
 import { fmtDate } from './stats.mjs';
+import { POSITION_XY, positionName } from './positions.mjs';
 
 /* A Sunday-league fixture list is weekly, so a window of matches has SHAPE:
    the week nobody played is part of the story and a chart that silently
@@ -118,6 +119,116 @@ function bars(rows, { heading, note }) {
     + `<p class="nw-ch__k">${esc(note)}</p></figure>`;
 }
 
+/* ---- RING ----------------------------------------------------------------
+   A share, drawn as an arc that sweeps round from twelve o'clock. The
+   figure is printed in the middle, so a reader who cannot see the arc has
+   the fact anyway, and the arc is stroked rather than filled because a
+   stroke can be drawn ON by animating its dash offset and a wedge cannot. */
+function ring(v, of, { heading, note, label }) {
+  if (!of) return '';
+  const pct = Math.max(0, Math.min(1, v / of));
+  const C = 2 * Math.PI * 42;
+  return `<figure class="nw-ch nw-ch--ring rv">`
+    + `<figcaption class="nw-ch__h">${esc(heading)}</figcaption>`
+    + `<div class="nw-ring">`
+    + `<svg viewBox="0 0 100 100" aria-hidden="true">`
+    + `<circle class="nw-ring__t" cx="50" cy="50" r="42"></circle>`
+    + `<circle class="nw-ring__v" cx="50" cy="50" r="42"`
+    + ` style="--c:${C.toFixed(1)};--o:${(C * (1 - pct)).toFixed(1)}"></circle>`
+    + `</svg>`
+    + `<span class="nw-ring__n"><b data-count="${attr(String(v))}">${esc(String(v))}</b>`
+    + `<i>of ${esc(String(of))}</i></span></div>`
+    + `<p class="nw-ch__k"><b>${esc(label)}</b> ${esc(note)}</p></figure>`;
+}
+
+/* ---- PITCH ---------------------------------------------------------------
+   Where a man actually stood, on the coordinates the team sheet diagram is
+   drawn from, so the picture and the record cannot disagree about where a
+   left wing back is. A marker is sized by how often, and every one of them
+   prints its own count rather than hiding it in a title. */
+function pitchChart(marks, { heading, note }) {
+  if (!marks.length) return '';
+  const top = Math.max(...marks.map((m) => m.n));
+  const dots = marks.map((m, i) => {
+    const r = (5.5 + (m.n / top) * 7).toFixed(1);
+    return `<g class="nw-pt__m" style="--i:${i}">`
+      + `<circle cx="${m.x}" cy="${m.y}" r="${r}"></circle>`
+      + `<text x="${m.x}" y="${m.y + 2.4}">${esc(String(m.n))}</text>`
+      + `<title>${attr(`${m.name}, ${m.n} ${m.n === 1 ? 'start' : 'starts'}`)}</title></g>`;
+  }).join('');
+  const list = marks.map((m) => `<li><b>${esc(String(m.n))}</b> ${esc(m.name)}</li>`).join('');
+  return `<figure class="nw-ch nw-ch--pitch rv">`
+    + `<figcaption class="nw-ch__h">${esc(heading)}</figcaption>`
+    + `<div class="nw-pt"><svg viewBox="0 0 100 104" role="img"`
+    + ` aria-label="${attr(`${heading}. ${marks.map((m) => `${m.name}, ${m.n}`).join('. ')}.`)}">`
+    + `<rect class="nw-pt__g" x="1" y="1" width="98" height="102" rx="2"></rect>`
+    + `<path class="nw-pt__l" d="M1 52H99 M50 42a10 10 0 0 0 0 20a10 10 0 0 0 0-20`
+    + ` M28 1h44v14H28Z M38 1h24v6H38Z M28 103h44V89H28Z M38 103h24v-6H38Z"></path>`
+    + `${dots}</svg></div>`
+    + `<ul class="nw-pt__k">${list}</ul>`
+    + `<p class="nw-ch__k">${esc(note)}</p></figure>`;
+}
+
+/* ---- STRIP ---------------------------------------------------------------
+   Every match of a run as one cell, so a season reads left to right at a
+   glance: whether he was in it, and what he did in it. Being absent is a
+   state the chart has to be able to draw, which is the whole reason this is
+   not a bar chart of his returns. */
+function strip(rows, { heading, note, keys }) {
+  if (!rows.length) return '';
+  const cells = rows.map((r, i) => {
+    const marks = `${'<s></s>'.repeat(r.g || 0)}${'<u></u>'.repeat(r.a || 0)}`;
+    return `<li class="nw-st__c${r.in ? '' : ' nw-st__c--out'}" style="--i:${i}"`
+      + ` title="${attr(r.title)}"><span class="nw-st__m">${marks}</span>`
+      + `<span class="nw-st__b nw-st__b--${r.out}"></span></li>`;
+  }).join('');
+  const key = (keys || []).map((k) => `<li class="nw-key--${k.c}">${esc(k.t)}</li>`).join('');
+  return `<figure class="nw-ch nw-ch--strip rv">`
+    + `<figcaption class="nw-ch__h">${esc(heading)}</figcaption>`
+    + (key ? `<ul class="nw-key">${key}</ul>` : '')
+    + `<ol class="nw-st">${cells}</ol>`
+    + `<p class="nw-ch__k">${esc(note)}</p></figure>`;
+}
+
+/* ---- SPLIT ---------------------------------------------------------------
+   Two measures on one row, growing out from a line in the middle, which is
+   the one shape that lets a reader see at a glance which of the two a man
+   is. Told apart by fill against outline, never a second hue. */
+function split(rows, { heading, note, left, right }) {
+  if (!rows.length) return '';
+  const top = Math.max(1, ...rows.map((r) => Math.max(r.l, r.r)));
+  const side = (v) => (v > 0 ? `<i style="--w:${Math.round((v / top) * 100)}%"></i>` : '');
+  const cells = rows.map((r, i) => `<div class="nw-sp" style="--i:${i}">`
+    + `<span class="nw-sp__l">${side(r.l)}`
+    + `<b data-count="${attr(String(r.l))}">${esc(String(r.l))}</b></span>`
+    + `<span class="nw-sp__k">${esc(r.k)}</span>`
+    + `<span class="nw-sp__r">${side(r.r)}`
+    + `<b data-count="${attr(String(r.r))}">${esc(String(r.r))}</b></span></div>`).join('');
+  return `<figure class="nw-ch nw-ch--split rv">`
+    + `<figcaption class="nw-ch__h">${esc(heading)}</figcaption>`
+    + `<div class="nw-sp__h"><span>${esc(left)}</span><span>${esc(right)}</span></div>`
+    + `<div class="nw-sps">${cells}</div>`
+    + `<p class="nw-ch__k">${esc(note)}</p></figure>`;
+}
+
+/* ---- TALLY ---------------------------------------------------------------
+   A count small enough to draw one at a time. Seven penalties is seven
+   shapes, not a bar of length seven: the reader can see the miss. */
+function tally(groups, { heading, note }) {
+  if (!groups.length) return '';
+  let n = 0;
+  const rows = groups.map((g) => {
+    const pips = Array.from({ length: g.n }, () => `<i style="--i:${n++}"></i>`).join('');
+    return `<div class="nw-ty"><span class="nw-ty__k">${esc(g.k)}</span>`
+      + `<span class="nw-ty__p nw-ty__p--${g.c}">${pips}</span>`
+      + `<b data-count="${attr(String(g.n))}">${esc(String(g.n))}</b></div>`;
+  }).join('');
+  return `<figure class="nw-ch nw-ch--tally rv">`
+    + `<figcaption class="nw-ch__h">${esc(heading)}</figcaption>`
+    + `<div class="nw-tys">${rows}</div>`
+    + `<p class="nw-ch__k">${esc(note)}</p></figure>`;
+}
+
 /* ---- the shared readers -------------------------------------------------- */
 
 const rowOf = (m) => ({
@@ -162,9 +273,203 @@ const per = (list) => {
   return c.length ? ga / c.length : 0;
 };
 
+/* ---- the men, and the year ----------------------------------------------- */
+
+const ANDY = 2;
+const isFriendly = (m) => /friendly/i.test(String(m.competition || ''));
+const compOf = (d, year, cut) => (d.matches || [])
+  .filter((m) => m.played && String(m.iso || '').startsWith(year) && !isFriendly(m)
+    && (!cut || String(m.iso || '') <= cut))
+  .sort((a, b) => (a.iso < b.iso ? -1 : 1));
+
+const onSheet = (m, num) => {
+  const sh = m.detail || {};
+  return (sh.starters || []).some((x) => x.num === num)
+    || (sh.bench || []).some((x) => x.num === num);
+};
+const didIn = (m, num) => {
+  const sh = m.detail || {};
+  return {
+    g: (sh.goals || []).filter((x) => x.num === num).length,
+    a: (sh.assists || []).filter((x) => x.num === num).length,
+  };
+};
+
+/* Every man who scored or made one in a window, biggest return first. */
+function returns(list, d) {
+  const by = {};
+  const bump = (num, k) => {
+    if (num == null) return;
+    by[num] = by[num] || { g: 0, a: 0 };
+    by[num][k] += 1;
+  };
+  list.forEach((m) => {
+    const sh = m.detail || {};
+    (sh.goals || []).forEach((x) => bump(x.og ? null : x.num, 'g'));
+    (sh.assists || []).forEach((x) => bump(x.num, 'a'));
+  });
+  const name = {};
+  (d.players || []).forEach((p) => { name[p.num] = p.name; });
+  return Object.entries(by)
+    .map(([num, v]) => ({ k: name[num] || `No. ${num}`, l: v.g, r: v.a }))
+    .sort((x, y) => (y.l + y.r) - (x.l + x.r))
+    .slice(0, 7);
+}
+
 /* ---- the named charts ---------------------------------------------------- */
 
 const CHARTS = {
+
+  /* ---- 2026, part one: January to March ---------------------------------- */
+
+  'jan-to-march-run': (d, cut) => {
+    const list = played(d, '2026-01-11', '2026-03-29', cut);
+    return strip(list.map((m) => ({
+      in: true,
+      out: String(m.outcome || 'd').toLowerCase(),
+      g: 0,
+      a: 0,
+      title: `${fmtDate(m.iso)} · ${m.isWalkover ? 'awarded' : m.ourScoreline} `
+        + `${m.homeAway === 'Away' ? 'away to' : 'v'} ${m.opponent}`,
+    })), {
+      heading: 'Twelve matches, in the order they came',
+      keys: [{ c: 'w', t: 'Won' }, { c: 'l', t: 'Lost' }],
+      /* A strip has no height, so there is nothing for a walkover to be
+         short in: that sentence was carried over from the column chart and
+         described something the picture does not do. */
+      note: 'One cell per match, left to right. The grey one is the 0-3 at '
+        + 'home to Sheen Park Rangers, the only defeat in the three months. '
+        + 'The walkover at Old Freemen\u2019s counts as a win.',
+    });
+  },
+
+  'jan-to-march-swing': (d, cut) => {
+    const list = played(d, '2026-01-11', '2026-03-29', cut).filter((m) => !m.isWalkover);
+    const early = list.filter((m) => m.iso < '2026-03-01');
+    const late = list.filter((m) => m.iso >= '2026-03-01');
+    const avg = (l) => (l.length ? l.reduce((s, m) => s + (m.ourGoals || 0), 0) / l.length : 0);
+    return bars([
+      { k: 'January and February', v: avg(early), n: avg(early).toFixed(1) },
+      { k: 'March', v: avg(late), n: avg(late).toFixed(1) },
+    ], {
+      heading: 'Goals a match, before March and during it',
+      note: 'The same squad. Five cup and league ties in March brought half '
+        + 'the goals a match that the opening two months did.',
+    });
+  },
+
+  'jan-to-march-returns': (d, cut) => split(
+    returns(played(d, '2026-01-11', '2026-03-29', cut), d), {
+      heading: 'Who scored them, and who made them',
+      left: 'Goals',
+      right: 'Assists',
+      note: 'The seven men with the most of either across the twelve. A filled '
+        + 'bar is a goal and an outlined one an assist.',
+    },
+  ),
+
+  'jan-to-march-clean': (d, cut) => {
+    const list = played(d, '2026-01-11', '2026-03-29', cut).filter((m) => !m.isWalkover);
+    const cs = list.filter((m) => (m.theirGoals || 0) === 0).length;
+    return ring(cs, list.length, {
+      heading: 'Afternoons the opposition never scored',
+      label: `${cs} clean sheets.`,
+      note: 'Of the eleven matches with football in them. The seven goals that '
+        + 'did go in were spread across only four of them.',
+    });
+  },
+
+  /* ---- Andrew Allen, Player of the Year 2026 ------------------------------ */
+
+  'andy-positions': (d, cut) => {
+    const cnt = {};
+    compOf(d, '2026', cut).forEach((m) => {
+      const s = ((m.detail || {}).starters || []).find((x) => x.num === ANDY);
+      if (s) (s.positions || []).forEach((p) => { cnt[p] = (cnt[p] || 0) + 1; });
+    });
+    const marks = Object.entries(cnt)
+      .filter(([c]) => POSITION_XY[c])
+      /* The site's own y runs from the goalkeeper at 92 to a striker at 14,
+         so a higher number is DEEPER - and SVG y already grows downward.
+         Taking it straight is what draws the side attacking upwards. The
+         first version flipped it and put the left back above the midfield,
+         which reads perfectly and is the wrong team. */
+      .map(([c, n]) => ({ x: POSITION_XY[c][0], y: POSITION_XY[c][1], n, name: positionName(c) }))
+      .sort((a, b) => b.n - a.n);
+    return pitchChart(marks, {
+      heading: 'Where he started, and how often',
+      note: 'Drawn on the coordinates a team sheet diagram uses, so the picture '
+        + 'and the record cannot disagree. Attacking upwards.',
+    });
+  },
+
+  'andy-2026': (d, cut) => {
+    const list = compOf(d, '2026', cut);
+    const inIt = list.filter((m) => onSheet(m, ANDY)).length;
+    return strip(list.map((m) => {
+      const t = didIn(m, ANDY);
+      const was = onSheet(m, ANDY);
+      return {
+        in: was,
+        out: String(m.outcome || 'd').toLowerCase(),
+        g: was ? t.g : 0,
+        a: was ? t.a : 0,
+        title: `${fmtDate(m.iso)} · ${m.isWalkover ? 'awarded' : m.ourScoreline} v ${m.opponent}`
+          + (was ? `${t.g ? `, ${t.g} goal${t.g > 1 ? 's' : ''}` : ''}`
+            + `${t.a ? `, ${t.a} assist${t.a > 1 ? 's' : ''}` : ''}` : ', not in the squad'),
+      };
+    }), {
+      heading: `Every competitive match of 2026, and the ${inIt} he was in`,
+      keys: [{ c: 'g', t: 'A goal' }, { c: 'a', t: 'An assist' }, { c: 'o', t: 'Not in the squad' }],
+      note: 'One cell per match, in order. A faded cell is a match he missed; '
+        + 'the marks above a cell are what he did in it.',
+    });
+  },
+
+  'andy-pens': (d, cut) => {
+    const list = compOf(d, '2026', cut);
+    let his = 0; let miss = 0; let club = 0;
+    list.forEach((m) => {
+      const sh = m.detail || {};
+      (sh.goals || []).forEach((g) => {
+        if (!(g.penalty || g.type === 'pen')) return;
+        club += 1;
+        if (g.num === ANDY) his += 1;
+      });
+      (sh.penaltiesMissed || []).forEach((p) => {
+        if ((p && p.num !== undefined ? p.num : p) === ANDY) miss += 1;
+      });
+    });
+    return tally([
+      { k: 'He scored', n: his, c: 'f' },
+      { k: 'He missed', n: miss, c: 'o' },
+      { k: 'The rest of the club scored', n: Math.max(0, club - his), c: 'd' },
+    ], {
+      heading: 'The club gives him the penalties',
+      note: `${his} of the ${club} penalties Sue\u2019s Angels scored in 2026 were his, `
+        + 'and one more was saved. Nobody else has taken more than two.',
+    });
+  },
+
+  'andy-halves': (d, cut) => {
+    const list = compOf(d, '2026', cut);
+    const half = (f) => list.filter(f).reduce((s, m) => {
+      const t = didIn(m, ANDY);
+      return { g: s.g + t.g, a: s.a + t.a };
+    }, { g: 0, a: 0 });
+    const h1 = half((m) => m.iso < '2026-07-01');
+    const h2 = half((m) => m.iso >= '2026-07-01');
+    return split([
+      { k: 'January to June', l: h1.g, r: h1.a },
+      { k: 'July to December', l: h2.g, r: h2.a },
+    ], {
+      heading: 'Scorer in the spring, creator in the autumn',
+      left: 'Goals',
+      right: 'Assists',
+      note: 'The same man and the same season. What the side asked of him '
+        + 'changed when it went up a division.',
+    });
+  },
   'jan-to-march': (d, cut) => columns(weeks(d, '2026-01-11', '2026-03-29', cut), {
     heading: 'Every Sunday, 11 January to 29 March',
     note: 'Goals scored above the line, conceded below. The empty column is '

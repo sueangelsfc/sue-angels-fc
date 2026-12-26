@@ -17,6 +17,7 @@ import { VOCAB, ASSIST_TYPE, describeAssist } from '../lib/football.mjs';
 /* The page's own escaper, so a check comparing a club name against shipped
    markup cannot disagree with the markup about what an ampersand is. */
 import { esc } from '../lib/html.mjs';
+import { POSITION_XY, POSITION_LABEL } from '../lib/positions.mjs';
 
 const ROOT = process.cwd();
 let pass = 0;
@@ -16591,6 +16592,58 @@ console.log(`  classes on an element no rule reaches, one page per family: ${orp
   check('no unresolved chart marker reaches a shipped page', !rawLeft.length,
     rawLeft.map((f) => path.relative(ROOT, f)).join(', '));
 
+  /* A MARK DRAWN IN THE WRONG HALF IS A LIE TOLD CONFIDENTLY. The pitch
+     chart places a man where the team sheet diagram would, and the site's
+     own y runs the other way round from the obvious reading: the
+     goalkeeper is 92 and a striker is 14, so a HIGHER number is deeper.
+     The first version flipped it and drew the left back above the central
+     midfield, which renders beautifully and is a different player.
+
+     Read off the shipped SVG and tested as geometry, never back through
+     the function that placed them, because a check that asks its subject
+     through the thing it is checking can only ever agree with it. */
+  {
+    const pitchPages = htmlFiles.filter((f) => /nw-ch--pitch/.test(fs.readFileSync(f, 'utf8')));
+    check('a pitch chart ships somewhere', pitchPages.length > 0,
+      `${pitchPages.length} page(s)`);
+    /* THE CLAIM IS EXACT, SO THE CHECK IS. The note under the chart says it
+       is drawn on the coordinates a team sheet diagram uses, so every mark
+       must sit at its position's own x and y, not merely in roughly the
+       right half. An earlier version compared "a back" against "a
+       midfielder" and the probe showed what that was worth: flip the whole
+       pitch and it still passed, because a DEFENSIVE midfielder is deeper
+       than a wing back and the loose comparison landed on that pair. */
+    const byName = {};
+    for (const [code, label] of Object.entries(POSITION_LABEL)) {
+      if (POSITION_XY[code] && !byName[label]) byName[label] = POSITION_XY[code];
+    }
+    const wrong = [];
+    for (const f of pitchPages) {
+      const h = fs.readFileSync(f, 'utf8');
+      const marks = [...h.matchAll(/<g class="nw-pt__m"[^>]*>\s*<circle[^>]*\scx="([\d.]+)"\s+cy="([\d.]+)"[^>]*><\/circle>\s*<text[^>]*>\d+<\/text>\s*<title>([^,<]*)/g)]
+        .map((m) => ({ x: Number(m[1]), y: Number(m[2]), name: m[3] }));
+      if (!marks.length) { wrong.push(`${path.relative(ROOT, f)}: no mark could be read`); continue; }
+      for (const mk of marks) {
+        const want = byName[mk.name];
+        if (!want) { wrong.push(`${path.relative(ROOT, f)}: "${mk.name}" is not a position`); continue; }
+        if (mk.x !== want[0] || mk.y !== want[1]) {
+          wrong.push(`${path.relative(ROOT, f)}: ${mk.name} drawn at ${mk.x},${mk.y} and the team sheet puts it at ${want[0]},${want[1]}`);
+        }
+      }
+    }
+    check('every pitch mark sits on the team sheet\'s own coordinates', !wrong.length,
+      wrong.slice(0, 3).join(' | ') || 'every mark is where the record puts it');
+
+    /* A nought with a bar is a nought that looks like a one. */
+    const splitPages = htmlFiles.filter((f) => /nw-ch--split/.test(fs.readFileSync(f, 'utf8')));
+    const zeroBar = splitPages.filter((f) => {
+      const h = fs.readFileSync(f, 'utf8');
+      return /<i style="--w:0%"><\/i>/.test(h);
+    }).map((f) => path.relative(ROOT, f));
+    check('a nought on a split chart draws no bar at all', splitPages.length > 0 && !zeroBar.length,
+      zeroBar.join(', ') || `${splitPages.length} page(s)`);
+  }
+
   /* A FIGURE THAT COUNTS UP ONLY COUNTS WHERE SOMETHING IS WATCHING IT.
      `data-count` is inert on its own: 10-home.js ticks it from an
      IntersectionObserver that is pointed at a FIXED LIST of containers, all
@@ -16631,7 +16684,7 @@ console.log(`  classes on an element no rule reaches, one page per family: ${orp
   const drawn = new Set();
   for (const f of chartPages) {
     const h = fs.readFileSync(f, 'utf8');
-    for (const m of h.matchAll(/class="([^"]*\bnw-(?:ch|col|pip|bar)[^"]*)"/g)) {
+    for (const m of h.matchAll(/class="([^"]*\bnw-(?:ch|col|pip|bar|ring|pt|st|sp|sps|ty|tys|key)[^"]*)"/g)) {
       m[1].split(/\s+/).filter((c) => /^nw-/.test(c)).forEach((c) => drawn.add(c));
     }
   }

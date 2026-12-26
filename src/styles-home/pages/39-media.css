@@ -1237,3 +1237,180 @@ html.js .nw-run.is-in .nw-run__m img{
   .nw-cols .nw-col__s{display: none;}
   .nw-pip{min-width: 30px;}
 }
+
+/* ==========================================================================
+   FIVE MORE SHAPES INSIDE AN ARTICLE
+
+   A ring for a share, a pitch for where a man stood, a strip for a season
+   match by match, a split for two measures on one row, and a tally for a
+   count small enough to draw one at a time. Same contract as the columns
+   above them: every figure printed rather than hidden behind a pointer,
+   win and loss told apart by weight rather than a second hue, and not one
+   byte of JavaScript - the reveal rides on `.rv` and the rest is CSS.
+   ========================================================================== */
+
+/* ---- ring ---------------------------------------------------------------- */
+.nw-ring{position: relative; display: grid; place-items: center;
+  width: min(210px, 62vw); margin: 4px auto 2px;}
+.nw-ring svg{width: 100%; height: auto; transform: rotate(-90deg); overflow: visible;}
+.nw-ring__t, .nw-ring__v{fill: none; stroke-width: 9; stroke-linecap: round;}
+.nw-ring__t{stroke: rgba(var(--volt-rgb), 0.16);}
+.nw-ring__v{stroke: var(--volt); stroke-dasharray: var(--c);
+  stroke-dashoffset: var(--o);}
+.nw-ring__n{position: absolute; display: grid; justify-items: center; gap: 2px;
+  text-align: center;}
+.nw-ring__n b{font-family: var(--display); font-size: 2.6rem; line-height: 1;
+  font-weight: 600; color: var(--fg);}
+.nw-ring__n i{font-family: var(--ui); font-style: normal; font-size: 0.8rem;
+  font-weight: 600; letter-spacing: 0.02em; color: var(--ink-2);}
+
+/* ---- pitch --------------------------------------------------------------- */
+.nw-pt{width: min(300px, 76vw); margin: 2px auto;}
+.nw-pt svg{width: 100%; height: auto;}
+.nw-pt__g{fill: rgba(var(--volt-rgb), 0.05); stroke: rgba(var(--volt-rgb), 0.3);
+  stroke-width: 0.6;}
+.nw-pt__l{fill: none; stroke: rgba(var(--volt-rgb), 0.3); stroke-width: 0.6;}
+.nw-pt__m circle{fill: var(--volt); opacity: 0.9;}
+.nw-pt__m text{fill: var(--text-on-brand); font-family: var(--ui);
+  font-size: 5.4px; font-weight: 800; text-anchor: middle;}
+.nw-pt__k{display: flex; flex-wrap: wrap; gap: 5px 14px; margin: 12px 0 0;
+  padding: 0; list-style: none; font-family: var(--ui); font-size: 0.68rem;
+  color: var(--ink-2);}
+.nw-pt__k b{color: var(--volt-text); font-weight: 800;}
+
+/* ---- strip --------------------------------------------------------------- */
+.nw-st{display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px;
+  margin: 2px 0 0; padding: 0; list-style: none;}
+.nw-st li::marker{content: none;}
+.nw-st__c{display: grid; justify-items: center; gap: 3px; flex: 1 1 14px;
+  min-width: 11px; max-width: 26px;}
+.nw-st__m{display: flex; flex-direction: column-reverse; align-items: center;
+  gap: 2px; min-height: 13px;}
+.nw-st__m s, .nw-st__m u{display: block; width: 5px; height: 5px;
+  border-radius: 50%; text-decoration: none;}
+.nw-st__m s{background: var(--volt);}
+.nw-st__m u{border: 1.5px solid var(--volt); background: none;}
+.nw-st__b{display: block; width: 100%; height: 30px; border-radius: 3px;
+  transform-origin: bottom;}
+.nw-st__b--w{background: var(--volt);}
+.nw-st__b--d{background: none; border: 1.5px solid var(--volt);}
+.nw-st__b--l{background: var(--ink-3); opacity: 0.55;}
+.nw-st__c--out .nw-st__b{opacity: 0.18;}
+.nw-key--w::before{background: var(--volt);}
+.nw-key--l::before{background: var(--ink-3); opacity: 0.6;}
+.nw-key--g::before{background: var(--volt); border-radius: 50%;}
+.nw-key--a::before{background: none; border: 1.5px solid var(--volt); border-radius: 50%;}
+.nw-key--o::before{background: var(--volt); opacity: 0.18;}
+
+/* ---- split --------------------------------------------------------------- */
+.nw-sp__h{display: flex; justify-content: space-between; margin: 0 0 8px;
+  font-family: var(--ui); font-size: 0.66rem; letter-spacing: 0.04em;
+  text-transform: uppercase; color: var(--ink-3);}
+.nw-sps{display: grid; gap: 7px;}
+.nw-sp{display: grid; grid-template-columns: 1fr minmax(96px, auto) 1fr;
+  align-items: center; gap: 8px;}
+.nw-sp__l, .nw-sp__r{display: flex; align-items: center; gap: 7px; min-width: 0;}
+.nw-sp__l{flex-direction: row-reverse;}
+.nw-sp__l i, .nw-sp__r i{display: block; height: 11px; width: var(--w);
+  min-width: 2px; border-radius: 3px; background: var(--volt);}
+.nw-sp__l i{transform-origin: right;}
+.nw-sp__r i{transform-origin: left; background: none;
+  border: 1.5px solid var(--volt);}
+.nw-sp__l b, .nw-sp__r b{font-family: var(--display); font-size: 0.86rem;
+  font-weight: 600; color: var(--fg); min-width: 14px;}
+.nw-sp__r b{text-align: right;}
+.nw-sp__k{font-family: var(--ui); font-size: 0.7rem; text-align: center;
+  color: var(--ink-2); overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap;}
+
+/* ---- tally --------------------------------------------------------------- */
+.nw-tys{display: grid; gap: 9px;}
+.nw-ty{display: grid; grid-template-columns: minmax(96px, auto) 1fr auto;
+  align-items: center; gap: 10px;}
+.nw-ty__k{font-family: var(--ui); font-size: 0.7rem; color: var(--ink-2);}
+.nw-ty__p{display: flex; flex-wrap: wrap; gap: 5px;}
+.nw-ty__p i{display: block; width: 13px; height: 13px; border-radius: 50%;}
+.nw-ty__p--f i{background: var(--volt);}
+.nw-ty__p--o i{background: none; border: 1.5px solid var(--ink-3);}
+.nw-ty__p--d i{background: rgba(var(--volt-rgb), 0.34);}
+.nw-ty b{font-family: var(--display); font-size: 0.95rem; font-weight: 600;
+  color: var(--fg);}
+
+@media (max-width: 560px){
+  .nw-sp{grid-template-columns: 1fr minmax(70px, auto) 1fr; gap: 5px;}
+  .nw-sp__k{font-size: 0.62rem;}
+  .nw-ty{grid-template-columns: 1fr; gap: 4px;}
+}
+
+@media (prefers-reduced-motion: no-preference){
+  /* ---- ring: the arc draws itself round, then keeps a slow light on it --- */
+  html.js .nw-ch--ring.rv.is-in .nw-ring__v{
+    animation: nw-rg-draw 1.25s var(--ease-out-expo) 0.15s both,
+               nw-rg-lit 5.2s ease-in-out 1.5s infinite;}
+  html.js .nw-ch--ring.rv.is-in .nw-ring__t{
+    animation: nw-ch-in 0.6s ease-out both;}
+  html.js .nw-ch--ring.rv.is-in .nw-ring__n{
+    animation: nw-ch-rise 0.6s var(--ease-out-expo) 0.5s both;}
+
+  /* ---- pitch: the markings draw, then every marker drops in and breathes */
+  html.js .nw-ch--pitch.rv.is-in .nw-pt__l{
+    stroke-dasharray: 340; animation: nw-pt-line 1.4s ease-out 0.1s both;}
+  html.js .nw-ch--pitch.rv.is-in .nw-pt__m{
+    animation: nw-pt-drop 0.55s var(--ease-out-expo) calc(var(--i) * 140ms + 0.4s) both;}
+  html.js .nw-ch--pitch.rv.is-in .nw-pt__m circle{
+    animation: nw-pt-beat 4.4s ease-in-out calc(var(--i) * 260ms + 1.2s) infinite;
+    transform-origin: center; transform-box: fill-box;}
+  html.js .nw-ch--pitch.rv.is-in .nw-pt__k li{
+    animation: nw-ch-rise 0.45s var(--ease-out-expo) both;}
+  .nw-pt__m{transition: opacity 0.2s;}
+  .nw-pt:hover .nw-pt__m{opacity: 0.45;}
+  .nw-pt .nw-pt__m:hover{opacity: 1;}
+
+  /* ---- strip: every match rises in turn, then a wave runs the whole row,
+     over and over, so a season reads left to right on its own ------------- */
+  html.js .nw-ch--strip.rv.is-in .nw-st__b{
+    animation: nw-ch-grow 0.44s var(--ease-out-expo) calc(var(--i) * 34ms) both,
+               nw-st-wave 7s ease-in-out calc(var(--i) * 52ms + 0.8s) infinite;}
+  html.js .nw-ch--strip.rv.is-in .nw-st__m s,
+  html.js .nw-ch--strip.rv.is-in .nw-st__m u{
+    animation: nw-ch-pop 0.4s var(--ease-out-expo) calc(var(--i) * 34ms + 0.3s) both,
+               nw-st-mark 7s ease-in-out calc(var(--i) * 52ms + 0.9s) infinite;}
+  .nw-st__c{transition: transform 0.18s var(--ease-out-expo);}
+  .nw-st__c:hover{transform: translateY(-4px);}
+  .nw-st__c:hover .nw-st__b{box-shadow: 0 0 14px rgba(var(--volt-rgb), 0.6);}
+
+  /* ---- split: both sides grow out of the line in the middle ------------- */
+  html.js .nw-ch--split.rv.is-in .nw-sp__l i,
+  html.js .nw-ch--split.rv.is-in .nw-sp__r i{
+    animation: nw-ch-wipe 0.72s var(--ease-out-expo) calc(var(--i) * 110ms) both,
+               nw-sp-lit 5.6s ease-in-out calc(var(--i) * 110ms + 1.1s) infinite;}
+  html.js .nw-ch--split.rv.is-in .nw-sp__k,
+  html.js .nw-ch--split.rv.is-in .nw-sp__l b,
+  html.js .nw-ch--split.rv.is-in .nw-sp__r b{
+    animation: nw-ch-rise 0.5s var(--ease-out-expo) calc(var(--i) * 110ms + 0.2s) both;}
+  .nw-sp{transition: transform 0.18s var(--ease-out-expo);}
+  .nw-sp:hover{transform: scale(1.02);}
+  .nw-sp:hover i{filter: brightness(1.3);}
+
+  /* ---- tally: one at a time, then a shimmer along the row --------------- */
+  html.js .nw-ch--tally.rv.is-in .nw-ty__p i{
+    animation: nw-ch-pop 0.38s var(--ease-out-expo) calc(var(--i) * 70ms + 0.2s) both,
+               nw-ty-run 6s ease-in-out calc(var(--i) * 85ms + 1.1s) infinite;}
+  html.js .nw-ch--tally.rv.is-in .nw-ty__k,
+  html.js .nw-ch--tally.rv.is-in .nw-ty b{
+    animation: nw-ch-rise 0.45s var(--ease-out-expo) 0.3s both;}
+  .nw-ty__p i{transition: transform 0.18s var(--ease-out-expo);}
+  .nw-ty:hover .nw-ty__p i{transform: scale(1.22);}
+}
+
+@keyframes nw-rg-draw{from{stroke-dashoffset: var(--c);} to{stroke-dashoffset: var(--o);}}
+@keyframes nw-rg-lit{0%,100%{filter: none;} 50%{filter: drop-shadow(0 0 9px rgba(var(--volt-rgb), 0.65));}}
+@keyframes nw-pt-line{from{stroke-dashoffset: 340;} to{stroke-dashoffset: 0;}}
+@keyframes nw-pt-drop{from{opacity: 0; transform: translateY(-9px);} to{opacity: 1; transform: none;}}
+@keyframes nw-pt-beat{0%,100%{transform: scale(1);} 50%{transform: scale(1.13);}}
+@keyframes nw-st-wave{0%,88%,100%{transform: scaleY(1); filter: none;}
+  94%{transform: scaleY(1.14); filter: brightness(1.3);}}
+@keyframes nw-st-mark{0%,88%,100%{transform: scale(1);} 94%{transform: scale(1.4);}}
+@keyframes nw-sp-lit{0%,100%{filter: none;} 50%{filter: brightness(1.22);}}
+@keyframes nw-ty-run{0%,90%,100%{transform: scale(1); filter: none;}
+  95%{transform: scale(1.3); filter: brightness(1.35);}}

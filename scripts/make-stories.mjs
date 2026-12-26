@@ -449,8 +449,17 @@ function cardFor(key) {
   const ser = /^The story of ([^,]+), part (\w+) of (\w+)\./i
     .exec(String(a.lede || a.body || '').trim().split('\n')[0] || '');
 
+  /* A CARD POSTED ON CHRISTMAS DAY OR BOXING DAY IS DECORATED, and the
+     piece's own publication date is what says so rather than a flag passed
+     in here: a story goes out the day the article does, so the two can
+     never disagree. The garland only, not the hat and the sprig the
+     Christmas card wears - that card IS the decoration, where this one is
+     an article with tinsel over it. */
+  const md = String(a.iso || '').slice(5, 10);
+
   return {
     file: `${a.slug}.jpg`,
+    festive: md === '12-25' || md === '12-26',
     eyebrow: ser
       ? esc(`${ser[1]} \u00b7 Part ${ser[2]} of ${ser[3]}`)
       : a.category === 'Interview' || /Interview/i.test(a.cat || '') ? 'Interview' : 'Club news',
@@ -639,6 +648,10 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
    address out from under it. The middle block takes the slack. */
 .in{position:absolute;inset:0;display:flex;flex-direction:column;
   padding:132px 96px 96px}
+/* The garland hangs from the top edge, so the card below it starts where the
+   lowest bauble ends rather than under it. */
+.in--festive{padding-top:372px}
+.tinselwrap--top{top:-24px}
 .mid{flex:1;display:flex;flex-direction:column;justify-content:center}
 /* A CARD WITH A LIST UNDER ITS HEADLINE RUNS TOP TO BOTTOM, not centred.
    Centring works while the middle is shorter than the space; a headline of
@@ -894,7 +907,8 @@ ${c.letter ? `<div class="lt">
   <div style="flex:1"></div>
   <div class="sticker"></div>
 </div>` : `
-<div class="in">
+${c.festive ? `<div class="tinselwrap tinselwrap--top">${tinsel()}</div>` : ''}
+<div class="in${c.festive ? ' in--festive' : ''}">
   <div><img class="crest" src="/assets/badge/sue-angels-badge-orange.png" alt="">
     <div class="eyebrow">${c.eyebrow}</div></div>
   <div class="mid${(c.asks || []).length ? ' mid--list' : ''}">

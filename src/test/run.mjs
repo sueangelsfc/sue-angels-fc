@@ -16527,6 +16527,122 @@ console.log(`  classes on an element no rule reaches, one page per family: ${orp
 }
 
 /* ==========================================================================
+   CHARTS INSIDE AN ARTICLE
+
+   `~~[name]` resolves to a drawn figure. The questions worth asking are the
+   ones a grep cannot: does every name the module offers actually DRAW, does
+   a name nothing answers to leave the line alone, and is every figure on the
+   shipped page the figure the record holds.
+   ========================================================================== */
+{
+  const { articleChart, CHART_NAMES } = await import(path.join(ROOT, 'src', 'lib', 'article-charts.mjs'));
+  const { buildDataset: bdCH } = await import(path.join(ROOT, 'src', 'lib', 'dataset.mjs'));
+  const dCH = bdCH();
+
+  check('every chart the module offers draws something',
+    CHART_NAMES.every((n) => articleChart(n, dCH, '2027-01-01').includes('nw-ch')),
+    CHART_NAMES.filter((n) => !articleChart(n, dCH, '2027-01-01').includes('nw-ch')).join(', '));
+
+  /* THE NEGATIVE, which is the half that matters: a name nothing answers to
+     must come back empty so `articleBody` leaves the line on the page as the
+     text it is. A chart system that silently swallows a typo is how a figure
+     goes missing from a published piece. */
+  check('a chart name nothing answers to draws nothing',
+    articleChart('no-such-chart', dCH, '2027-01-01') === ''
+      && articleChart('', dCH, '2027-01-01') === '');
+
+  /* COUNTED AS AT THE DAY THE PIECE WAS WRITTEN, the same discipline the
+     interview stat plate keeps. Asked by cutting the window short rather
+     than by reading the code: a chart of August drawn as at mid-August must
+     hold fewer columns than the same chart drawn at the end of it. */
+  const cols = (h) => (h.match(/class="nw-col[ "]/g) || []).length;
+  const augAll = cols(articleChart('august-friendlies', dCH, '2026-12-31'));
+  const augMid = cols(articleChart('august-friendlies', dCH, '2026-08-12'));
+  check('a chart does not absorb matches published after the piece',
+    augAll === 6 && augMid === 3, `${augMid} of ${augAll} to 12 Aug`);
+
+  /* The shipped pages, not the functions. Every part of the series carries
+     exactly one, and no raw marker survived into the output anywhere. */
+  const chartPages = htmlFiles.filter((f) => /class="nw-ch /.test(fs.readFileSync(f, 'utf8')));
+  check('every part of the 2026 series ships a chart', chartPages.length >= 7, `${chartPages.length}`);
+  const rawLeft = htmlFiles.filter((f) => /~~\[[a-z0-9-]+\]/.test(fs.readFileSync(f, 'utf8')));
+  check('no unresolved chart marker reaches a shipped page', !rawLeft.length,
+    rawLeft.map((f) => path.relative(ROOT, f)).join(', '));
+
+  /* EVERY CLASS THE CHARTS DRAW IS STYLED. The test DOM has no cascade, so
+     this is the part of "it renders as nothing" that can be closed without
+     one: a class no sheet mentions is markup that draws as plain text. */
+  const mediaCss = fs.readFileSync(path.join(ROOT, 'p-media.css'), 'utf8');
+  const drawn = new Set();
+  for (const f of chartPages) {
+    const h = fs.readFileSync(f, 'utf8');
+    for (const m of h.matchAll(/class="([^"]*\bnw-(?:ch|col|pip|bar)[^"]*)"/g)) {
+      m[1].split(/\s+/).filter((c) => /^nw-/.test(c)).forEach((c) => drawn.add(c));
+    }
+  }
+  const unstyled = [...drawn].filter((c) => !mediaCss.includes(`.${c}`));
+  check('every chart class the pages draw is styled by the band they load',
+    !unstyled.length, unstyled.join(', '));
+
+  /* The reveal is given to the `.rv`, and `is-in` is added to the `.rv`
+     itself - a rule hung off an ancestor is the fault that left every mark
+     on the shot map at nought opacity for weeks. */
+  check('the chart figure carries rv itself, and the sheet animates it there',
+    articleChart('jan-to-march', dCH, '2027-01-01').includes('class="nw-ch nw-ch--cols rv"')
+      && /\.nw-ch--cols\.rv\.is-in/.test(mediaCss));
+
+  /* ---- AND THE TRAP THAT CAUGHT ME WRITING THESE -----------------------
+
+     `rgba(var(--fg), .52)` is invalid at computed-value time, because --fg
+     is `#F7F5F2` and not an rgb triplet, so the whole declaration is thrown
+     away and the element paints nothing. Every conceded bar in every
+     columns chart was invisible on a dark background, three declarations
+     deep, and nothing here could see it: the existing undefined-property
+     check asks whether --fg is DECLARED, and it is. It is the wrong shape.
+
+     So the question is asked of shape rather than existence, of every
+     shipped sheet, because the next person reaching for `rgba(var(--ink-2),
+     .4)` will make the identical mistake. `--volt-rgb` and `--sink` are the
+     triplets in this vocabulary and nothing else is. */
+  {
+    const sheets = fs.readdirSync(ROOT).filter((f) => f.endsWith('.css'));
+    const decl = new Map();
+    const used = new Map();
+    for (const f of sheets) {
+      const css = fs.readFileSync(path.join(ROOT, f), 'utf8');
+      for (const m of css.matchAll(/--([a-z0-9-]+)\s*:\s*([^;}]+)/gi)) {
+        if (!decl.has(m[1])) decl.set(m[1], new Set());
+        decl.get(m[1]).add(m[2].trim());
+      }
+      for (const m of css.matchAll(/rgba?\(\s*var\(--([a-z0-9-]+)/gi)) {
+        if (!used.has(m[1])) used.set(m[1], new Set());
+        used.get(m[1]).add(f);
+      }
+    }
+    /* A colour, not a triplet: a hex, or a colour function of its own. An
+       indirection through another property is left alone rather than
+       guessed at, because a wrong failure here is worse than a miss. */
+    const isColour = (v) => /^#[0-9a-f]{3,8}$/i.test(v) || /^(rgba?|hsla?|color-mix|oklch)\(/i.test(v);
+    const bad = [];
+    for (const [name, where] of used) {
+      const vals = decl.get(name);
+      if (!vals) continue;
+      if ([...vals].some(isColour)) bad.push(`--${name} in ${[...where].join(', ')}`);
+    }
+    check('a property used inside rgb() is declared as a triplet, not a colour',
+      !bad.length, bad.join(' | '));
+  }
+
+  /* A figure on the page must be the figure in the record. The bars print
+     their own number, so they can be read back off the markup and compared
+     with the engine rather than with themselves. */
+  const l8 = (dCH.matches || []).filter((m) => m.played && m.competition === 'League Eight' && !m.isWalkover);
+  const want = (l8.reduce((s, m) => s + (m.theirGoals || 0), 0) / l8.length).toFixed(2);
+  check('a bar prints the figure the record holds',
+    articleChart('conceded-per-match', dCH, '2027-01-01').includes(`>${want}<`), want);
+}
+
+/* ==========================================================================
    THE REPORT GOES LAST, AND THAT IS NOT A TIDINESS PREFERENCE
 
    It used to sit two thirds of the way down this file, because for a long

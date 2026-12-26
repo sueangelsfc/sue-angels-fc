@@ -17,6 +17,7 @@
    ========================================================================== */
 import { esc, attr, CLUB_ID } from '../lib/html.mjs';
 import { CLUB } from '../lib/club.mjs';
+import { articleChart } from '../lib/article-charts.mjs';
 import { fmtDate, slugify, isUs, teamSummary, toISO } from '../lib/stats.mjs';
 import { siteFooter, sitePreMain, siteHeader, oppBadge, oppBadgeSrc } from './home.mjs';
 import { reportText, hasReport, plainText } from '../lib/prose.mjs';
@@ -834,6 +835,15 @@ export function articleBody(text, opts = {}) {
     if (vid) return vid;
     const plate = statPlate(b, opts.d, opts.on);
     if (plate) { inAnswer = false; return plate; }
+    /* `~~[name]` IS A CHART, resolved against the dataset. A name nothing
+       answers to leaves the line on the page as text, the way an address
+       that is not ours does on a photograph line: the writer can see it did
+       not work, which a silent no-op would not let them. */
+    const chm = /^~~\[([a-z0-9-]{1,40})\]$/.exec(b.trim());
+    if (chm) {
+      const ch = articleChart(chm[1], opts.d, opts.on);
+      if (ch) { inAnswer = false; return ch; }
+    }
     if (/^\?\?\s/.test(b)) {
       inAnswer = true;
       const a = asks[qi] || askedAt(b);

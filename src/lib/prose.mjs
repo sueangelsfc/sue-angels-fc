@@ -123,6 +123,11 @@ export const plainText = (text) => String(text || '')
      yet. Two numbers the writer never put in the same sentence became one
      claim purely because a chart was flattened into prose. */
   .replace(/^=[ \t]+[^|\n]+\|[ \t]*.*$/gm, '')
+  /* A CHART LINE IS A CHART TOO. `~~[name]` resolves to a drawn figure on
+     the page and to nothing at all in a preview, so it comes out the way a
+     graphic's line and a figure strip already do. Left in, a search result
+     for part one would have opened with the literal text ~~[jan-to-march]. */
+  .replace(/^[ \t]*~~\[[a-z0-9-]{1,40}\][ \t]*$/gm, '')
   /* A link reads as its words. */
   .replace(/(?<!!)\[([^\]\n]+)\]\((?:\/[^\s)]*|https:\/\/[^\s)]+)\)/g, '$1')
   .replace(/\n{3,}/g, '\n\n')

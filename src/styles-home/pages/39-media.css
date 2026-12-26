@@ -970,3 +970,139 @@ html.js .nw-run.is-in .nw-run__m img{
   html.js .nw-run.is-in .nw-run__m img{animation: none; opacity: 0;}
   html.js .nw-sw .nw-sw__crest, html.js .nw-run.is-in .nw-run__m img{opacity: 1;}
 }
+
+/* ==========================================================================
+   CHARTS INSIDE AN ARTICLE  (`~~[name]`, src/lib/article-charts.mjs)
+
+   The plate borrows the interview stat plate's surround on purpose: an
+   article already has one bordered, volt-tinted figure in its vocabulary and
+   a second one that looked different would read as a different kind of
+   object rather than as another figure.
+
+   NOT ONE BYTE OF NEW JAVASCRIPT. Every chart carries `rv`, which 10-home.js
+   already watches on every page built on the home design, and the motion is
+   animation gated behind `html.js` inside a no-preference query. The base
+   state is the finished chart, so a blocked script, a refused observer or a
+   reader who has asked for less motion all get the whole thing drawn.
+   ========================================================================== */
+.nw-ch{margin: clamp(26px, 4vw, 40px) 0; padding: clamp(16px, 2.6vw, 22px);
+  border: 1px solid rgba(var(--volt-rgb), 0.26); border-radius: 16px;
+  background: linear-gradient(168deg, rgba(var(--volt-rgb), 0.08), rgba(var(--sink), 0.6) 70%);}
+.nw-ch__h{margin: 0 0 16px; font-family: var(--ui); font-size: 0.78rem;
+  font-weight: 700; letter-spacing: 0.02em; color: var(--volt-text);}
+/* The key names the two halves. Two swatches and two words, above the chart
+   rather than inside it. */
+.nw-key{display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 12px;
+  padding: 0; list-style: none; font-family: var(--ui); font-size: 0.68rem;
+  color: var(--ink-2);}
+.nw-key li{display: flex; align-items: center; gap: 6px;}
+.nw-key li::before{content: ""; width: 11px; height: 11px; border-radius: 3px;}
+.nw-key--f::before{background: var(--volt);}
+.nw-key--a::before{background: var(--ink-3);}
+.nw-ch__k{margin: 16px 0 0; font-family: var(--ui); font-size: 0.74rem;
+  line-height: 1.5; color: var(--ink-3);}
+
+/* ---- columns ------------------------------------------------------------ */
+/* THE HEIGHT HAS TO BE STATED, and finding that out took a browser rather
+   than a suite. A bar is `height: var(--h)` where --h is a percentage, and a
+   percentage height resolves against nothing when its row is sized by its
+   own content: the grid was auto-height, the two `1fr` rows collapsed, and
+   every column in the chart drew at THREE PIXELS. The markup was right, the
+   figures were right, the classes were all styled, and the picture was a
+   hairline. Give the track a definite height and the fr rows become
+   definite with it. */
+.nw-cols{display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  gap: clamp(3px, 0.7vw, 7px); align-items: stretch;
+  height: clamp(150px, 26vw, 210px);}
+.nw-col{display: grid; grid-template-rows: 1fr 1fr auto auto; min-width: 0;
+  position: relative; padding-bottom: 2px;}
+/* The line the columns hang off. It sits between the two halves rather than
+   under the chart, because conceded goals are drawn below it. */
+.nw-col::before{content: ""; position: absolute; left: 0; right: 0; top: 50%;
+  height: 1px; background: rgba(var(--volt-rgb), 0.45);}
+.nw-col__f, .nw-col__a{display: block; width: 100%; height: var(--h);
+  border-radius: 3px; min-height: 0;}
+.nw-col__f{align-self: end; background: var(--volt); transform-origin: bottom;}
+/* `--fg` IS A COLOUR, NOT AN RGB TRIPLET, so `rgba(var(--fg), .52)` is
+   invalid at computed-value time and the whole declaration is dropped.
+   Every conceded bar in every columns chart painted nothing, on a dark
+   background, and the suite's own undefined-property check could not see
+   it: --fg IS declared, it is simply the wrong shape. `--volt-rgb` and
+   `--sink` are the triplets in this vocabulary; --fg and --ink-* are not.
+   Found by reading the computed background off the element in a browser. */
+.nw-col__a{align-self: start; background: var(--ink-3); transform-origin: top;}
+.nw-col__s{margin-top: 7px; font-family: var(--ui); font-size: 0.6rem;
+  font-weight: 700; font-variant-numeric: tabular-nums; text-align: center;
+  color: var(--ink-2); white-space: nowrap;}
+.nw-col__d{font-family: var(--ui); font-size: 0.54rem; text-align: center;
+  color: var(--ink-3); white-space: nowrap;}
+/* An awarded match carries no goals either way, so it draws as neither and
+   the hairline says it was still an afternoon. A nought-height bar would
+   read as a goalless draw, which is a different result. */
+.nw-col--wo .nw-col__f{height: 3px; background: rgba(var(--volt-rgb), 0.45);}
+.nw-col--none{opacity: 0.4;}
+.nw-col--none .nw-col__s{grid-row: 4; color: var(--ink-3);}
+.nw-cols--weekly .nw-col__d{display: none;}
+.nw-col:hover .nw-col__f{background: var(--fg);}
+.nw-col:hover .nw-col__s{color: var(--volt-text);}
+
+/* ---- pips --------------------------------------------------------------- */
+.nw-pips{display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0;
+  list-style: none;}
+.nw-pips li::marker{content: none;}
+.nw-pip{display: flex; flex-direction: column; align-items: center; gap: 1px;
+  min-width: 34px; padding: 5px 4px; border-radius: 8px;
+  border: 1px solid rgba(var(--volt-rgb), 0.3);}
+.nw-pip b{font-family: var(--ui); font-size: 0.6rem; font-weight: 800;
+  letter-spacing: 0.04em;}
+.nw-pip i{font-family: var(--ui); font-style: normal; font-size: 0.56rem;
+  font-variant-numeric: tabular-nums; color: var(--ink-3);}
+/* Won, drawn and lost are told apart by weight and structure, never by a
+   second colour: orange is the only accent on this site and this is football
+   data. Filled, outlined, faded. */
+.nw-pip--w{background: var(--volt); border-color: var(--volt);}
+.nw-pip--w b{color: var(--text-on-brand);}
+.nw-pip--w i{color: var(--text-on-brand-2);}
+.nw-pip--d b{color: var(--fg);}
+.nw-pip--l{opacity: 0.5; border-style: dashed;}
+.nw-pip--l b{color: var(--ink-2);}
+.nw-pip:hover{transform: translateY(-2px);}
+
+/* ---- bars --------------------------------------------------------------- */
+.nw-bars{display: grid; gap: 10px;}
+.nw-bar{display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px; align-items: center;}
+.nw-bar__k{grid-column: 1; font-family: var(--ui); font-size: 0.74rem;
+  color: var(--ink-2);}
+.nw-bar__n{grid-column: 2; grid-row: 1 / span 2; font-family: var(--display);
+  font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums;
+  font-variation-settings: "wdth" var(--wide-num, 100); color: var(--volt-text);}
+.nw-bar__t{grid-column: 1; height: 9px; border-radius: 5px;
+  background: var(--line-d); overflow: hidden;}
+.nw-bar__v{display: block; height: 100%; width: var(--w);
+  border-radius: 5px; background: var(--volt); transform-origin: left;}
+
+/* ---- the motion --------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference){
+  html.js .nw-ch--cols.rv.is-in .nw-col__f,
+  html.js .nw-ch--cols.rv.is-in .nw-col__a{
+    animation: nw-ch-grow 0.5s var(--ease-out-expo) both;
+    animation-delay: calc(var(--i) * 45ms);}
+  html.js .nw-ch--pips.rv.is-in .nw-pip{
+    animation: nw-ch-pop 0.4s var(--ease-out-expo) both;
+    animation-delay: calc(var(--i) * 26ms);}
+  html.js .nw-ch--bars.rv.is-in .nw-bar__v{
+    animation: nw-ch-wipe 0.7s var(--ease-out-expo) both;
+    animation-delay: calc(var(--i) * 110ms);}
+  .nw-col__f, .nw-col__a, .nw-col__s{transition: background 0.2s, color 0.2s;}
+  .nw-pip{transition: transform 0.18s var(--ease-out-expo);}
+}
+@keyframes nw-ch-grow{from{transform: scaleY(0);} to{transform: scaleY(1);}}
+@keyframes nw-ch-pop{from{opacity: 0; transform: scale(0.7);} to{opacity: 1; transform: none;}}
+@keyframes nw-ch-wipe{from{transform: scaleX(0);} to{transform: scaleX(1);}}
+
+@media (max-width: 820px){ .nw-cols .nw-col__d{display: none;} }
+@media (max-width: 560px){
+  .nw-cols .nw-col__s{display: none;}
+  .nw-pip{min-width: 30px;}
+}

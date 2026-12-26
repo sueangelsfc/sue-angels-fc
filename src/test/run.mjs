@@ -4607,9 +4607,17 @@ for (const [f, kb] of Object.entries({
         const askedOf = (re) => (live.matches || [])
           .filter((m) => P(whole(m)).some((x) => re.test(x))).map((m) => m.key).sort();
 
-        check('the archive names five men in a match who are on no team sheet for it',
+        /* Was five. `r20251005-brockwell-h` was settled in the panel on 26
+           December 2026: Malachi Mullings was in that match's assists and on
+           no sheet for it, while Frazier-Isaías Osunkoya held the RAM slot in
+           an eleven he was not in - the club's own answer is that his first
+           match was Hillside away a week later. Swapping the one slot cleared
+           both. Striking a line out is how this check is meant to be settled;
+           `<=` would pass on a check that had quietly stopped finding
+           anything, so the four are still named. */
+        check('the archive names four men in a match who are on no team sheet for it',
           askedOf(/not on the team sheet/).join() === [
-            'r20251005-brockwell-h', 'r20251019-freemens', 'r20251207-woking-cc',
+            'r20251019-freemens', 'r20251207-woking-cc',
             'r20260301-shepherds-a', 'r20260517-portolondon-drt',
           ].join(), askedOf(/not on the team sheet/).join(', ') || 'none, so the question stopped being asked');
 

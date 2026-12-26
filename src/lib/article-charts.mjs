@@ -107,7 +107,11 @@ function bars(rows, { heading, note }) {
     + `<span class="nw-bar__k">${esc(r.k)}</span>`
     + `<span class="nw-bar__t"><span class="nw-bar__v"`
     + ` style="--w:${Math.round((r.v / top) * 100)}%"></span></span>`
-    + `<span class="nw-bar__n">${esc(r.n)}</span></div>`).join('');
+    /* The site counts every chart figure up when it comes into view, and
+       these were the one set that did not. `data-count` is all the hook
+       takes: 10-home.js ticks anything carrying it. */
+    + `<span class="nw-bar__n" data-count="${attr(String(r.n))}">${esc(r.n)}</span>`
+    + `</div>`).join('');
   return `<figure class="nw-ch nw-ch--bars rv">`
     + `<figcaption class="nw-ch__h">${esc(heading)}</figcaption>`
     + `<div class="nw-bars">${cells}</div>`

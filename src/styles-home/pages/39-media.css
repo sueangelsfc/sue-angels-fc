@@ -1022,7 +1022,13 @@ html.js .nw-run.is-in .nw-run__m img{
   height: 1px; background: rgba(var(--volt-rgb), 0.45);}
 .nw-col__f, .nw-col__a{display: block; width: 100%; height: var(--h);
   border-radius: 3px; min-height: 0;}
-.nw-col__f{align-self: end; background: var(--volt); transform-origin: bottom;}
+.nw-col__f{align-self: end; background: var(--volt); transform-origin: bottom;
+  position: relative; overflow: hidden;}
+.nw-col__f::after, .nw-bar__v::after{content: ""; position: absolute; inset: 0;
+  background: linear-gradient(var(--sheen-at, 0deg),
+    transparent 36%, rgba(255, 255, 255, 0.55) 50%, transparent 64%);
+  transform: translateY(102%); pointer-events: none;}
+.nw-bar__v::after{--sheen-at: 90deg; transform: translateX(-102%);}
 /* `--fg` IS A COLOUR, NOT AN RGB TRIPLET, so `rgba(var(--fg), .52)` is
    invalid at computed-value time and the whole declaration is dropped.
    Every conceded bar in every columns chart painted nothing, on a dark
@@ -1080,26 +1086,48 @@ html.js .nw-run.is-in .nw-run__m img{
 .nw-bar__t{grid-column: 1; height: 9px; border-radius: 5px;
   background: var(--line-d); overflow: hidden;}
 .nw-bar__v{display: block; height: 100%; width: var(--w);
+  position: relative; overflow: hidden;
   border-radius: 5px; background: var(--volt); transform-origin: left;}
 
 /* ---- the motion --------------------------------------------------------- */
 @media (prefers-reduced-motion: no-preference){
   html.js .nw-ch--cols.rv.is-in .nw-col__f,
   html.js .nw-ch--cols.rv.is-in .nw-col__a{
-    animation: nw-ch-grow 0.5s var(--ease-out-expo) both;
-    animation-delay: calc(var(--i) * 45ms);}
+    animation: nw-ch-grow 0.62s var(--ease-out-expo) both;
+    animation-delay: calc(var(--i) * 80ms);}
   html.js .nw-ch--pips.rv.is-in .nw-pip{
-    animation: nw-ch-pop 0.4s var(--ease-out-expo) both;
-    animation-delay: calc(var(--i) * 26ms);}
+    animation: nw-ch-pop 0.42s var(--ease-out-expo) both;
+    animation-delay: calc(var(--i) * 42ms);}
   html.js .nw-ch--bars.rv.is-in .nw-bar__v{
-    animation: nw-ch-wipe 0.7s var(--ease-out-expo) both;
-    animation-delay: calc(var(--i) * 110ms);}
-  .nw-col__f, .nw-col__a, .nw-col__s{transition: background 0.2s, color 0.2s;}
+    animation: nw-ch-wipe 0.8s var(--ease-out-expo) both;
+    animation-delay: calc(var(--i) * 130ms);}
+
+  /* The sheen. It starts after the growth that carries it has finished, and
+     it keeps going, so a reader arriving at the chart late still sees it
+     move rather than a drawing of a chart. */
+  html.js .nw-ch--cols.rv.is-in .nw-col__f::after{
+    animation: nw-ch-up 4.6s ease-in-out calc(var(--i) * 80ms + 1s) infinite;}
+  html.js .nw-ch--bars.rv.is-in .nw-bar__v::after{
+    animation: nw-ch-across 4.6s ease-in-out calc(var(--i) * 130ms + 1s) infinite;}
+  html.js .nw-ch--pips.rv.is-in .nw-pip--w{
+    animation: nw-ch-pop 0.42s var(--ease-out-expo) both,
+               nw-ch-glow 5s ease-in-out calc(var(--i) * 42ms + 1s) infinite;}
+
+  .nw-col__f, .nw-col__a, .nw-col__s{
+    transition: background 0.2s, color 0.2s, filter 0.2s;}
+  .nw-col{transition: transform 0.2s var(--ease-out-expo);}
+  .nw-col:hover{transform: translateY(-3px);}
   .nw-pip{transition: transform 0.18s var(--ease-out-expo);}
+  .nw-bar__v{transition: filter 0.2s;}
+  .nw-bar:hover .nw-bar__v{filter: brightness(1.25);}
 }
 @keyframes nw-ch-grow{from{transform: scaleY(0);} to{transform: scaleY(1);}}
 @keyframes nw-ch-pop{from{opacity: 0; transform: scale(0.7);} to{opacity: 1; transform: none;}}
 @keyframes nw-ch-wipe{from{transform: scaleX(0);} to{transform: scaleX(1);}}
+@keyframes nw-ch-up{0%{transform: translateY(102%);} 26%,100%{transform: translateY(-102%);}}
+@keyframes nw-ch-across{0%{transform: translateX(-102%);} 26%,100%{transform: translateX(102%);}}
+@keyframes nw-ch-glow{0%,100%{box-shadow: none;}
+  50%{box-shadow: 0 0 0 3px rgba(var(--volt-rgb), 0.22);}}
 
 @media (max-width: 820px){ .nw-cols .nw-col__d{display: none;} }
 @media (max-width: 560px){

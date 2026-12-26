@@ -23,6 +23,7 @@ import { quizBank, quizSeason } from '../src/lib/quiz-bank.mjs';
 import { gamesBank } from '../src/lib/games-bank.mjs';
 import { GAME_NAMES } from '../src/templates/games.mjs';
 import { CLUB } from '../src/lib/club.mjs';
+import { articleChart } from '../src/lib/article-charts.mjs';
 
 const ROOT = process.cwd();
 const PROFILE = path.join(os.tmpdir(), 'sa-stories-profile');
@@ -457,9 +458,26 @@ function cardFor(key) {
      an article with tinsel over it. */
   const md = String(a.iso || '').slice(5, 10);
 
+  /* THE PIECE'S OWN CHART, READ OFF ITS OWN MARKER. An article carrying
+     `~~[jan-to-march]` has already decided which picture it leads on, and
+     `articleChart` is the one that draws it on the website, so a card cannot
+     advertise a shape the page does not show. Same rule as the figures
+     above it and the series eyebrow below: one source, read rather than
+     typed.
+
+     IT REPLACES THE THREE TILES RATHER THAN JOINING THEM. The tiles are the
+     piece's headline numbers and the chart is its shape, and the shape says
+     more at arm's length: eleven orange columns, one gap and one grey stub
+     IS "eleven Sundays out of twelve, and one bad afternoon", without
+     anybody reading a word. Both would overrun the sticker reserve, which
+     is not spare room. */
+  const chm = /^[ \t]*~~\[([a-z0-9-]{1,40})\][ \t]*$/m.exec(String(a.lede || a.body || ''));
+  const chart = chm ? articleChart(chm[1], d, a.iso) : '';
+
   return {
     file: `${a.slug}.jpg`,
     festive: md === '12-25' || md === '12-26',
+    chart,
     eyebrow: ser
       ? esc(`${ser[1]} \u00b7 Part ${ser[2]} of ${ser[3]}`)
       : a.category === 'Interview' || /Interview/i.test(a.cat || '') ? 'Interview' : 'Club news',
@@ -659,6 +677,11 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
    headline ends up touching the eyebrow above it. */
 .mid--list{justify-content:flex-start;padding-top:64px}
 .mid--list .title{font-size:88px}
+/* A CHART CARD GIVES THE HEADLINE BACK SOME ROOM. The sticker reserve at
+   the foot is not spare space, so a three-line headline at 104px plus a
+   chart plus its note ran the date down into it. */
+.mid--chart .title{font-size:88px}
+.mid--chart .rule{margin-top:42px}
 .crest{width:150px;height:auto;display:block}
 .eyebrow{margin-top:54px;font-family:Geist;font-weight:700;font-size:28px;
   letter-spacing:.24em;text-transform:uppercase;color:#FF7034}
@@ -703,6 +726,73 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
 .fig i{font-family:Geist;font-style:normal;font-weight:700;font-size:25px;
   line-height:1.32;letter-spacing:.11em;text-transform:uppercase;
   color:rgba(255,248,243,.62)}
+/* ---- THE ARTICLE'S CHART, AT STORY SCALE -------------------------------
+   The MARKUP comes from src/lib/article-charts.mjs, the same function the
+   website draws with, so the card and the page can never disagree about the
+   shape. Only the sizing lives here, because a chart built for a 700px
+   article column and one read at arm's length on a phone are two different
+   drawings of one set of figures.
+
+   The surround is stripped. On the page the chart is a bordered plate
+   because it sits inside running prose and has to be told apart from it; a
+   story IS the chart, so a box around it is a box around the whole card.
+
+   And the date labels go. Thirteen dates at a legible size do not fit in
+   888px, the scorelines are the useful row, and the heading above already
+   says which months these Sundays are. */
+.nw-ch{margin-top:56px;padding:0;border:0;background:none}
+.nw-ch__h{margin:0 0 24px;font-family:Geist;font-weight:700;font-size:27px;
+  letter-spacing:.16em;text-transform:uppercase;color:#FF7034}
+.nw-key{display:flex;gap:36px;margin:0 0 28px;padding:0;list-style:none;
+  font-family:Geist;font-weight:700;font-size:23px;letter-spacing:.09em;
+  text-transform:uppercase;color:rgba(255,248,243,.60)}
+.nw-key li{display:flex;align-items:center;gap:13px}
+.nw-key li::before{content:"";width:21px;height:21px;border-radius:5px}
+.nw-key--f::before{background:#FF7034}
+.nw-key--a::before{background:rgba(255,248,243,.46)}
+.nw-cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+  gap:9px;height:198px}
+.nw-col{position:relative;display:grid;grid-template-rows:1fr 1fr auto auto}
+.nw-col::before{content:"";position:absolute;left:-5px;right:-5px;top:50%;
+  height:2px;background:rgba(255,112,52,.5)}
+.nw-col__f,.nw-col__a{display:block;width:100%;height:var(--h);border-radius:5px}
+.nw-col__f{align-self:end;background:#FF7034}
+.nw-col__a{align-self:start;background:rgba(255,248,243,.46)}
+/* An awarded match carries no goals either way, so it is a rule on the line
+   rather than a bar: a column of nought height would read as a goalless
+   draw, which is a different afternoon. */
+.nw-col--wo .nw-col__f{height:6px;background:rgba(255,112,52,.62)}
+.nw-col--none{opacity:.34}
+.nw-col--none .nw-col__s{grid-row:4}
+.nw-col__s{margin-top:14px;font-family:Geist;font-weight:700;font-size:21px;
+  text-align:center;white-space:nowrap;color:rgba(255,248,243,.74)}
+.nw-col__d{display:none}
+.nw-ch__k{margin:24px 0 0;font-family:Geist;font-weight:400;font-size:24px;
+  line-height:1.42;color:rgba(255,248,243,.56)}
+.nw-pips{display:flex;flex-wrap:wrap;gap:11px;margin:0;padding:0;list-style:none}
+.nw-pip{display:flex;flex-direction:column;align-items:center;gap:3px;
+  min-width:76px;padding:14px 8px;border-radius:14px;
+  border:2px solid rgba(255,112,52,.34)}
+.nw-pip b{font-family:Geist;font-weight:800;font-size:25px;letter-spacing:.05em}
+.nw-pip i{font-family:Geist;font-style:normal;font-weight:700;font-size:21px;
+  color:rgba(255,248,243,.56)}
+.nw-pip--w{background:#FF7034;border-color:#FF7034}
+.nw-pip--w b{color:#1A0A02}
+.nw-pip--w i{color:rgba(26,10,2,.8)}
+.nw-pip--d b{color:#FFF8F3}
+.nw-pip--l{opacity:.5;border-style:dashed}
+.nw-pip--l b{color:rgba(255,248,243,.7)}
+.nw-bars{display:grid;gap:26px}
+.nw-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 30px;
+  align-items:center}
+.nw-bar__k{grid-column:1;font-family:Geist;font-weight:700;font-size:25px;
+  color:rgba(255,248,243,.70)}
+.nw-bar__n{grid-column:2;grid-row:1 / span 2;font-family:Archivo;font-weight:600;
+  font-size:74px;line-height:.9;letter-spacing:-.03em;color:#FF7034}
+.nw-bar__t{grid-column:1;height:20px;border-radius:10px;
+  background:rgba(255,248,243,.14);overflow:hidden}
+.nw-bar__v{display:block;height:100%;width:var(--w);border-radius:10px;
+  background:#FF7034}
 /* THE TABLE. Five columns and not nine: a story is read at arm's length on
    a phone, and W/D/L and the two goal columns are four numerals nobody can
    take in at that size - the goal difference carries what they add up to.
@@ -911,7 +1001,7 @@ ${c.festive ? `<div class="tinselwrap tinselwrap--top">${tinsel()}</div>` : ''}
 <div class="in${c.festive ? ' in--festive' : ''}">
   <div><img class="crest" src="/assets/badge/sue-angels-badge-orange.png" alt="">
     <div class="eyebrow">${c.eyebrow}</div></div>
-  <div class="mid${(c.asks || []).length ? ' mid--list' : ''}">
+  <div class="mid${(c.asks || []).length ? ' mid--list' : ''}${c.chart ? ' mid--chart' : ''}">
     ${c.table ? `
       <div class="tbl">
         <div class="tr tr--h"><span>Pos</span><span></span><span>Club</span>
@@ -936,7 +1026,7 @@ ${c.festive ? `<div class="tinselwrap tinselwrap--top">${tinsel()}</div>` : ''}
         ${c.inside.length ? `<div class="sc"><i>Inside the issue</i>${c.inside.join('<br>')}</div>` : ''}
       </div>
       ${c.sub ? `<div class="venue">${c.sub}</div>` : ''}`
-    : c.hs == null ? `<div class="title">${c.title}</div><div class="rule"></div>${(c.asks || []).length ? `<div class="asks${c.asks.length > 5 ? ' asks--many' : ''}">${c.asks.map((q, i) => `<div class="ask"><b>${i + 1}</b><span>${q}</span></div>`).join('')}</div>` : ''}${(c.figs || []).length ? `<div class="figs">${c.figs.map((f) => `<div class="fig"><b>${f.v}</b><i>${f.k}</i></div>`).join('')}</div>` : ''}${c.asks && c.sub ? `<div class="venue">${c.sub}</div>` : ''}` : `
+    : c.hs == null ? `<div class="title">${c.title}</div><div class="rule"></div>${(c.asks || []).length ? `<div class="asks${c.asks.length > 5 ? ' asks--many' : ''}">${c.asks.map((q, i) => `<div class="ask"><b>${i + 1}</b><span>${q}</span></div>`).join('')}</div>` : ''}${c.chart ? c.chart : (c.figs || []).length ? `<div class="figs">${c.figs.map((f) => `<div class="fig"><b>${f.v}</b><i>${f.k}</i></div>`).join('')}</div>` : ''}${c.asks && c.sub ? `<div class="venue">${c.sub}</div>` : ''}` : `
       <div class="score">
         <div class="side"><img class="badge" src="/${c.homeBadge}" alt=""><div class="club">${c.home}</div></div>
         <div class="nums">${c.hs}&ndash;${c.as}</div>

@@ -3814,6 +3814,19 @@ Adding one takes effect only on the NEXT deployment: `vercel redeploy <latest-pr
     two would be the same failure again.
 - **The milestone step and its label name the same figure, and that figure is now starts.** It once counted starts under the label "appearances", which were the same number until a substitute the record can prove was on the pitch started counting, and the band told the front page that Charlie Dunkley was one appearance from 25 when he had already played 25. It read `apps` after that; since September 2026 the club counts milestones in starts, so the key is `starts` and the label says starts.
 - **No em dashes** in copy.
+- **EVERY piece of prose goes through the `sports-prose` skill.** An article,
+  a match report, an interview intro, an award write-up, a headline, a cover
+  line, a newsletter paragraph: drafting one or revising one, that skill is
+  the house voice and `node .claude/skills/sports-prose/scripts/tells.mjs
+  <key|--file>` is the gate. It exists because the seven-part 2026 series
+  shipped **correct and robotic**: 183 sentences carrying **two** vivid
+  football verbs, 36% of them opening with *The*, *A* or *It*, and `the
+  club` doing the football twelve times where a man's name was in the
+  record. Every figure in it was right, and the club read it and said it
+  sounded like a machine. **Being correct is not a voice.** The scanner
+  scores the seven mechanical tells and names the line each is on; it is
+  deliberately NOT in `npm test`, because prose is a judgement and a page
+  that grew a clumsy sentence must never stop the club publishing a result.
 - **Writing about the cause.** The club exists because Susan Anne Martin died of sepsis, and that asks for care the style rules above do not cover. Say **she died of sepsis**, never "lost her battle" or "fought": it was an illness, not a defeat. Warm and plain, not mournful and not inspirational. **Never point it at an outcome** - it does not appear in a sponsorship pitch, a recruitment line or as a reason to click, because a death is not a selling point. **Never medical advice**: link the UK Sepsis Trust and let them do that. And when a piece is about football, let it be about football; the cause has its own page and does not need a paragraph bolted onto a match report.
 - **Understate it.** Eighteen from eighteen speaks without help, and "incredible", "unbelievable" and "historic" all make it smaller. A real number instead of an adjective, and say the awkward part out loud: "3 of the 33 were awarded as walkovers and carry no score" is why the rest is believable. An empty state says what is missing, why, and what fills it, never "No data available".
 

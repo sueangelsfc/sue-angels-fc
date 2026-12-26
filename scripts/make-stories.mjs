@@ -649,15 +649,83 @@ const snow = (seed, n = 26) => {
    so the fade is in the paint and not in a stack of elements.
 
    Drawn facing +x in its own viewBox and tipped by CSS, the way the hat and
-   the garland are: nothing here measures the page. */
-const santaSleigh = () => `<svg class="sleigh" viewBox="0 0 560 300" fill="none"
+   the garland are: nothing here measures the page. The reindeer leads and
+   the sleigh follows, which the first version had the wrong way round. */
+const santaSleigh = () => {
+  /* ONE REINDEER, DRAWN ONCE AND PLACED TWICE. A tandem pair is two of the
+     same animal, so it is a function called twice rather than a second set
+     of paths that can drift out of step with the first - the same reason
+     the mistletoe leaf is a function and not a mirrored copy. The rear one
+     is a shade darker and sits a touch lower, which is all the depth a flat
+     drawing needs. */
+  const deer = (dx, dy, sc, body, belly) => `<g transform="translate(${dx} ${dy}) scale(${sc})">
+    ${/* back legs, thrown out behind in a flying gallop */''}
+    <path d="M44 72 C20 86 2 96 -16 98" stroke="${body}" stroke-width="13"
+          stroke-linecap="round" fill="none"/>
+    <path d="M60 78 C42 94 24 106 4 112" stroke="${body}" stroke-width="11"
+          stroke-linecap="round" fill="none"/>
+    <circle cx="-18" cy="99" r="7" fill="#3A2A1C"/><circle cx="2" cy="113" r="6" fill="#3A2A1C"/>
+    ${/* tail */''}
+    <path d="M34 48 C18 40 10 44 10 56 C18 60 28 58 36 54 Z" fill="#FFF8F3"/>
+    ${/* body and a lighter belly */''}
+    <path d="M36 56 C44 20 96 4 142 18 C172 27 184 46 175 65
+             C162 92 84 98 50 84 C32 76 29 67 36 56 Z" fill="${body}"/>
+    <path d="M56 80 C92 95 156 86 174 66 C168 88 84 98 50 84 Z" fill="${belly}"/>
+    <ellipse cx="92" cy="40" rx="7" ry="5" fill="${belly}" opacity=".75"/>
+    <ellipse cx="120" cy="34" rx="6" ry="4" fill="${belly}" opacity=".75"/>
+    <ellipse cx="112" cy="54" rx="6" ry="4" fill="${belly}" opacity=".6"/>
+    ${/* front legs, reaching forward */''}
+    <path d="M160 68 C186 78 212 82 234 76" stroke="${body}" stroke-width="13"
+          stroke-linecap="round" fill="none"/>
+    <path d="M146 76 C168 92 192 100 214 100" stroke="${body}" stroke-width="11"
+          stroke-linecap="round" fill="none"/>
+    <circle cx="236" cy="75" r="7" fill="#3A2A1C"/><circle cx="216" cy="101" r="6" fill="#3A2A1C"/>
+    ${/* neck */''}
+    <path d="M142 26 C158 -2 182 -26 206 -40 C222 -49 240 -36 232 -18
+             C222 6 198 26 178 40 Z" fill="${body}"/>
+    ${/* the harness: a red collar with gold studs, round the chest */''}
+    <path d="M150 22 C166 34 174 48 176 62" stroke="#C8373F" stroke-width="13"
+          stroke-linecap="round" fill="none"/>
+    <circle cx="156" cy="30" r="3" fill="#E8B44A"/><circle cx="166" cy="42" r="3" fill="#E8B44A"/>
+    <circle cx="173" cy="56" r="3" fill="#E8B44A"/>
+    <path d="M196 -24 C208 -14 214 -2 214 10" stroke="#C8373F" stroke-width="11"
+          stroke-linecap="round" fill="none"/>
+    <circle cx="201" cy="-18" r="2.6" fill="#E8B44A"/><circle cx="210" cy="-5" r="2.6" fill="#E8B44A"/>
+    ${/* head, muzzle, eye, ear */''}
+    <path d="M206 -44 C234 -56 266 -48 280 -28 C264 -8 232 -4 208 -16 Z" fill="${body}"/>
+    <path d="M262 -40 C276 -42 288 -36 292 -26 C284 -18 270 -18 260 -24 Z" fill="${belly}"/>
+    <circle cx="289" cy="-27" r="7" fill="#E8505B"/>
+    <circle cx="240" cy="-33" r="6.5" fill="#2A1A12"/>
+    <circle cx="242" cy="-35" r="2.2" fill="#FFF8F3"/>
+    <path d="M208 -50 C198 -66 206 -80 220 -76 C226 -64 220 -52 214 -46 Z" fill="${body}"/>
+    ${/* antlers */''}
+    <path d="M232 -62 C234 -86 226 -102 212 -112" stroke="#7A5330" stroke-width="8"
+          stroke-linecap="round" fill="none"/>
+    <path d="M233 -82 C248 -88 258 -98 262 -112" stroke="#7A5330" stroke-width="7"
+          stroke-linecap="round" fill="none"/>
+    <path d="M216 -98 C204 -104 196 -114 194 -126" stroke="#7A5330" stroke-width="6.5"
+          stroke-linecap="round" fill="none"/>
+    <path d="M254 -100 C262 -110 266 -122 264 -134" stroke="#7A5330" stroke-width="6.5"
+          stroke-linecap="round" fill="none"/>
+    <path d="M227 -104 C229 -118 224 -128 214 -134" stroke="#7A5330" stroke-width="6"
+          stroke-linecap="round" fill="none"/>
+  </g>`;
+
+  const gift = (x, y, w, h, box, ribbon) => `<g transform="translate(${x} ${y})">
+    <rect x="0" y="0" width="${w}" height="${h}" rx="4" fill="${box}"/>
+    <path d="M${w / 2} 0 V${h} M0 ${h / 2} H${w}" stroke="${ribbon}" stroke-width="5"/>
+    <path d="M${w / 2} 0 C${w / 2 - 12} -12 ${w / 2 - 2} -14 ${w / 2} -2
+             C${w / 2 + 2} -14 ${w / 2 + 12} -12 ${w / 2} 0 Z" fill="${ribbon}"/>
+  </g>`;
+
+  return `<svg class="sleigh" viewBox="0 0 940 380" fill="none"
   xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs>
     <linearGradient id="slR" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#E04A52"/><stop offset="1" stop-color="#8E1620"/>
+      <stop offset="0" stop-color="#E8505B"/><stop offset="1" stop-color="#95171F"/>
     </linearGradient>
-    <linearGradient id="slD" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#A4734A"/><stop offset="1" stop-color="#6B4525"/>
+    <linearGradient id="slG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F2CE6E"/><stop offset="1" stop-color="#C9922F"/>
     </linearGradient>
     <linearGradient id="slT" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#E8B44A" stop-opacity="0"/>
@@ -665,60 +733,75 @@ const santaSleigh = () => `<svg class="sleigh" viewBox="0 0 560 300" fill="none"
     </linearGradient>
   </defs>
 
-  ${/* the trail */''}
-  <path d="M6 120 L168 132" stroke="url(#slT)" stroke-width="8" stroke-linecap="round"/>
-  <path d="M0 166 L150 172" stroke="url(#slT)" stroke-width="5" stroke-linecap="round"/>
-  <path d="M26 206 L140 200" stroke="url(#slT)" stroke-width="4" stroke-linecap="round"/>
+  ${/* the trail, with a few sparks in it */''}
+  <path d="M2 196 L128 214" stroke="url(#slT)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M8 252 L120 258" stroke="url(#slT)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M30 300 L112 294" stroke="url(#slT)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M60 176 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5 Z" fill="#E8B44A" opacity=".75"/>
+  <path d="M34 322 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 Z" fill="#E8B44A" opacity=".55"/>
+  <path d="M104 236 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#FFF8F3" opacity=".5"/>
 
-  ${/* reindeer: body, neck and head, antlers, legs tucked up for flight */''}
-  <path d="M176 170 C188 144 232 134 266 144 C286 150 292 162 287 174
-           C278 194 226 200 196 190 C180 184 170 180 176 170 Z" fill="url(#slD)"/>
-  <path d="M262 152 C276 136 292 120 306 112 C316 107 326 112 324 122
-           C321 136 308 150 294 162 Z" fill="url(#slD)"/>
-  <path d="M318 112 C322 98 318 88 310 80" stroke="#6B4525" stroke-width="7"
-        stroke-linecap="round"/>
-  <path d="M318 100 C328 96 336 90 340 82" stroke="#6B4525" stroke-width="6"
-        stroke-linecap="round"/>
-  <path d="M310 86 C302 82 296 76 294 68" stroke="#6B4525" stroke-width="6"
-        stroke-linecap="round"/>
-  <circle cx="330" cy="124" r="7" fill="#E04A52"/>
-  <path d="M206 186 C198 200 186 208 172 212" stroke="#6B4525" stroke-width="9"
-        stroke-linecap="round"/>
-  <path d="M242 194 C236 208 224 216 210 220" stroke="#6B4525" stroke-width="9"
-        stroke-linecap="round"/>
-
-  ${/* the harness line back to the sleigh */''}
-  <path d="M188 176 C212 196 258 208 300 210" stroke="#E8B44A" stroke-width="4"
-        stroke-linecap="round" opacity=".85"/>
-
-  ${/* the sleigh: a scrolled prow, a deep body, a gold runner under it */''}
-  <path d="M310 186 C306 214 316 236 342 242 L446 242 C470 236 480 216 480 192
-           C480 180 466 176 462 188 C456 206 446 214 430 214 L352 214
-           C338 214 334 202 338 190 C342 178 326 174 318 180 Z" fill="url(#slR)"/>
-  <path d="M306 250 C330 262 456 262 494 246 C508 240 512 226 504 220
-           C500 234 486 242 466 246" stroke="#E8B44A" stroke-width="7"
+  ${/* runners: one gold bar with a scroll curled under at the back and a
+        sweep up at the front, and two struts carrying the body */''}
+  <path d="M132 330 C178 352 376 350 452 318" stroke="url(#slG)" stroke-width="10"
         fill="none" stroke-linecap="round"/>
-  <path d="M352 244 L356 256 M430 244 L434 256" stroke="#E8B44A" stroke-width="5"
+  <path d="M132 330 C112 326 106 308 120 300 C132 294 142 306 134 316"
+        stroke="url(#slG)" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M452 318 C478 306 488 286 478 276" stroke="url(#slG)" stroke-width="9"
+        fill="none" stroke-linecap="round"/>
+  <path d="M186 324 V296 M346 322 V292" stroke="url(#slG)" stroke-width="8"
         stroke-linecap="round"/>
 
-  ${/* the sack, behind him */''}
-  <path d="M438 212 C432 190 444 174 462 174 C480 174 490 190 484 212 Z"
-        fill="#5C4631"/>
+  ${/* the body: a boat with a scrolled tail at the back and a tall curved
+        dash at the front, gold along every edge */''}
+  <path d="M158 290 C146 250 162 222 196 218 L344 218 C372 218 384 240 378 262
+           C371 286 354 298 332 300 L196 300 C172 300 162 298 158 290 Z" fill="url(#slR)"/>
+  <path d="M162 224 C142 204 144 176 166 170 C184 165 196 182 186 196
+           C178 206 170 214 162 224 Z" fill="url(#slR)"/>
+  <circle cx="168" cy="190" r="11" fill="none" stroke="url(#slG)" stroke-width="5"/>
+  <path d="M344 218 C378 206 400 176 398 146 C397 130 376 126 370 142
+           C360 172 352 198 340 216 Z" fill="url(#slR)"/>
+  <path d="M356 208 C378 192 392 168 392 148 M368 212 C388 196 400 174 400 152"
+        stroke="url(#slG)" stroke-width="4" fill="none" opacity=".9"/>
+  <path d="M176 216 L346 216" stroke="url(#slG)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M166 288 C196 300 330 300 358 282" stroke="url(#slG)" stroke-width="5"
+        fill="none" stroke-linecap="round" opacity=".85"/>
 
-  ${/* Santa: body, beard, face, hat, and the arm up, because he is going */''}
-  <path d="M368 212 C362 188 374 168 394 168 C414 168 426 188 420 212 Z"
-        fill="url(#slR)"/>
-  <path d="M374 196 C382 206 406 206 414 196 C414 182 404 174 394 174
-           C384 174 374 182 374 196 Z" fill="${FUR}"/>
-  <circle cx="394" cy="166" r="15" fill="#F0C9A4"/>
-  <path d="M379 160 C382 142 400 136 412 144 C420 149 418 158 410 160 Z"
-        fill="#E04A52"/>
-  <circle cx="414" cy="146" r="6" fill="${FUR}"/>
-  <rect x="377" y="156" width="36" height="9" rx="4.5" fill="${FUR}"/>
-  <path d="M420 198 C436 190 444 174 442 158" stroke="url(#slR)" stroke-width="12"
+  ${/* the presents, stacked at the back */''}
+  ${gift(186, 168, 46, 48, '#2F7D4F', '#F2CE6E')}
+  ${gift(236, 182, 40, 34, '#3D6FB5', '#FFF8F3')}
+  ${gift(200, 136, 34, 32, '#C8373F', '#F2CE6E')}
+
+  ${/* Santa: coat, fur hem and cuffs, belt, beard, face, hat, both hands on
+        the reins the way a man driving a sleigh actually sits */''}
+  <path d="M276 216 C266 176 284 146 312 146 C340 146 358 176 348 216 Z" fill="url(#slR)"/>
+  <rect x="272" y="200" width="80" height="14" rx="7" fill="#FFF8F3"/>
+  <rect x="276" y="184" width="72" height="13" rx="4" fill="#2A1A12"/>
+  <rect x="304" y="182" width="18" height="17" rx="3" fill="url(#slG)"/>
+  <path d="M290 154 C298 176 332 176 340 154 C340 136 326 126 314 126
+           C302 126 290 136 290 154 Z" fill="#FFF8F3"/>
+  <circle cx="314" cy="124" r="19" fill="#F3CCA6"/>
+  <circle cx="306" cy="120" r="2.8" fill="#2A1A12"/>
+  <circle cx="322" cy="120" r="2.8" fill="#2A1A12"/>
+  <circle cx="300" cy="130" r="5" fill="#E8A09A" opacity=".7"/>
+  <circle cx="328" cy="130" r="5" fill="#E8A09A" opacity=".7"/>
+  <path d="M296 112 C292 88 314 74 334 82 C346 87 346 102 334 106 Z" fill="#E8505B"/>
+  <rect x="292" y="104" width="46" height="12" rx="6" fill="#FFF8F3"/>
+  <circle cx="340" cy="80" r="9" fill="#FFF8F3"/>
+  <path d="M344 182 C364 176 380 170 396 168" stroke="url(#slR)" stroke-width="16"
         fill="none" stroke-linecap="round"/>
-  <circle cx="442" cy="152" r="9" fill="#F0C9A4"/>
+  <circle cx="400" cy="167" r="11" fill="#2A1A12"/>
+
+  ${/* the reins, from his hands out to both collars */''}
+  <path d="M404 164 C470 160 540 164 596 180" stroke="#C8373F" stroke-width="4.5"
+        fill="none" stroke-linecap="round"/>
+  <path d="M404 170 C480 186 580 212 648 232" stroke="#C8373F" stroke-width="4.5"
+        fill="none" stroke-linecap="round"/>
+
+  ${deer(470, 224, 1, '#B07B3C', '#E0B577')}
+  ${deer(636, 196, 1, '#C98F46', '#EFCB8E')}
 </svg>`;
+};
 
 /* A SPRIG OF MISTLETOE, HUNG RATHER THAN PLACED. Mistletoe is the one with
    WHITE berries and leaves in opposite pairs; holly has red berries and a
@@ -794,7 +877,7 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
    ornament parked in the corner, and tipped nose-down so he is going
    somewhere. He sits UNDER the content layer, so nothing he overlaps can
    lose a word to him. */
-.sleighwrap{position:absolute;right:-74px;bottom:46px;width:530px;
+.sleighwrap{position:absolute;right:10px;bottom:44px;width:650px;
   transform:rotate(9deg);opacity:.95;pointer-events:none}
 .snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .sleighwrap svg{display:block;width:100%;height:auto}

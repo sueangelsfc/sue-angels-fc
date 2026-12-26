@@ -1299,7 +1299,7 @@ html.js .nw-run.is-in .nw-run__m img{
 .nw-key--w::before{background: var(--volt);}
 .nw-key--l::before{background: var(--ink-3); opacity: 0.6;}
 .nw-key--g::before{background: var(--volt); border-radius: 50%;}
-.nw-key--a::before{background: none; border: 1.5px solid var(--volt); border-radius: 50%;}
+.nw-key--as::before{background: none; border: 1.5px solid var(--volt); border-radius: 50%;}
 .nw-key--o::before{background: var(--volt); opacity: 0.18;}
 
 /* ---- split --------------------------------------------------------------- */

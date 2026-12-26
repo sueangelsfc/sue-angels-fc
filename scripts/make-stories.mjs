@@ -1007,6 +1007,82 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
   background:rgba(255,248,243,.14);overflow:hidden}
 .nw-bar__v{display:block;height:100%;width:var(--w);border-radius:10px;
   background:#FF7034}
+/* THE FIVE SHAPES THE ARTICLES GREW, AT CARD SCALE. A story card is 1080
+   wide and read at arm's length, so nothing here is a shrunk copy of the
+   site's rule: the strip's cells are 76px tall rather than 30, and the
+   ring is a third of the card. A class the card does not style renders as
+   nothing at all, which is exactly what the first card after the charts
+   landed did - an empty gap where twelve matches should have been. */
+.nw-st{display:flex;flex-wrap:wrap;align-items:flex-end;gap:9px;margin:0;
+  padding:0;list-style:none}
+.nw-st__c{display:grid;justify-items:center;gap:7px;flex:1 1 22px;
+  min-width:17px;max-width:48px}
+.nw-st__m{display:flex;flex-direction:column-reverse;align-items:center;
+  gap:5px;min-height:26px}
+.nw-st__m s,.nw-st__m u{display:block;width:11px;height:11px;border-radius:50%;
+  text-decoration:none}
+.nw-st__m s{background:#FF7034}
+.nw-st__m u{border:3px solid #FF7034}
+.nw-st__b{display:block;width:100%;height:78px;border-radius:7px}
+.nw-st__b--w{background:#FF7034}
+.nw-st__b--d{background:none;border:3px solid #FF7034}
+.nw-st__b--l{background:rgba(255,248,243,.46)}
+.nw-st__c--out .nw-st__b{opacity:.2}
+.nw-key--w::before{background:#FF7034}
+.nw-key--l::before{background:rgba(255,248,243,.46)}
+.nw-key--g::before{background:#FF7034;border-radius:50%}
+.nw-key--as::before{background:none;border:3px solid #FF7034;border-radius:50%}
+.nw-key--o::before{background:rgba(255,112,52,.22)}
+.nw-ring{position:relative;display:grid;place-items:center;width:420px;
+  margin:10px auto}
+.nw-ring svg{width:100%;height:auto;transform:rotate(-90deg);overflow:visible}
+.nw-ring__t,.nw-ring__v{fill:none;stroke-width:9;stroke-linecap:round}
+.nw-ring__t{stroke:rgba(255,112,52,.2)}
+.nw-ring__v{stroke:#FF7034;stroke-dasharray:var(--c);stroke-dashoffset:var(--o)}
+.nw-ring__n{position:absolute;display:grid;justify-items:center;gap:6px}
+.nw-ring__n b{font-family:Archivo;font-weight:600;font-size:116px;line-height:1;
+  letter-spacing:-.03em;color:#FFF8F3}
+.nw-ring__n i{font-family:Geist;font-style:normal;font-weight:700;font-size:26px;
+  color:rgba(255,248,243,.7)}
+.nw-pt{width:460px;margin:10px auto}
+.nw-pt svg{width:100%;height:auto}
+.nw-pt__g{fill:rgba(255,112,52,.07);stroke:rgba(255,112,52,.34);stroke-width:.6}
+.nw-pt__l{fill:none;stroke:rgba(255,112,52,.34);stroke-width:.6}
+.nw-pt__m circle{fill:#FF7034}
+.nw-pt__m text{fill:#1A0A02;font-family:Geist;font-size:5.4px;font-weight:800;
+  text-anchor:middle}
+.nw-pt__k{display:flex;flex-wrap:wrap;gap:10px 28px;margin:26px 0 0;padding:0;
+  list-style:none;font-family:Geist;font-weight:700;font-size:23px;
+  color:rgba(255,248,243,.7)}
+.nw-pt__k b{color:#FF7034}
+.nw-sp__h{display:flex;justify-content:space-between;margin:0 0 16px;
+  font-family:Geist;font-weight:700;font-size:21px;letter-spacing:.06em;
+  text-transform:uppercase;color:rgba(255,248,243,.56)}
+.nw-sps{display:grid;gap:16px}
+.nw-sp{display:grid;grid-template-columns:1fr minmax(230px,auto) 1fr;
+  align-items:center;gap:18px}
+.nw-sp__l,.nw-sp__r{display:flex;align-items:center;gap:14px;min-width:0}
+.nw-sp__l{flex-direction:row-reverse}
+.nw-sp__l i,.nw-sp__r i{display:block;height:22px;width:var(--w);min-width:4px;
+  border-radius:6px;background:#FF7034}
+.nw-sp__r i{background:none;border:3px solid #FF7034}
+.nw-sp__l b,.nw-sp__r b{font-family:Archivo;font-weight:600;font-size:34px;
+  color:#FFF8F3;min-width:34px}
+.nw-sp__r b{text-align:right}
+.nw-sp__k{font-family:Geist;font-weight:700;font-size:23px;text-align:center;
+  color:rgba(255,248,243,.78);overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap}
+.nw-tys{display:grid;gap:22px}
+.nw-ty{display:grid;grid-template-columns:minmax(260px,auto) 1fr auto;
+  align-items:center;gap:26px}
+.nw-ty__k{font-family:Geist;font-weight:700;font-size:23px;
+  color:rgba(255,248,243,.7)}
+.nw-ty__p{display:flex;flex-wrap:wrap;gap:11px}
+.nw-ty__p i{display:block;width:28px;height:28px;border-radius:50%}
+.nw-ty__p--f i{background:#FF7034}
+.nw-ty__p--o i{background:none;border:3px solid rgba(255,248,243,.5)}
+.nw-ty__p--d i{background:rgba(255,112,52,.38)}
+.nw-ty b{font-family:Archivo;font-weight:600;font-size:40px;color:#FFF8F3}
 /* THE TABLE. Five columns and not nine: a story is read at arm's length on
    a phone, and W/D/L and the two goal columns are four numerals nobody can
    take in at that size - the goal difference carries what they add up to.

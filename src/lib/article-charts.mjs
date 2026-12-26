@@ -420,7 +420,7 @@ const CHARTS = {
       };
     }), {
       heading: `Every competitive match of 2026, and the ${inIt} he was in`,
-      keys: [{ c: 'g', t: 'A goal' }, { c: 'a', t: 'An assist' }, { c: 'o', t: 'Not in the squad' }],
+      keys: [{ c: 'g', t: 'A goal' }, { c: 'as', t: 'An assist' }, { c: 'o', t: 'Not in the squad' }],
       note: 'One cell per match, in order. A faded cell is a match he missed; '
         + 'the marks above a cell are what he did in it.',
     });

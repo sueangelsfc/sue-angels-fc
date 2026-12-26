@@ -16592,6 +16592,62 @@ console.log(`  classes on an element no rule reaches, one page per family: ${orp
   check('no unresolved chart marker reaches a shipped page', !rawLeft.length,
     rawLeft.map((f) => path.relative(ROOT, f)).join(', '));
 
+  /* A STORY CARD HAS ITS OWN STYLESHEET, AND A SHAPE IT HAS NEVER HEARD OF
+     DRAWS AS NOTHING. `make-stories.mjs` prints the card in a headless
+     Chrome with a purpose-built sheet - it cannot load the site's, which is
+     built for a dark animated page - so every class the chart library can
+     emit has to exist in BOTH. The first card drawn after the five new
+     shapes landed had a heading, a key, a caption and a blank gap where
+     twelve matches should have been.
+
+     Compared source to source rather than by rendering a card, because
+     drawing one needs a browser and this suite must stay runnable
+     anywhere in eight seconds. */
+  {
+    const chartSrc = fs.readFileSync(path.join(ROOT, 'src/lib/article-charts.mjs'), 'utf8');
+    const cardSrc = fs.readFileSync(path.join(ROOT, 'scripts/make-stories.mjs'), 'utf8');
+    const emitted = new Set();
+    for (const m of chartSrc.matchAll(/class="(nw-[^"$]*)"/g)) {
+      m[1].split(/\s+/).filter((c) => /^nw-[a-z_-]+$/.test(c)).forEach((c) => emitted.add(c));
+    }
+    /* The modifier classes are built from a template, so they are collected
+       from the literals the library actually passes as a key or an outcome. */
+    /* `c:` builds a key swatch in one primitive and a tally pip in another,
+       so the letter alone does not say which class it becomes. Either
+       spelling counts as styled. */
+    const eitherOf = [];
+    for (const m of chartSrc.matchAll(/\bc: '([a-z]{1,2})'/g)) eitherOf.push(m[1]);
+    /* `nw-ch--cols` and its siblings only scope the site's animations; the
+       card styles the inner parts and has no use for the modifier. */
+    const missing = [...emitted]
+      .filter((c) => !/^nw-ch--/.test(c))
+      .filter((c) => !cardSrc.includes(c))
+      .concat(eitherOf
+        .filter((l) => !cardSrc.includes(`nw-key--${l}`) && !cardSrc.includes(`nw-ty__p--${l}`))
+        .map((l) => `nw-key--${l} or nw-ty__p--${l}`))
+      .sort();
+    check('every class the article charts draw is styled on the story card too',
+      emitted.size > 6 && !missing.length,
+      missing.slice(0, 6).join(', ') || `${emitted.size} class(es), all styled`);
+  }
+
+  /* ONE SWATCH, ONE MEANING. `nw-key--a` was the column chart's "Conceded"
+     long before a strip wanted one for "An assist", and the later rule in
+     the sheet simply wins - so adding the strip turned every Conceded
+     swatch into an outlined circle, on pages nobody is looking at yet. */
+  {
+    const sheet = fs.readFileSync(path.join(ROOT, 'p-media.css'), 'utf8');
+    const seen = {};
+    const dupe = [];
+    for (const m of sheet.matchAll(/\.nw-key--([a-z]{1,2}):{1,2}before\s*\{([^}]*)\}/g)) {
+      if (seen[m[1]] && seen[m[1]] !== m[2]) dupe.push(`nw-key--${m[1]}`);
+      seen[m[1]] = m[2];
+    }
+    check('no key swatch is given two different meanings',
+      Object.keys(seen).length > 2 && !dupe.length,
+      dupe.join(', ') || `${Object.keys(seen).length} swatch(es), each defined once`);
+  }
+
   /* A MARK DRAWN IN THE WRONG HALF IS A LIE TOLD CONFIDENTLY. The pitch
      chart places a man where the team sheet diagram would, and the site's
      own y runs the other way round from the obvious reading: the

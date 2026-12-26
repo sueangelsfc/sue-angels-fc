@@ -16564,7 +16564,19 @@ console.log(`  classes on an element no rule reaches, one page per family: ${orp
   /* The shipped pages, not the functions. Every part of the series carries
      exactly one, and no raw marker survived into the output anywhere. */
   const chartPages = htmlFiles.filter((f) => /class="nw-ch /.test(fs.readFileSync(f, 'utf8')));
-  check('every part of the 2026 series ships a chart', chartPages.length >= 7, `${chartPages.length}`);
+  /* EVERY PUBLISHED ARTICLE CARRYING A MARKER SHIPS A CHART. Counting the
+     series tied this to how many parts the club has chosen to publish, which
+     is an editorial decision and not a fact about the code: holding six of
+     the seven back turned a green check red with nothing broken. */
+  const wantChart = (dCH.articles || [])
+    .filter((a) => /^[ \t]*~~\[[a-z0-9-]{1,40}\][ \t]*$/m.test(String(a.lede || a.body || '')))
+    .map((a) => a.slug);
+  const noChart = wantChart.filter((s) => {
+    const f = path.join(ROOT, 'news', `${s}.html`);
+    return !fs.existsSync(f) || !/class="nw-ch /.test(fs.readFileSync(f, 'utf8'));
+  });
+  check('every article carrying a chart marker ships a drawn chart',
+    wantChart.length > 0 && !noChart.length, noChart.join(', ') || 'no article carries one');
   const rawLeft = htmlFiles.filter((f) => /~~\[[a-z0-9-]+\]/.test(fs.readFileSync(f, 'utf8')));
   check('no unresolved chart marker reaches a shipped page', !rawLeft.length,
     rawLeft.map((f) => path.relative(ROOT, f)).join(', '));

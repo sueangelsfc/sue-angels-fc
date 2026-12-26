@@ -471,12 +471,24 @@ function cardFor(key) {
      IS "eleven Sundays out of twelve, and one bad afternoon", without
      anybody reading a word. Both would overrun the sticker reserve, which
      is not spare room. */
+  /* WHAT THE SERIES IS, READ OFF THE PIECE. The eyebrow says "Part one of
+     seven" and a reader meeting the card on a story has no idea what the
+     other six are or when they land. The article's standfirst already says
+     it, so the card takes that first sentence rather than being told a
+     cadence here that the piece could later contradict - the same rule as
+     the eyebrow, the figures and the chart. */
+  const firstProse = String(a.lede || a.body || '').split('\n')
+    .map((l) => l.trim()).filter(Boolean)
+    .find((l, i) => i > 0 && !/^(#{1,6}\s|=\s|~~\[|!!?\[|\||>\s|\?\?\s)/.test(l) && !/\t/.test(l));
+  const series = ser && firstProse ? esc(firstProse.split(/(?<=\.)\s+/)[0]) : '';
+
   const chm = /^[ \t]*~~\[([a-z0-9-]{1,40})\][ \t]*$/m.exec(String(a.lede || a.body || ''));
   const chart = chm ? articleChart(chm[1], d, a.iso) : '';
 
   return {
     file: `${a.slug}.jpg`,
     festive: md === '12-25' || md === '12-26',
+    series,
     chart,
     eyebrow: ser
       ? esc(`${ser[1]} \u00b7 Part ${ser[2]} of ${ser[3]}`)
@@ -601,6 +613,113 @@ const tinsel = (w = 1080, h = 210) => {
   </svg>`;
 };
 
+/* SNOW, SEEDED RATHER THAN SCATTERED. A random drift would redraw the card
+   differently every run, and the output of this repository is committed, so
+   a card that changes on a day nobody touched anything is a diff with no
+   cause. A tiny integer hash off the slug gives the same sky for the same
+   piece every time and a different one for the next part.
+
+   It is drawn UNDER everything and kept faint. Snow over a headline is not
+   festive, it is a headline somebody has to read through. */
+const snow = (seed, n = 26) => {
+  let x = 0;
+  for (const c of String(seed)) x = (x * 31 + c.charCodeAt(0)) >>> 0;
+  const rnd = () => ((x = (x * 1103515245 + 12345) >>> 0) % 10000) / 10000;
+  const dots = [];
+  for (let i = 0; i < n; i++) {
+    const cx = Math.round(rnd() * 1080);
+    const cy = Math.round(rnd() * 1920);
+    const r = (1.6 + rnd() * 3.6).toFixed(1);
+    const o = (0.10 + rnd() * 0.26).toFixed(2);
+    dots.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#FFF8F3" opacity="${o}"/>`);
+  }
+  return `<svg class="snow" viewBox="0 0 1080 1920" fill="none"
+    xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${dots.join('')}</svg>`;
+};
+
+/* SANTA, ON HIS WAY OUT. He flies off the bottom right of the card, which
+   is the one corner nothing else uses: the crest sits top left, the garland
+   runs across the head, and the date sits bottom left. He is pointed down
+   and to the right and he is CROPPED by the frame, because a sleigh drawn
+   whole in the corner is a sticker and a sleigh leaving the picture is a
+   departure. Boxing Day is the day after, so he should be going.
+
+   The trail is three tapering streaks that fade to nothing at the tail,
+   drawn with a gradient on the stroke rather than three separate opacities,
+   so the fade is in the paint and not in a stack of elements.
+
+   Drawn facing +x in its own viewBox and tipped by CSS, the way the hat and
+   the garland are: nothing here measures the page. */
+const santaSleigh = () => `<svg class="sleigh" viewBox="0 0 560 300" fill="none"
+  xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="slR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E04A52"/><stop offset="1" stop-color="#8E1620"/>
+    </linearGradient>
+    <linearGradient id="slD" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A4734A"/><stop offset="1" stop-color="#6B4525"/>
+    </linearGradient>
+    <linearGradient id="slT" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#E8B44A" stop-opacity="0"/>
+      <stop offset="1" stop-color="#E8B44A" stop-opacity=".8"/>
+    </linearGradient>
+  </defs>
+
+  ${/* the trail */''}
+  <path d="M6 120 L168 132" stroke="url(#slT)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M0 166 L150 172" stroke="url(#slT)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M26 206 L140 200" stroke="url(#slT)" stroke-width="4" stroke-linecap="round"/>
+
+  ${/* reindeer: body, neck and head, antlers, legs tucked up for flight */''}
+  <path d="M176 170 C188 144 232 134 266 144 C286 150 292 162 287 174
+           C278 194 226 200 196 190 C180 184 170 180 176 170 Z" fill="url(#slD)"/>
+  <path d="M262 152 C276 136 292 120 306 112 C316 107 326 112 324 122
+           C321 136 308 150 294 162 Z" fill="url(#slD)"/>
+  <path d="M318 112 C322 98 318 88 310 80" stroke="#6B4525" stroke-width="7"
+        stroke-linecap="round"/>
+  <path d="M318 100 C328 96 336 90 340 82" stroke="#6B4525" stroke-width="6"
+        stroke-linecap="round"/>
+  <path d="M310 86 C302 82 296 76 294 68" stroke="#6B4525" stroke-width="6"
+        stroke-linecap="round"/>
+  <circle cx="330" cy="124" r="7" fill="#E04A52"/>
+  <path d="M206 186 C198 200 186 208 172 212" stroke="#6B4525" stroke-width="9"
+        stroke-linecap="round"/>
+  <path d="M242 194 C236 208 224 216 210 220" stroke="#6B4525" stroke-width="9"
+        stroke-linecap="round"/>
+
+  ${/* the harness line back to the sleigh */''}
+  <path d="M188 176 C212 196 258 208 300 210" stroke="#E8B44A" stroke-width="4"
+        stroke-linecap="round" opacity=".85"/>
+
+  ${/* the sleigh: a scrolled prow, a deep body, a gold runner under it */''}
+  <path d="M310 186 C306 214 316 236 342 242 L446 242 C470 236 480 216 480 192
+           C480 180 466 176 462 188 C456 206 446 214 430 214 L352 214
+           C338 214 334 202 338 190 C342 178 326 174 318 180 Z" fill="url(#slR)"/>
+  <path d="M306 250 C330 262 456 262 494 246 C508 240 512 226 504 220
+           C500 234 486 242 466 246" stroke="#E8B44A" stroke-width="7"
+        fill="none" stroke-linecap="round"/>
+  <path d="M352 244 L356 256 M430 244 L434 256" stroke="#E8B44A" stroke-width="5"
+        stroke-linecap="round"/>
+
+  ${/* the sack, behind him */''}
+  <path d="M438 212 C432 190 444 174 462 174 C480 174 490 190 484 212 Z"
+        fill="#5C4631"/>
+
+  ${/* Santa: body, beard, face, hat, and the arm up, because he is going */''}
+  <path d="M368 212 C362 188 374 168 394 168 C414 168 426 188 420 212 Z"
+        fill="url(#slR)"/>
+  <path d="M374 196 C382 206 406 206 414 196 C414 182 404 174 394 174
+           C384 174 374 182 374 196 Z" fill="${FUR}"/>
+  <circle cx="394" cy="166" r="15" fill="#F0C9A4"/>
+  <path d="M379 160 C382 142 400 136 412 144 C420 149 418 158 410 160 Z"
+        fill="#E04A52"/>
+  <circle cx="414" cy="146" r="6" fill="${FUR}"/>
+  <rect x="377" y="156" width="36" height="9" rx="4.5" fill="${FUR}"/>
+  <path d="M420 198 C436 190 444 174 442 158" stroke="url(#slR)" stroke-width="12"
+        fill="none" stroke-linecap="round"/>
+  <circle cx="442" cy="152" r="9" fill="#F0C9A4"/>
+</svg>`;
+
 /* A SPRIG OF MISTLETOE, HUNG RATHER THAN PLACED. Mistletoe is the one with
    WHITE berries and leaves in opposite pairs; holly has red berries and a
    spiked edge, and drawing one while calling it the other is exactly the
@@ -670,6 +789,18 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
    lowest bauble ends rather than under it. */
 .in--festive{padding-top:372px}
 .tinselwrap--top{top:-24px}
+/* SANTA LEAVES THROUGH THE CORNER. Pinned past the right and bottom edges so
+   the frame crops him, which is what makes it a departure rather than an
+   ornament parked in the corner, and tipped nose-down so he is going
+   somewhere. He sits UNDER the content layer, so nothing he overlaps can
+   lose a word to him. */
+.sleighwrap{position:absolute;right:-74px;bottom:46px;width:530px;
+  transform:rotate(9deg);opacity:.95;pointer-events:none}
+.snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sleighwrap svg{display:block;width:100%;height:auto}
+/* The standfirst, under the rule: what the series is and when the rest land. */
+.series{margin-top:26px;max-width:840px;font-family:Geist;font-weight:400;
+  font-size:29px;line-height:1.34;color:rgba(255,248,243,.72)}
 .mid{flex:1;display:flex;flex-direction:column;justify-content:center}
 /* A CARD WITH A LIST UNDER ITS HEADLINE RUNS TOP TO BOTTOM, not centred.
    Centring works while the middle is shorter than the space; a headline of
@@ -680,8 +811,8 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
 /* A CHART CARD GIVES THE HEADLINE BACK SOME ROOM. The sticker reserve at
    the foot is not spare space, so a three-line headline at 104px plus a
    chart plus its note ran the date down into it. */
-.mid--chart .title{font-size:88px}
-.mid--chart .rule{margin-top:42px}
+.mid--chart .title{font-size:84px}
+.mid--chart .rule{margin-top:36px}
 .crest{width:150px;height:auto;display:block}
 .eyebrow{margin-top:54px;font-family:Geist;font-weight:700;font-size:28px;
   letter-spacing:.24em;text-transform:uppercase;color:#FF7034}
@@ -740,10 +871,10 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
    And the date labels go. Thirteen dates at a legible size do not fit in
    888px, the scorelines are the useful row, and the heading above already
    says which months these Sundays are. */
-.nw-ch{margin-top:56px;padding:0;border:0;background:none}
-.nw-ch__h{margin:0 0 24px;font-family:Geist;font-weight:700;font-size:27px;
+.nw-ch{margin-top:40px;padding:0;border:0;background:none}
+.nw-ch__h{margin:0 0 20px;font-family:Geist;font-weight:700;font-size:27px;
   letter-spacing:.16em;text-transform:uppercase;color:#FF7034}
-.nw-key{display:flex;gap:36px;margin:0 0 28px;padding:0;list-style:none;
+.nw-key{display:flex;gap:36px;margin:0 0 20px;padding:0;list-style:none;
   font-family:Geist;font-weight:700;font-size:23px;letter-spacing:.09em;
   text-transform:uppercase;color:rgba(255,248,243,.60)}
 .nw-key li{display:flex;align-items:center;gap:13px}
@@ -751,7 +882,7 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
 .nw-key--f::before{background:#FF7034}
 .nw-key--a::before{background:rgba(255,248,243,.46)}
 .nw-cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
-  gap:9px;height:198px}
+  gap:9px;height:158px}
 .nw-col{position:relative;display:grid;grid-template-rows:1fr 1fr auto auto}
 .nw-col::before{content:"";position:absolute;left:-5px;right:-5px;top:50%;
   height:2px;background:rgba(255,112,52,.5)}
@@ -767,8 +898,8 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
 .nw-col__s{margin-top:14px;font-family:Geist;font-weight:700;font-size:21px;
   text-align:center;white-space:nowrap;color:rgba(255,248,243,.74)}
 .nw-col__d{display:none}
-.nw-ch__k{margin:24px 0 0;font-family:Geist;font-weight:400;font-size:24px;
-  line-height:1.42;color:rgba(255,248,243,.56)}
+.nw-ch__k{margin:20px 0 0;font-family:Geist;font-weight:400;font-size:23px;
+  line-height:1.4;color:rgba(255,248,243,.56)}
 .nw-pips{display:flex;flex-wrap:wrap;gap:11px;margin:0;padding:0;list-style:none}
 .nw-pip{display:flex;flex-direction:column;align-items:center;gap:3px;
   min-width:76px;padding:14px 8px;border-radius:14px;
@@ -997,7 +1128,8 @@ ${c.letter ? `<div class="lt">
   <div style="flex:1"></div>
   <div class="sticker"></div>
 </div>` : `
-${c.festive ? `<div class="tinselwrap tinselwrap--top">${tinsel()}</div>` : ''}
+${c.festive ? `${snow(c.file)}<div class="tinselwrap tinselwrap--top">${tinsel()}</div>
+<div class="sleighwrap">${santaSleigh()}</div>` : ''}
 <div class="in${c.festive ? ' in--festive' : ''}">
   <div><img class="crest" src="/assets/badge/sue-angels-badge-orange.png" alt="">
     <div class="eyebrow">${c.eyebrow}</div></div>
@@ -1026,7 +1158,7 @@ ${c.festive ? `<div class="tinselwrap tinselwrap--top">${tinsel()}</div>` : ''}
         ${c.inside.length ? `<div class="sc"><i>Inside the issue</i>${c.inside.join('<br>')}</div>` : ''}
       </div>
       ${c.sub ? `<div class="venue">${c.sub}</div>` : ''}`
-    : c.hs == null ? `<div class="title">${c.title}</div><div class="rule"></div>${(c.asks || []).length ? `<div class="asks${c.asks.length > 5 ? ' asks--many' : ''}">${c.asks.map((q, i) => `<div class="ask"><b>${i + 1}</b><span>${q}</span></div>`).join('')}</div>` : ''}${c.chart ? c.chart : (c.figs || []).length ? `<div class="figs">${c.figs.map((f) => `<div class="fig"><b>${f.v}</b><i>${f.k}</i></div>`).join('')}</div>` : ''}${c.asks && c.sub ? `<div class="venue">${c.sub}</div>` : ''}` : `
+    : c.hs == null ? `<div class="title">${c.title}</div><div class="rule"></div>${c.series ? `<div class="series">${c.series}</div>` : ''}${(c.asks || []).length ? `<div class="asks${c.asks.length > 5 ? ' asks--many' : ''}">${c.asks.map((q, i) => `<div class="ask"><b>${i + 1}</b><span>${q}</span></div>`).join('')}</div>` : ''}${c.chart ? c.chart : (c.figs || []).length ? `<div class="figs">${c.figs.map((f) => `<div class="fig"><b>${f.v}</b><i>${f.k}</i></div>`).join('')}</div>` : ''}${c.asks && c.sub ? `<div class="venue">${c.sub}</div>` : ''}` : `
       <div class="score">
         <div class="side"><img class="badge" src="/${c.homeBadge}" alt=""><div class="club">${c.home}</div></div>
         <div class="nums">${c.hs}&ndash;${c.as}</div>

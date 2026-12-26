@@ -686,7 +686,7 @@ function table(lines, opts = {}) {
   const cell = (c, i) => (i === clubCol ? `<span class="nw-art__club">${crest(c)}${inline(c)}</span>` : inline(c));
   return `<div class="nw-art__table"><table>`
     + `<thead><tr>${full(head).map((c) => `<th scope="col">${inline(c)}</th>`).join('')}</tr></thead>`
-    + `<tbody>${body.map((r) => `<tr>${full(r).map((c, i) => (i === 0
+    + `<tbody>${body.map((r, ri) => `<tr style="--i:${ri}">${full(r).map((c, i) => (i === 0
       ? `<th scope="row">${cell(c, i)}</th>` : `<td>${cell(c, i)}</td>`)).join('')}</tr>`).join('')}</tbody>`
     + '</table></div>';
 }
@@ -915,9 +915,11 @@ export function articleBody(text, opts = {}) {
        can see it did not work. */
     if (lines.length > 1 && lines.every((l) => /^=\s*[^|]+\|.+/.test(l))) {
       inAnswer = false;
-      const cells = lines.map((l) => {
+      const cells = lines.map((l, i) => {
         const [, v, w] = /^=\s*([^|]+)\|\s*(.+)$/.exec(l);
-        return `<div class="nw-num"><b>${inline(v.trim())}</b>`
+        const plain = v.trim();
+        return `<div class="nw-num" style="--i:${i}">`
+          + `<b data-count="${attr(plain)}">${inline(plain)}</b>`
           + `<i>${inline(w.trim())}</i></div>`;
       });
       /* Four is the most that stays readable in a 74ch column, and the grid

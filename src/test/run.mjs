@@ -9231,7 +9231,9 @@ check('outbound links are https and safely targeted', badOutbound.length === 0,
     const pasted = ab('Before.\n\nStatistic\tTotal\nMatches played\t2\nGoal difference\t+8\nPosition\t1st\n\nAfter.');
     check('rows pasted with tabs become a table with a header row and row names',
       /<div class="nw-art__table"><table><thead><tr><th scope="col">Statistic<\/th><th scope="col">Total<\/th><\/tr><\/thead>/.test(pasted)
-        && /<tr><th scope="row">Goal difference<\/th><td>\+8<\/td><\/tr>/.test(pasted)
+        /* Each row carries its place, because the cascade down a table is
+           CSS hung off `--i` and there is no script to count them. */
+        && /<tr style="--i:1"><th scope="row">Goal difference<\/th><td>\+8<\/td><\/tr>/.test(pasted)
         && /<p>Before\.<\/p>/.test(pasted) && /<p>After\.<\/p>/.test(pasted), pasted);
     const piped = ab('| Club | Pts |\n|---|---|\n| Sue’s Angels FC | 6 |');
     check('a table written between pipes, with its rule row, becomes a table',
@@ -16588,6 +16590,39 @@ console.log(`  classes on an element no rule reaches, one page per family: ${orp
   const rawLeft = htmlFiles.filter((f) => /~~\[[a-z0-9-]+\]/.test(fs.readFileSync(f, 'utf8')));
   check('no unresolved chart marker reaches a shipped page', !rawLeft.length,
     rawLeft.map((f) => path.relative(ROOT, f)).join(', '));
+
+  /* A FIGURE THAT COUNTS UP ONLY COUNTS WHERE SOMETHING IS WATCHING IT.
+     `data-count` is inert on its own: 10-home.js ticks it from an
+     IntersectionObserver that is pointed at a FIXED LIST of containers, all
+     of them player-page classes until the articles were added to it. So a
+     new family can carry the attribute, pass every check about it, and
+     never tick - which is exactly what happened here twice, and what my own
+     commit message claimed was working when it was not.
+
+     The question is therefore not "does the attribute ship" but "is there
+     anything observing the page that carries it". Read the list out of the
+     SHIPPED script, because the minifier owns those strings. */
+  {
+    const saJs = fs.readFileSync(path.join(ROOT, 'sa.js'), 'utf8');
+    const m = /\(['"]([^'"]*\.pf-tiles[^'"]*)['"]\)\.forEach/.exec(saJs);
+    const watched = m ? m[1].split(',').map((x) => x.trim().replace(/^\./, '')) : [];
+    check('the counter observer still names the containers it watches', watched.length >= 5,
+      m ? watched.join(', ') : 'the selector list was not found in the shipped script');
+    /* There are TWO routes, and a check that knew only the observer flagged
+       the squad and stats pages, which are fine: those tick through
+       `window.saTick` when a season tab or a chart view is shown, because
+       their figures sit in panels that are hidden when the observer runs.
+       A page needs one route or the other, not that one. */
+    const panelled = /data-(?:season-panel|(?:sq-)?chart-view)/;
+    const counts = htmlFiles.filter((f) => /\sdata-count=/.test(fs.readFileSync(f, 'utf8')));
+    const unwatched = counts.filter((f) => {
+      const h = fs.readFileSync(f, 'utf8');
+      return !watched.some((c) => h.includes(c)) && !panelled.test(h);
+    }).map((f) => path.relative(ROOT, f));
+    check('every page carrying data-count has a route that would tick it',
+      counts.length > 0 && !unwatched.length,
+      unwatched.slice(0, 4).join(', ') || `${counts.length} page(s), all reachable`);
+  }
 
   /* EVERY CLASS THE CHARTS DRAW IS STYLED. The test DOM has no cascade, so
      this is the part of "it renders as nothing" that can be closed without

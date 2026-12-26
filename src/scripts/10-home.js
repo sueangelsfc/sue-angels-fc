@@ -937,7 +937,7 @@
         io.unobserve(en.target);
       });
     }, { threshold: 0.3 });
-    $$('.pf-tiles, .pf-ranks, .pf-bars, .pf-vs, .pf-charts').forEach(function (el) { io.observe(el); });
+    $$('.pf-tiles,.pf-ranks,.pf-bars,.pf-vs,.pf-charts,.nw-nums,.nw-bars').forEach(function (el) { io.observe(el); });
   })();
 
   /* ---- Season tabs (player profile) -----------------------------------

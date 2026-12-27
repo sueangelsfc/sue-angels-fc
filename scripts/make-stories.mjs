@@ -489,7 +489,11 @@ function cardFor(key) {
 
   return {
     file: `${a.slug}.jpg`,
-    festive: md === '12-25' || md === '12-26',
+    /* TWO MOTIFS, AND THE DATE PICKS ONE. Christmas Day and Boxing Day get
+       the tinsel and the sleigh; the rest of the week gets the lights and a
+       ball nobody is playing with. The club posts one of these a day for a
+       week, so the same decoration twice running reads as a template. */
+    festive: FESTIVE[md] || '',
     series,
     chart,
     eyebrow: ser
@@ -623,6 +627,98 @@ const tinsel = (w = 1080, h = 210) => {
 
    It is drawn UNDER everything and kept faint. Snow over a headline is not
    festive, it is a headline somebody has to read through. */
+/* Christmas Eve to New Year's Day. Two looks, alternating by date, so a
+   reader scrolling a week of stories never meets the same frame twice. */
+const FESTIVE = {
+  '12-24': 'lights', '12-25': 'santa', '12-26': 'santa', '12-27': 'lights',
+  '12-28': 'lights', '12-29': 'lights', '12-30': 'lights', '12-31': 'lights',
+  '01-01': 'lights',
+};
+
+/* A STRING OF LIGHTS, NOT A SECOND TINSEL. The tinsel is a dense fringe
+   read as one mass; this is a thin wire and nine separate bulbs, which is
+   a different silhouette at a glance rather than the same one recoloured.
+
+   The wire is a quadratic from (0,40) to (1080,40) through (540,170), and
+   for that curve x(t) is exactly 1080t and y(t) is 40 + 260t(1-t), so a
+   bulb's hanging point is arithmetic rather than a guess at a coordinate. */
+const fairyLights = (w = 1080) => {
+  const yAt = (t) => 40 + 260 * t * (1 - t);
+  const warm = '#FFE2A8';
+  const bulbs = [];
+  for (let i = 0; i < 9; i++) {
+    const t = 0.055 + i * 0.111;
+    const x = +(w * t).toFixed(1);
+    const y = +yAt(t).toFixed(1);
+    const on = i % 2 === 0;
+    const col = on ? '#FF7034' : warm;
+    const drop = 26 + (i % 3) * 7;
+    bulbs.push(
+      `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + drop}" stroke="rgba(255,248,243,.34)" stroke-width="2.4"/>`
+      + `<rect x="${x - 7}" y="${y + drop}" width="14" height="11" rx="3" fill="#6B625C"/>`
+      + `<circle cx="${x}" cy="${y + drop + 44}" r="42" fill="${col}" opacity=".16"/>`
+      + `<circle cx="${x}" cy="${y + drop + 44}" r="24" fill="${col}" opacity=".3"/>`
+      + `<ellipse cx="${x}" cy="${y + drop + 30}" rx="13" ry="17" fill="${col}"/>`
+      + `<ellipse cx="${x - 4}" cy="${y + drop + 25}" rx="4" ry="6" fill="#FFF8F3" opacity=".7"/>`,
+    );
+  }
+  return `<svg class="lights" viewBox="0 0 ${w} 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`
+    + `<path d="M0 40 Q ${w / 2} 170 ${w} 40" stroke="rgba(255,248,243,.42)" stroke-width="3.4" fill="none"/>`
+    + bulbs.join('') + '</svg>';
+};
+
+/* A BALL NOBODY IS PLAYING WITH, which is what the week between Christmas
+   and the first fixture actually looks like. It is the club's own world
+   rather than a second generic ornament, and like the sleigh it is CROPPED
+   by the frame: a ball drawn whole in the corner is a sticker. */
+/* TWO OF THE LADS, AND A PINT EACH. The club asked for it, and it is the
+   right object for the week between Christmas and the first fixture: the
+   ball under snow said nobody is playing, this says what they are doing
+   instead. Flat shapes and no facial features, which is the sleigh's own
+   style and the only thing that holds up at this size.
+
+   Cropped by the corner like the sleigh, for the sleigh's reason: drawn
+   whole it is an ornament parked there. */
+const twoPints = () => {
+  /* THE GLASSES GO ABOVE THE HEADS, NOT ACROSS THEM. The first attempt sat
+     the clink at head height and both faces disappeared behind it, and the
+     man in the dark jumper vanished into the card entirely: a near-black
+     figure on a near-black background is a silhouette of nothing. One is
+     in oatmeal and one in the club's orange, and both read. */
+  const pint = (cx, cy, rot) => `<g transform="translate(${cx} ${cy}) rotate(${rot})">
+    <path d="M-25 -42 L25 -42 L18 45 Q17 52 10 52 L-10 52 Q-17 52 -18 45 Z"
+      fill="#FFF8F3" opacity=".14"/>
+    <path d="M-22 -20 L22 -20 L16 43 Q15 49 9 49 L-9 49 Q-15 49 -16 43 Z" fill="#E8A33C"/>
+    <ellipse cx="0" cy="-21" rx="22" ry="8" fill="#FFF8F3"/>
+    <ellipse cx="-6" cy="-25" rx="6" ry="3.4" fill="#FFFDFB"/>
+    <path d="M-25 -42 L25 -42 L18 45 Q17 52 10 52 L-10 52 Q-17 52 -18 45 Z"
+      fill="none" stroke="rgba(255,248,243,.66)" stroke-width="3.2"/>
+    <rect x="-14" y="-33" width="5.5" height="60" rx="3" fill="#FFF8F3" opacity=".34"/>
+  </g>`;
+  const arm = (d, col) => `<path d="${d}" stroke="${col}" stroke-width="27"
+    stroke-linecap="round" fill="none"/>`;
+  const OAT = '#D9CFC2';
+  const ORA = '#FF7034';
+  return `<svg class="pints" viewBox="0 0 470 430" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  ${/* the arms first, so a shoulder covers where they join */''}
+  ${arm('M150 320 L196 196', OAT)}
+  ${arm('M316 330 L268 202', ORA)}
+  ${/* him on the left, oatmeal jumper */''}
+  <circle cx="116" cy="268" r="41" fill="#C98A5E"/>
+  <path d="M76 260 Q80 220 116 220 Q152 220 156 260 Q136 244 116 247 Q94 244 76 260 Z" fill="#241D18"/>
+  <path d="M46 430 L46 348 Q46 300 116 292 Q186 300 186 348 L186 430 Z" fill="${OAT}"/>
+  ${/* him on the right, in the club's colour, a step forward */''}
+  <circle cx="338" cy="278" r="41" fill="#8A5A3B"/>
+  <path d="M298 270 Q302 230 338 230 Q374 230 378 270 Q356 252 338 256 Q316 252 298 270 Z" fill="#15110E"/>
+  <path d="M266 430 L266 356 Q266 308 338 300 Q410 308 410 356 L410 430 Z" fill="${ORA}"/>
+  ${/* the clink, well clear of both heads */''}
+  ${pint(204, 150, -12)}
+  ${pint(262, 156, 10)}
+  <path d="M226 74 L229 93 M252 78 L247 97" stroke="#FFE2A8" stroke-width="5"
+    stroke-linecap="round" opacity=".9"/>
+</svg>`;
+};
+
 const snow = (seed, n = 26) => {
   let x = 0;
   for (const c of String(seed)) x = (x * 31 + c.charCodeAt(0)) >>> 0;
@@ -873,6 +969,17 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
 /* The garland hangs from the top edge, so the card below it starts where the
    lowest bauble ends rather than under it. */
 .in--festive{padding-top:372px}
+/* The lights are a thin wire and nine bulbs, so the content starts higher
+   than it does under the tinsel's fringe. */
+.in--lights{padding-top:286px}
+.lightswrap{position:absolute;left:0;right:0;top:0;height:300px;pointer-events:none}
+.lights{width:100%;height:100%;display:block}
+/* CROPPED BY THE CORNER, for the sleigh's reason: a ball drawn whole is an
+   ornament parked there. It sits UNDER the content layer and clear of the
+   300px sticker reserve, so it frames the foot without filling it. */
+.pintswrap{position:absolute;right:-34px;bottom:0;width:430px;
+  opacity:.95;pointer-events:none}
+.pintswrap svg{display:block;width:100%;height:auto}
 .tinselwrap--top{top:-24px}
 /* SANTA LEAVES THROUGH THE CORNER. Pinned past the right and bottom edges so
    the frame crops him, which is what makes it a departure rather than an
@@ -1295,9 +1402,11 @@ ${c.letter ? `<div class="lt">
   <div style="flex:1"></div>
   <div class="sticker"></div>
 </div>` : `
-${c.festive ? `${snow(c.file)}<div class="tinselwrap tinselwrap--top">${tinsel()}</div>
+${c.festive === 'santa' ? `${snow(c.file)}<div class="tinselwrap tinselwrap--top">${tinsel()}</div>
 <div class="sleighwrap">${santaSleigh()}</div>` : ''}
-<div class="in${c.festive ? ' in--festive' : ''}">
+${c.festive === 'lights' ? `${snow(c.file, 34)}<div class="lightswrap">${fairyLights()}</div>
+<div class="pintswrap">${twoPints()}</div>` : ''}
+<div class="in${c.festive === 'santa' ? ' in--festive' : ''}${c.festive === 'lights' ? ' in--lights' : ''}">
   <div><img class="crest" src="/assets/badge/sue-angels-badge-orange.png" alt="">
     <div class="eyebrow">${c.eyebrow}</div></div>
   <div class="mid${(c.asks || []).length ? ' mid--list' : ''}${c.chart ? ' mid--chart' : ''}">

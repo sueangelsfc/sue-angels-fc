@@ -483,7 +483,9 @@ function cardFor(key) {
   const series = ser && firstProse ? esc(firstProse.split(/(?<=\.)\s+/)[0]) : '';
 
   const chm = /^[ \t]*~~\[([a-z0-9-]{1,40})\][ \t]*$/m.exec(String(a.lede || a.body || ''));
-  const chart = chm ? articleChart(chm[1], d, a.iso) : '';
+  const chart = chm
+    ? articleChart(chm[1], d, a.iso, (nm) => oppBadgeSrc(nm, d.badges))
+    : '';
 
   return {
     file: `${a.slug}.jpg`,

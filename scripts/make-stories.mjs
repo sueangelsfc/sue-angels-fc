@@ -482,10 +482,46 @@ function cardFor(key) {
     .find((l, i) => i > 0 && !/^(#{1,6}\s|=\s|~~\[|!!?\[|\||>\s|\?\?\s)/.test(l) && !/\t/.test(l));
   const series = ser && firstProse ? esc(firstProse.split(/(?<=\.)\s+/)[0]) : '';
 
+  /* A CARD IS A POSTER AND A PAGE IS NOT. The article's first chart is the
+   one the card draws, which is right - it is the one the writer led with -
+   and part three led with a nine-row tally. At card scale that is a wall of
+   names 900px tall, and it ran straight through the foot of the frame and
+   under the supporters, taking the date and the chart's own caption with it.
+
+   Rows are capped here rather than in `article-charts.mjs`, because nothing
+   is wrong with nine rows on the page: the fault is only ever the card's.
+   The count is kept honest, so a reader is told what was left out rather
+   than being shown a top six presented as the whole list. */
+const CARD_ROWS = 5;
+
+function capRows(html) {
+  if (!html) return html;
+  for (const [row, wrap] of [['nw-ty', 'nw-tys'], ['nw-sp', 'nw-sps']]) {
+    const open = new RegExp(`<div class="${wrap}">`);
+    if (!open.test(html)) continue;
+    const parts = html.split(new RegExp(`(?=<div class="${row}" )`));
+    const rows = parts.filter((x) => x.startsWith(`<div class="${row}" `));
+    if (rows.length <= CARD_ROWS) continue;
+    const head = parts[0];
+    const kept = rows.slice(0, CARD_ROWS).join('');
+    /* The tail of the last kept row carries the wrapper's closing tag and
+       everything after it, so it is taken from the LAST row rather than
+       rebuilt, and the markup closes exactly as it did. */
+    const tail = rows[rows.length - 1].slice(rows[rows.length - 1].indexOf('</div>') + 6);
+    const more = rows.length - CARD_ROWS;
+    html = `${head}${kept}${tail}`.replace(
+      /<p class="nw-ch__k">/,
+      `<p class="nw-ch__k">Top ${CARD_ROWS} of ${rows.length}. `,
+    );
+    void more;
+  }
+  return html;
+}
+
   const chm = /^[ \t]*~~\[([a-z0-9-]{1,40})\][ \t]*$/m.exec(String(a.lede || a.body || ''));
-  const chart = chm
+  const chart = capRows(chm
     ? articleChart(chm[1], d, a.iso, (nm) => oppBadgeSrc(nm, d.badges))
-    : '';
+    : '');
 
   return {
     file: `${a.slug}.jpg`,
@@ -970,8 +1006,16 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
 /* A CHART CARD GIVES THE HEADLINE BACK SOME ROOM. The sticker reserve at
    the foot is not spare space, so a three-line headline at 104px plus a
    chart plus its note ran the date down into it. */
-.mid--chart{padding-bottom:120px}
+.mid--chart{padding-bottom:40px}
 .mid--chart .title{font-size:84px}
+/* A FRIEZE AT THE FOOT IS 393px OF THE 1920, so a chart card under the
+   lights has that much less to lay out in. Measured in a browser rather
+   than guessed: with the band in and nothing else changed the foot ran to
+   2048 on a 1920 card, because a flex item will not shrink below its own
+   content and the chart is the content. */
+.in--lights .mid--chart .title{font-size:74px}
+.in--lights .mid--chart{padding-bottom:0}
+.in--lights .eyebrow{margin-top:34px}
 .mid--chart .rule{margin-top:36px}
 .crest{width:150px;height:auto;display:block}
 .eyebrow{margin-top:54px;font-family:Geist;font-weight:700;font-size:28px;
@@ -986,6 +1030,27 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
    typed URL is both unclickable and the thing most likely to be covered.
    This is the room it goes in: nothing is drawn here on purpose. */
 .sticker{height:300px}
+/* WITH THE FRIEZE AT THE FOOT THE RESERVE IS THE ARTWORK'S OWN HEIGHT, not
+   the sticker's. 300px was room for a link sticker over an empty corner;
+   the strip is 393px tall and sits 18px up, so content laid out against the
+   old figure runs underneath the supporters. The date went first, then the
+   last rows of a nine-row chart. */
+.in--lights .sticker{height:420px}
+/* AND IT HAS TO REFUSE TO SHRINK. The card is a flex column and flex
+   children shrink by default, so on a tall card the foot gave its height
+   back to the content and the date landed in the supporters' faces. The
+   height was correct the whole time and was being overruled.
+
+   THE FLEX CHILD IS THE WRAPPER, NOT THE RESERVE. The date and the reserve
+   share an element, so flex-shrink on the reserve alone fixes nothing: it
+   stops the inner box shrinking while the box around it shrinks instead.
+
+   NO BACKTICKS IN HERE. This whole stylesheet is inside a JS template
+   literal, so a backtick in a comment ends the string and the script dies
+   at parse time - which it did, silently enough that two rounds of
+   screenshots were of a stale file. */
+.foot{flex-shrink:0}
+.sticker{flex-shrink:0}
 /* The match card: the two badges either side of the scoreline, home on the
    left the way the score is written, and the scorers underneath, because a
    story that says only 6-1 makes the reader open the page to learn nothing. */
@@ -1372,7 +1437,7 @@ ${c.letter ? `<div class="lt">
 ${c.festive === 'santa' ? `${snow(c.file)}<div class="tinselwrap tinselwrap--top">${tinsel()}</div>
 <div class="sleighwrap">${santaSleigh()}</div>` : ''}
 ${c.festive === 'lights' ? `${snow(c.file, 34)}<div class="lightswrap">${fairyLights()}</div>
-<div class="pintswrap"><img src="/assets/stories/festive-strip.webp" alt="" width="1200" height="330" /></div>` : ''}
+<div class="pintswrap"><img src="/assets/stories/festive-strip.webp" alt="" width="1200" height="393" /></div>` : ''}
 <div class="in${c.festive === 'santa' ? ' in--festive' : ''}${c.festive === 'lights' ? ' in--lights' : ''}">
   <div><img class="crest" src="/assets/badge/sue-angels-badge-orange.png" alt="">
     <div class="eyebrow">${c.eyebrow}</div></div>
@@ -1413,7 +1478,7 @@ ${c.festive === 'lights' ? `${snow(c.file, 34)}<div class="lightswrap">${fairyLi
       </div>
       ${c.sub ? `<div class="venue">${c.sub}</div>` : ''}`}
   </div>
-  <div><div class="date">${c.date}</div><div class="sticker"></div></div>
+  <div class="foot"><div class="date">${c.date}</div><div class="sticker"></div></div>
 </div>`}</body></html>`;
 
 const PORT = 4399;

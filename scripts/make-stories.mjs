@@ -937,10 +937,14 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
 /* CROPPED BY THE CORNER, for the sleigh's reason: a ball drawn whole is an
    ornament parked there. It sits UNDER the content layer and clear of the
    300px sticker reserve, so it frames the foot without filling it. */
-/* Generated artwork, cut out and dropped in. It sits UNDER the content
-   layer and is cropped by the right edge the way the sleigh is, so it
-   frames the foot rather than being an ornament parked in the corner. */
-.pintswrap{position:absolute;right:-28px;bottom:-16px;width:486px;
+/* Generated artwork, cut out and dropped in. A frieze of seven scenes
+   across the whole foot of the card rather than one group in a corner,
+   so the bottom reads as a band and not as an ornament parked there.
+
+   Full bleed, and slightly WIDER than the card: the figures at each end
+   are cropped by the frame on purpose, which is what stops the strip
+   reading as a row of stickers floating on the background. */
+.pintswrap{position:absolute;left:-60px;right:-60px;bottom:18px;
   pointer-events:none}
 .pintswrap img{display:block;width:100%;height:auto}
 .tinselwrap--top{top:-24px}
@@ -1368,7 +1372,7 @@ ${c.letter ? `<div class="lt">
 ${c.festive === 'santa' ? `${snow(c.file)}<div class="tinselwrap tinselwrap--top">${tinsel()}</div>
 <div class="sleighwrap">${santaSleigh()}</div>` : ''}
 ${c.festive === 'lights' ? `${snow(c.file, 34)}<div class="lightswrap">${fairyLights()}</div>
-<div class="pintswrap"><img src="/assets/stories/festive-four.webp" alt="" width="760" height="819" /></div>` : ''}
+<div class="pintswrap"><img src="/assets/stories/festive-strip.webp" alt="" width="1200" height="330" /></div>` : ''}
 <div class="in${c.festive === 'santa' ? ' in--festive' : ''}${c.festive === 'lights' ? ' in--lights' : ''}">
   <div><img class="crest" src="/assets/badge/sue-angels-badge-orange.png" alt="">
     <div class="eyebrow">${c.eyebrow}</div></div>

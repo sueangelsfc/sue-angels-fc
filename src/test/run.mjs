@@ -1917,6 +1917,13 @@ for (const f of shipped) {
     const ALLOWED = new Set([
       /* awards.html: rank 5, Andrew Allen, 2 awards. Not his number. */
       'awards.html :: Andrew Allen 2',
+      /* The honours chart in the 2026 story, part three: a tally row is
+         the player, his pips, then the count. Andrew Allen won two honours
+         in 2026 (the November Player of the Month and the calendar-year
+         Player of the Year) and his key happens to be 2, which is the same
+         coincidence awards.html carries one line above. It retires the
+         moment he wins a third. */
+      'news/seven-awards-a-new-captain-and-a-division-up.html :: Andrew Allen 2',
       /* stats.html, the club-record card for most clean sheets: the figure,
          then the holder, then the sentence under it. Read in the markup as
          "Most clean sheets / 20 / Dean Knight / 20 clean sheets in 41

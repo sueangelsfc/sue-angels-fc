@@ -31,6 +31,7 @@
 import { esc, attr } from './html.mjs';
 import { fmtDate } from './stats.mjs';
 import { POSITION_XY, positionName } from './positions.mjs';
+import { yearOfAward } from './review-year.mjs';
 
 /* A Sunday-league fixture list is weekly, so a window of matches has SHAPE:
    the week nobody played is part of the story and a chart that silently
@@ -627,6 +628,109 @@ const CHARTS = {
         + 'three points and no goals.',
     },
   ),
+
+  /* 2026 RAN ACROSS TWO DIVISIONS, which is the whole subject of the piece
+     this draws for. Deliberately not `every-league-match`: that one is the
+     club's entire league record and would drag 2025 in with it. */
+  'two-divisions-2026': (d, cut, badge) => pips(
+    [...leagueOf(d, 'League Ten', cut), ...leagueOf(d, 'League Eight', cut)]
+      .filter((m) => String(m.iso).startsWith('2026'))
+      .sort((a, b) => (a.iso < b.iso ? -1 : 1))
+      .map(pipOf)
+      .map((r) => ({ ...r, badge: badge(r.club) })), {
+      heading: 'Every league match of 2026, across both divisions',
+      note: 'League Ten to the end of May, League Eight from September. A '
+        + 'filled pip is a win. There are no others.',
+    }),
+
+  /* WHO WON WHAT IN 2026. The year an award belongs to is `yearOfAward`,
+     shared with the year in review rather than decided again here.
+
+     A Player of the Month carries a month and a season and no date, so its
+     year is read off the two: August to December falls in the season's
+     first year, January to July in its second. */
+  'honours-2026': (d, cut, badge, year = '2026') => {
+    const nm = {};
+    (d.players || []).forEach((p) => { nm[p.num] = p.name; });
+    const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+      'August', 'September', 'October', 'November', 'December'];
+    const potmYear = (r) => {
+      const i = MON.indexOf(String(r.month));
+      const ends = Number(yearOfAward({ season: r.season }));
+      return String(i >= 7 ? ends - 1 : ends);
+    };
+    const won = {};
+    (d.recognition || []).forEach((r) => {
+      let y = null;
+      if (r.type === 'season_award' || r.type === 'trophy') y = yearOfAward(r);
+      else if (r.type === 'potm') y = potmYear(r);
+      if (y !== year) return;
+      if (cut && r.awardedOn && String(r.awardedOn) > cut) return;
+      const who = nm[r.playerId];
+      if (who) won[who] = (won[who] || 0) + 1;
+    });
+    const rows = Object.entries(won)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([k, n]) => ({ k, n, c: 'f' }));
+    return tally(rows, {
+      heading: `Honours handed out in ${year}`,
+      note: 'Seven end of season awards, the Players of the Month, and the '
+        + 'calendar-year Player of the Year. One pip is one honour.',
+    });
+  },
+
+  /* THE 2026 MEETINGS ONLY. An earlier version drew all five, which
+     reached back to a League Ten home match in October 2025 and a cup tie
+     that December. Both are real and neither belongs here: this article is
+     the summer and the division above it, and a chart that wanders outside
+     its own piece is answering a question nobody asked.
+
+     Columns rather than pips, because the scorelines are the point and
+     three pips reading W say less than three pairs of bars. */
+  'brockwell-every-time': (d, cut) => columns(
+    (d.matches || [])
+      .filter((m) => m.played && /Brockwell/.test(m.opponent || '')
+        && String(m.iso || '').startsWith('2026')
+        && (!cut || String(m.iso || '') <= cut))
+      .sort((a, b) => (a.iso < b.iso ? -1 : 1))
+      .map(rowOf), {
+      heading: 'Brockwell Violets in 2026',
+      note: 'One in League Ten, two in League Eight. The awarded match '
+        + "carries no goals either way, which is the league's own arithmetic.",
+    }),
+
+  /* THE WHOLE BACK LINE, not only the men who arrived in the summer. An
+     earlier version drew the three new ones alone and it told half the
+     story: Jim El Bayati retired in June, came back in September, and has
+     been there for every clean sheet since. A chart that filters him out
+     because he is not new cannot say that.
+
+     Walkovers are out of both columns, because nobody turned up to keep a
+     clean sheet in one. */
+  'new-defenders-l8': (d, cut) => {
+    const l8 = leagueOf(d, 'League Eight', cut).filter((m) => !m.isWalkover);
+    const onFor = (num) => l8.filter((m) => {
+      const t = m.detail || {};
+      return (t.starters || []).some((x) => x.num === num)
+        || (t.bench || []).some((x) => x.on && x.num === num);
+    });
+    const rows = (d.players || [])
+      .filter((pl) => /back|defender/i.test(pl.position || ''))
+      .map((pl) => {
+        const on = onFor(pl.num);
+        return { k: pl.name, l: on.length, r: on.filter((m) => (m.theirGoals || 0) === 0).length };
+      })
+      .filter((r) => r.l > 0)
+      .sort((a, b) => b.l - a.l || b.r - a.r || a.k.localeCompare(b.k));
+    return split(rows, {
+      heading: 'The back line, in League Eight',
+      left: 'Matches played',
+      right: 'Clean sheets',
+      note: 'Every defender with minutes in the division. Walkovers are left '
+        + 'out of both columns, because nobody turned up to keep a clean '
+        + 'sheet in one.',
+    });
+  },
 
   'every-league-match': (d, cut) => pips(
     [...leagueOf(d, 'League Ten', cut), ...leagueOf(d, 'League Eight', cut)].map(pipOf), {

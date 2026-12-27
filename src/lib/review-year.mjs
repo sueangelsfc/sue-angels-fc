@@ -256,6 +256,21 @@ export function railChart(rows, total, { label = '', note = '' } = {}) {
    the website publishes from. Nothing here reads the league's transcription
    except `standing`, which is explicitly about the league's own table.
    ========================================================================== */
+/* THE YEAR AN AWARD BELONGS TO, asked in two places now: this document and
+   the article charts. A season award is filed under the year its season
+   ENDS, and `awardedOn` overrides that where the club has given a date -
+   the calendar-year Player of the Year is voted in December, inside the
+   following season, and `endsIn` alone files it under the wrong year.
+
+   AT MODULE SCOPE BECAUSE TWO THINGS ASK IT. Two copies of "which year was
+   this won in" is two answers, and the one that is wrong is the one nobody
+   is looking at. */
+export const seasonEndsIn = (season) => String(2000 + Number(String(season).slice(3, 5)));
+
+export const yearOfAward = (r) => (r.awardedOn
+  ? String(r.awardedOn).slice(0, 4)
+  : seasonEndsIn(r.season));
+
 export function reviewYear(d, year = '2026') {
   const inYear = (m) => String(m.iso || '').startsWith(year);
   const played = d.matches.filter((m) => m.played && inYear(m)).sort((a, b) => a.iso.localeCompare(b.iso));
@@ -326,7 +341,7 @@ export function reviewYear(d, year = '2026') {
     if (i < 0 || !Number.isFinite(start)) return '';
     return String(i >= 7 ? start : start + 1);
   };
-  const endsIn = (season) => String(2000 + Number(String(season).slice(3, 5)));
+  const endsIn = seasonEndsIn;
   const rec = d.recognition || [];
   const potm = rec.filter((r) => r.type === 'potm' && yearOfMonth(r.season, r.month) === year)
     .map((r) => ({ ...r, who: name(r.playerId), mi: MONTHS.indexOf(String(r.month)) }))
@@ -341,9 +356,6 @@ export function reviewYear(d, year = '2026') {
      `awardedOn` is a second fact beside the season, never instead of it,
      which is the same device the walkover's own `awardedOn` uses. A record
      without one reads exactly as it always has. */
-  const yearOfAward = (r) => (r.awardedOn
-    ? String(r.awardedOn).slice(0, 4)
-    : endsIn(r.season));
   const honours = rec.filter((r) => (r.type === 'trophy' || r.type === 'season_award')
     && yearOfAward(r) === year)
     .map((r) => ({ ...r, who: name(r.playerId) }))

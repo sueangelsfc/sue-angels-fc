@@ -680,41 +680,72 @@ const fairyLights = (w = 1080) => {
    Cropped by the corner like the sleigh, for the sleigh's reason: drawn
    whole it is an ornament parked there. */
 const twoPints = () => {
-  /* THE GLASSES GO ABOVE THE HEADS, NOT ACROSS THEM. The first attempt sat
-     the clink at head height and both faces disappeared behind it, and the
-     man in the dark jumper vanished into the card entirely: a near-black
-     figure on a near-black background is a silhouette of nothing. One is
-     in oatmeal and one in the club's orange, and both read. */
+  /* THE SECOND ARM IS WHAT WAS WRONG. Each man had one arm raised and
+     nothing at all on his outer side, so below the shoulders both were
+     shapeless masses: a coat with a sleeve coming out of the top of it.
+     An arm hanging at the side costs one stroke and is the difference
+     between a figure and a blob. The hats came down a size with it, the
+     scarf goes round a neck and hangs rather than banding the chest, and
+     the man in front carries a dark edge so the two silhouettes part
+     where they overlap.
+
+     Still from behind: two faces at this size are two pairs of dots. */
   const pint = (cx, cy, rot) => `<g transform="translate(${cx} ${cy}) rotate(${rot})">
-    <path d="M-25 -42 L25 -42 L18 45 Q17 52 10 52 L-10 52 Q-17 52 -18 45 Z"
-      fill="#FFF8F3" opacity=".14"/>
-    <path d="M-22 -20 L22 -20 L16 43 Q15 49 9 49 L-9 49 Q-15 49 -16 43 Z" fill="#E8A33C"/>
-    <ellipse cx="0" cy="-21" rx="22" ry="8" fill="#FFF8F3"/>
-    <ellipse cx="-6" cy="-25" rx="6" ry="3.4" fill="#FFFDFB"/>
-    <path d="M-25 -42 L25 -42 L18 45 Q17 52 10 52 L-10 52 Q-17 52 -18 45 Z"
-      fill="none" stroke="rgba(255,248,243,.66)" stroke-width="3.2"/>
-    <rect x="-14" y="-33" width="5.5" height="60" rx="3" fill="#FFF8F3" opacity=".34"/>
+    <path d="M-24 -40 L24 -40 L17 44 Q16 50 9 50 L-9 50 Q-16 50 -17 44 Z"
+      fill="#FFF8F3" opacity=".13"/>
+    <path d="M-21 -17 L21 -17 L15 42 Q14 48 8 48 L-8 48 Q-14 48 -15 42 Z" fill="#E8A33C"/>
+    <ellipse cx="0" cy="-18" rx="21" ry="7.5" fill="#FFF8F3"/>
+    <ellipse cx="-6" cy="-21" rx="5.5" ry="3" fill="#FFFDFB"/>
+    <path d="M-24 -40 L24 -40 L17 44 Q16 50 9 50 L-9 50 Q-16 50 -17 44 Z"
+      fill="none" stroke="rgba(255,248,243,.68)" stroke-width="3"/>
+    <rect x="-13" y="-30" width="5" height="54" rx="2.5" fill="#FFF8F3" opacity=".32"/>
   </g>`;
-  const arm = (d, col) => `<path d="${d}" stroke="${col}" stroke-width="27"
-    stroke-linecap="round" fill="none"/>`;
-  const OAT = '#D9CFC2';
-  const ORA = '#FF7034';
+  const grip = (cx, cy, rot, skin) => `<g transform="translate(${cx} ${cy}) rotate(${rot})">
+    <rect x="-21" y="-14" width="42" height="13" rx="6.5" fill="${skin}"/>
+    <rect x="-21" y="-1" width="39" height="12" rx="6" fill="${skin}"/>
+    <rect x="-18" y="10" width="33" height="11" rx="5.5" fill="${skin}"/>
+    <ellipse cx="20" cy="2" rx="8" ry="12" fill="${skin}"/>
+  </g>`;
+  /* One builder, so the pair cannot drift apart in proportion. `dir` is
+     which side the raised arm is on: the inner one, toward his mate. */
+  const lad = ({ x, y, coat, cuff, crown, band, skin, hair, dir, edge }) => {
+    const hb = y - 86;
+    return `
+    ${/* the coat: sloped shoulders, not a slab */''}
+    <path d="M${x - 62} 430 Q${x - 60} ${y + 128} ${x - 44} ${y + 86}
+             Q${x - 30} ${y + 64} ${x} ${y + 58}
+             Q${x + 30} ${y + 64} ${x + 44} ${y + 86}
+             Q${x + 60} ${y + 128} ${x + 62} 430 Z"
+      fill="${coat}"${edge ? ` stroke="rgba(10,8,6,.5)" stroke-width="4"` : ''}/>
+    ${/* the arm at his side, ON the coat and a shade darker, or it just
+         makes the coat wider */''}
+    <path d="M${x - dir * 42} ${y + 80} Q${x - dir * 58} ${y + 124} ${x - dir * 56} ${y + 176}"
+      stroke="${cuff}" stroke-width="24" stroke-linecap="round" fill="none"/>
+    ${/* the raised arm, over the shoulder it comes from */''}
+    <path d="M${x + dir * 38} ${y + 74} Q${x + dir * 60} ${y + 20} ${x + dir * 72} ${y - 44}"
+      stroke="${coat}" stroke-width="25" stroke-linecap="round" fill="none"/>
+    ${/* the back of his head, then the hat over it */''}
+    <circle cx="${x}" cy="${y}" r="33" fill="${hair}"/>
+    <path d="M${x - 35} ${hb + 44} Q${x - 33} ${hb} ${x} ${hb - 2}
+             Q${x + 33} ${hb} ${x + 35} ${hb + 44} Z" fill="${crown}"/>
+    <rect x="${x - 38}" y="${hb + 38}" width="76" height="19" rx="9" fill="${band}"/>
+    <circle cx="${x}" cy="${hb - 13}" r="12" fill="${band}"/>
+    ${/* scarf round the neck, with a tail that hangs */''}
+    <path d="M${x - 30} ${y + 30} Q${x} ${y + 52} ${x + 30} ${y + 30}
+             L${x + 34} ${y + 52} Q${x} ${y + 76} ${x - 34} ${y + 52} Z" fill="${crown}"/>
+    <path d="M${x + dir * 18} ${y + 62} L${x + dir * 30} ${y + 126}
+             L${x + dir * 8} ${y + 122} Z" fill="${crown}" opacity=".9"/>`;
+  };
   return `<svg class="pints" viewBox="0 0 470 430" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  ${/* the arms first, so a shoulder covers where they join */''}
-  ${arm('M150 320 L196 196', OAT)}
-  ${arm('M316 330 L268 202', ORA)}
-  ${/* him on the left, oatmeal jumper */''}
-  <circle cx="116" cy="268" r="41" fill="#C98A5E"/>
-  <path d="M76 260 Q80 220 116 220 Q152 220 156 260 Q136 244 116 247 Q94 244 76 260 Z" fill="#241D18"/>
-  <path d="M46 430 L46 348 Q46 300 116 292 Q186 300 186 348 L186 430 Z" fill="${OAT}"/>
-  ${/* him on the right, in the club's colour, a step forward */''}
-  <circle cx="338" cy="278" r="41" fill="#8A5A3B"/>
-  <path d="M298 270 Q302 230 338 230 Q374 230 378 270 Q356 252 338 256 Q316 252 298 270 Z" fill="#15110E"/>
-  <path d="M266 430 L266 356 Q266 308 338 300 Q410 308 410 356 L410 430 Z" fill="${ORA}"/>
-  ${/* the clink, well clear of both heads */''}
-  ${pint(204, 150, -12)}
-  ${pint(262, 156, 10)}
-  <path d="M226 74 L229 93 M252 78 L247 97" stroke="#FFE2A8" stroke-width="5"
+  ${lad({ x: 142, y: 254, coat: '#D9CFC2', cuff: '#BFB4A6', crown: '#8E2B2B',
+    band: '#F2E7DA', skin: '#C98A5E', hair: '#2A211B', dir: 1, edge: false })}
+  ${lad({ x: 330, y: 270, coat: '#FF7034', cuff: '#D4551E', crown: '#2F6F54',
+    band: '#F2E7DA', skin: '#8A5A3B', hair: '#1C1410', dir: -1, edge: true })}
+  ${grip(212, 206, -12, '#C98A5E')}
+  ${grip(270, 214, 12, '#8A5A3B')}
+  ${pint(214, 166, -12)}
+  ${pint(268, 174, 11)}
+  <path d="M232 86 L235 106 M258 90 L253 110" stroke="#FFE2A8" stroke-width="5"
     stroke-linecap="round" opacity=".9"/>
 </svg>`;
 };
@@ -977,7 +1008,7 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
 /* CROPPED BY THE CORNER, for the sleigh's reason: a ball drawn whole is an
    ornament parked there. It sits UNDER the content layer and clear of the
    300px sticker reserve, so it frames the foot without filling it. */
-.pintswrap{position:absolute;right:-34px;bottom:0;width:430px;
+.pintswrap{position:absolute;right:6px;bottom:0;width:452px;
   opacity:.95;pointer-events:none}
 .pintswrap svg{display:block;width:100%;height:auto}
 .tinselwrap--top{top:-24px}

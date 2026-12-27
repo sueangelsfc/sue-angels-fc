@@ -16603,32 +16603,68 @@ console.log(`  classes on an element no rule reaches, one page per family: ${orp
      Compared source to source rather than by rendering a card, because
      drawing one needs a browser and this suite must stay runnable
      anywhere in eight seconds. */
+  /* RENDERED, NOT SCRAPED, and that is the whole correction. The first
+     version read `class="nw-..."` literals out of the library's source, and
+     a class attribute carrying a template hole is not a literal: the
+     pattern excluded `$`, so `class="nw-cols${weekly ? ' nw-cols--weekly'
+     : ''}"` was skipped entirely and the card has been missing that
+     modifier ever since. It also took a `c:` letter as styled if EITHER
+     `nw-key--X` or `nw-ty__p--X` existed, because the letter alone does not
+     say which it becomes - so a tally asking for a pip kind no sheet
+     defines passed on the strength of a key swatch of the same letter, and
+     eleven pips shipped as invisible circles. Asking the library what it
+     actually emits answers both, and it is the question that was meant all
+     along. The site sheet is asked too: the gap is the same gap there. */
   {
-    const chartSrc = fs.readFileSync(path.join(ROOT, 'src/lib/article-charts.mjs'), 'utf8');
     const cardSrc = fs.readFileSync(path.join(ROOT, 'scripts/make-stories.mjs'), 'utf8');
+    const siteSrc = fs.readFileSync(path.join(ROOT, 'p-media.css'), 'utf8');
     const emitted = new Set();
-    for (const m of chartSrc.matchAll(/class="(nw-[^"$]*)"/g)) {
-      m[1].split(/\s+/).filter((c) => /^nw-[a-z_-]+$/.test(c)).forEach((c) => emitted.add(c));
+    for (const n of CHART_NAMES) {
+      for (const m of String(articleChart(n, dCH, '2027-01-01') || '').matchAll(/class="([^"]+)"/g)) {
+        m[1].split(/\s+/).filter((c) => /^nw-/.test(c)).forEach((c) => emitted.add(c));
+      }
     }
-    /* The modifier classes are built from a template, so they are collected
-       from the literals the library actually passes as a key or an outcome. */
-    /* `c:` builds a key swatch in one primitive and a tally pip in another,
-       so the letter alone does not say which class it becomes. Either
-       spelling counts as styled. */
-    const eitherOf = [];
-    for (const m of chartSrc.matchAll(/\bc: '([a-z]{1,2})'/g)) eitherOf.push(m[1]);
     /* `nw-ch--cols` and its siblings only scope the site's animations; the
        card styles the inner parts and has no use for the modifier. */
-    const missing = [...emitted]
-      .filter((c) => !/^nw-ch--/.test(c))
-      .filter((c) => !cardSrc.includes(c))
-      .concat(eitherOf
-        .filter((l) => !cardSrc.includes(`nw-key--${l}`) && !cardSrc.includes(`nw-ty__p--${l}`))
-        .map((l) => `nw-key--${l} or nw-ty__p--${l}`))
-      .sort();
+    const missCard = [...emitted].filter((c) => !/^nw-ch--/.test(c) && !cardSrc.includes(c)).sort();
+    const missSite = [...emitted].filter((c) => !siteSrc.includes(c)).sort();
     check('every class the article charts draw is styled on the story card too',
-      emitted.size > 6 && !missing.length,
-      missing.slice(0, 6).join(', ') || `${emitted.size} class(es), all styled`);
+      emitted.size > 20 && !missCard.length,
+      missCard.slice(0, 6).join(', ') || `${emitted.size} class(es), all styled`);
+    /* A class the SITE sheet never mentions draws correct markup that looks
+       like nothing, which is the fault this whole block exists for. */
+    check('every class the article charts draw is styled in the site sheet',
+      emitted.size > 20 && !missSite.length,
+      missSite.slice(0, 6).join(', ') || `${emitted.size} class(es), all styled`);
+  }
+
+  /* A CHART THAT SETTLES AND STOPS READS AS A DRAWING. The reveal is over
+     in half a second; what makes a figure feel live is what is still
+     running when a reader arrives at it, and the club has asked for that
+     three times. Asked of the sheet rather than of a browser, so it stays
+     in the eight-second suite: every shape the library can emit must carry
+     at least one `infinite` rule scoped to it.
+
+     It cannot see a rule that is present and DEAD - the tally's figures
+     were delayed off a `--i` the row never set, so the declaration was
+     invalid at computed-value time and dropped - which is why this is a
+     floor and not the whole answer. Counting what actually runs needs a
+     real browser. */
+  {
+    const siteSrc = fs.readFileSync(path.join(ROOT, 'p-media.css'), 'utf8');
+    const shapes = new Set();
+    for (const n of CHART_NAMES) {
+      for (const m of String(articleChart(n, dCH, '2027-01-01') || '').matchAll(/nw-ch--([a-z]+)/g)) {
+        shapes.add(m[1]);
+      }
+    }
+    const still = [...shapes].filter((k) => {
+      const re = new RegExp(`nw-ch--${k}[^{]*\\{[^}]*infinite`, 's');
+      return !re.test(siteSrc);
+    }).sort();
+    check('every chart shape keeps moving after its reveal',
+      shapes.size > 4 && !still.length,
+      still.join(', ') || `${shapes.size} shape(s), each with continuous motion`);
   }
 
   /* ONE SWATCH, ONE MEANING. `nw-key--a` was the column chart's "Conceded"

@@ -841,7 +841,11 @@ export function articleBody(text, opts = {}) {
        not work, which a silent no-op would not let them. */
     const chm = /^~~\[([a-z0-9-]{1,40})\]$/.exec(b.trim());
     if (chm) {
-      const ch = articleChart(chm[1], opts.d, opts.on);
+      /* The resolver is handed in: `oppBadgeSrc` lives here in templates/
+         and the chart library is lib/, and a caller that matches club
+         names itself draws a grey letter for crests the site has. */
+      const ch = articleChart(chm[1], opts.d, opts.on,
+        (nm) => oppBadgeSrc(nm, (opts.d || {}).badges));
       if (ch) { inAnswer = false; return ch; }
     }
     if (/^\?\?\s/.test(b)) {

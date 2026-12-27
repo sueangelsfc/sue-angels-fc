@@ -90,6 +90,7 @@ function pips(rows, { heading, note }) {
   if (!rows.length) return '';
   const cells = rows.map((r, i) => `<li class="nw-pip nw-pip--${r.out}"`
     + ` style="--i:${i}" title="${attr(r.title)}">`
+    + crestOf(r.club, r.badge, 'nw-pip__c')
     + `<b>${esc(r.out.toUpperCase())}</b><i>${esc(r.score)}</i></li>`).join('');
   return `<figure class="nw-ch nw-ch--pips rv">`
     + `<figcaption class="nw-ch__h">${esc(heading)}</figcaption>`
@@ -174,14 +175,33 @@ function pitchChart(marks, { heading, note }) {
    glance: whether he was in it, and what he did in it. Being absent is a
    state the chart has to be able to draw, which is the whole reason this is
    not a bar chart of his returns. */
+/* The club it was against, on the mark itself. A square box with
+   object-fit, because a shield badge is taller than it is wide and a
+   forced square would squash it. */
+const crestOf = (club, src, cls) => (src
+  ? `<img class="${cls}" src="${attr(src)}" alt="${attr(club)}" width="20" height="20"`
+    + ' loading="lazy" decoding="async" />'
+  : '');
+
+const KEY_KINDS = new Set(['w', 'd', 'l', 'g', 'as', 'a', 'f', 'o']);
+
 function strip(rows, { heading, note, keys }) {
   if (!rows.length) return '';
   const cells = rows.map((r, i) => {
     const marks = `${'<s></s>'.repeat(r.g || 0)}${'<u></u>'.repeat(r.a || 0)}`;
     return `<li class="nw-st__c${r.in ? '' : ' nw-st__c--out'}" style="--i:${i}"`
       + ` title="${attr(r.title)}"><span class="nw-st__m">${marks}</span>`
-      + `<span class="nw-st__b nw-st__b--${r.out}"></span></li>`;
+      + `<span class="nw-st__b nw-st__b--${r.out}">`
+      + crestOf(r.club, r.badge, 'nw-st__c-crest')
+      + '</span></li>';
   }).join('');
+  (keys || []).forEach((k) => {
+    if (!KEY_KINDS.has(k.c)) {
+      throw new Error(`strip: no such key swatch '${k.c}'. `
+        + `.nw-key--${k.c} is defined by no stylesheet, so the swatch would `
+        + `draw blank. Use one of: ${[...KEY_KINDS].join(', ')}.`);
+    }
+  });
   const key = (keys || []).map((k) => `<li class="nw-key--${k.c}">${esc(k.t)}</li>`).join('');
   return `<figure class="nw-ch nw-ch--strip rv">`
     + `<figcaption class="nw-ch__h">${esc(heading)}</figcaption>`
@@ -214,12 +234,21 @@ function split(rows, { heading, note, left, right }) {
 /* ---- TALLY ---------------------------------------------------------------
    A count small enough to draw one at a time. Seven penalties is seven
    shapes, not a bar of length seven: the reader can see the miss. */
+const TALLY_KINDS = new Set(['f', 'o', 'd']);
+
 function tally(groups, { heading, note }) {
   if (!groups.length) return '';
+  groups.forEach((g) => {
+    if (!TALLY_KINDS.has(g.c)) {
+      throw new Error(`tally: no such pip kind '${g.c}'. `
+        + `.nw-ty__p--${g.c} is defined by no stylesheet, so the pips would `
+        + `draw invisible. Use one of: ${[...TALLY_KINDS].join(', ')}.`);
+    }
+  });
   let n = 0;
-  const rows = groups.map((g) => {
+  const rows = groups.map((g, gi) => {
     const pips = Array.from({ length: g.n }, () => `<i style="--i:${n++}"></i>`).join('');
-    return `<div class="nw-ty"><span class="nw-ty__k">${esc(g.k)}</span>`
+    return `<div class="nw-ty" style="--i:${gi}"><span class="nw-ty__k">${esc(g.k)}</span>`
       + `<span class="nw-ty__p nw-ty__p--${g.c}">${pips}</span>`
       + `<b data-count="${attr(String(g.n))}">${esc(String(g.n))}</b></div>`;
   }).join('');
@@ -242,6 +271,7 @@ const rowOf = (m) => ({
 });
 
 const pipOf = (m) => ({
+  club: m.opponent,
   out: String(m.outcome || 'd').toLowerCase(),
   score: m.isWalkover ? 'W/O' : String(m.ourScoreline || ''),
   title: `${fmtDate(m.iso)} · ${m.isWalkover ? 'awarded' : m.ourScoreline} v ${m.opponent}`,
@@ -379,6 +409,79 @@ const CHARTS = {
     });
   },
 
+  /* ---- 2026, part two: April and May ------------------------------------- */
+
+  'apr-may-run': (d, cut, badge) => {
+    const list = played(d, '2026-04-01', '2026-05-31', cut);
+    return strip(list.map((m) => ({
+      in: true,
+      club: m.opponent,
+      badge: badge(m.opponent),
+      out: String(m.outcome || 'd').toLowerCase(),
+      g: 0,
+      a: 0,
+      title: `${fmtDate(m.iso)} \u00b7 ${m.isWalkover ? 'awarded' : m.ourScoreline} `
+        + `${m.homeAway === 'Away' ? 'away to' : m.neutral ? 'v' : 'v'} ${m.opponent}`,
+    })), {
+      heading: 'Eight matches, April and May',
+      keys: [{ c: 'w', t: 'Won' }, { c: 'd', t: 'Drawn' }, { c: 'l', t: 'Lost' }],
+      note: 'One cell per match, left to right. The title was won in the third '
+        + 'of them. The last is the only one played at neither club\u2019s ground.',
+    });
+  },
+
+
+  /* The cup run that reached a final, tie by tie. Two measures, so it is a
+     split: the four rounds before the final are the whole argument for it. */
+  'drt-run': (d, cut) => {
+    const ties = (d.matches || [])
+      .filter((m) => m.played && /Dylan Rigobert/i.test(m.competition || '')
+        && (!cut || String(m.iso || '') <= cut))
+      .sort((a, b) => (a.iso < b.iso ? -1 : 1));
+    if (!ties.length) return '';
+    const before = ties.slice(0, -1);
+    const f = before.reduce((t, m) => t + (m.ourGoals || 0), 0);
+    const a = before.reduce((t, m) => t + (m.theirGoals || 0), 0);
+    return split(ties.map((m) => ({
+      k: m.opponent, l: m.ourGoals || 0, r: m.theirGoals || 0,
+    })), {
+      heading: 'The cup run, tie by tie',
+      left: 'Scored',
+      right: 'Conceded',
+      note: `${f} goals for ${a} against across the ${before.length} rounds before `
+        + `the final, and ${before.filter((m) => (m.theirGoals || 0) === 0).length} `
+        + 'of those were clean sheets. The last row is the final itself.',
+    });
+  },
+
+  /* Eleven in the year, and one man has four of them. */
+  'hat-tricks-2026': (d, cut) => {
+    const nm = {};
+    (d.players || []).forEach((pl) => { nm[pl.num] = pl.name; });
+    const cnt = {};
+    (d.matches || [])
+      .filter((m) => m.played && String(m.iso || '').startsWith('2026')
+        && (!cut || String(m.iso || '') <= cut))
+      .forEach((m) => {
+        const per = {};
+        (((m.detail || {}).goals) || []).forEach((g) => {
+          if (g.num != null && !g.og) per[g.num] = (per[g.num] || 0) + 1;
+        });
+        Object.entries(per).filter(([, n]) => n >= 3)
+          .forEach(([k]) => { cnt[k] = (cnt[k] || 0) + 1; });
+      });
+    const rows = Object.entries(cnt)
+      .map(([k, n]) => ({ k: nm[k] || `No. ${k}`, n, c: 'f' }))
+      .sort((x, y) => y.n - x.n || (x.k < y.k ? -1 : 1));
+    if (!rows.length) return '';
+    const total = rows.reduce((t, r) => t + r.n, 0);
+    return tally(rows, {
+      heading: 'Hat-tricks in 2026',
+      note: `${total} in the year, by ${rows.length} players. `
+        + `${rows[0].k} struck ${rows[0].n} of them. Three came on one afternoon.`,
+    });
+  },
+
   /* ---- Andrew Allen, Player of the Year 2026 ------------------------------ */
 
   'andy-positions': (d, cut) => {
@@ -478,7 +581,8 @@ const CHARTS = {
     weekly: true,
   }),
 
-  'league-ten-run': (d, cut) => pips(leagueOf(d, 'League Ten', cut).map(pipOf), {
+  'league-ten-run': (d, cut, badge) => pips(
+    leagueOf(d, 'League Ten', cut).map(pipOf).map((r) => ({ ...r, badge: badge(r.club) })), {
     heading: 'Every League Ten match, in order',
     note: 'A filled pip is a win. There are no others.',
   }),
@@ -534,8 +638,9 @@ const CHARTS = {
 
 export const CHART_NAMES = Object.keys(CHARTS);
 
-export function articleChart(name, d, on) {
+export function articleChart(name, d, on, badgeFn) {
   const fn = CHARTS[String(name || '').trim()];
   if (!fn || !d) return '';
-  try { return fn(d, (on || '').slice(0, 10)) || ''; } catch { return ''; }
+  const badge = typeof badgeFn === 'function' ? badgeFn : () => null;
+  try { return fn(d, (on || '').slice(0, 10), badge) || ''; } catch { return ''; }
 }

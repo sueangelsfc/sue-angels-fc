@@ -1290,13 +1290,14 @@ html.js .nw-run.is-in .nw-run__m img{
   border-radius: 50%; text-decoration: none;}
 .nw-st__m s{background: var(--volt);}
 .nw-st__m u{border: 1.5px solid var(--volt); background: none;}
-.nw-st__b{display: block; width: 100%; height: 30px; border-radius: 3px;
+.nw-st__b{display: grid; place-items: center; width: 100%; height: 30px; border-radius: 3px;
   transform-origin: bottom;}
 .nw-st__b--w{background: var(--volt);}
 .nw-st__b--d{background: none; border: 1.5px solid var(--volt);}
 .nw-st__b--l{background: var(--ink-3); opacity: 0.55;}
 .nw-st__c--out .nw-st__b{opacity: 0.18;}
 .nw-key--w::before{background: var(--volt);}
+.nw-key--d::before{background: none; border: 1.5px solid var(--volt);}
 .nw-key--l::before{background: var(--ink-3); opacity: 0.6;}
 .nw-key--g::before{background: var(--volt); border-radius: 50%;}
 .nw-key--as::before{background: none; border: 1.5px solid var(--volt); border-radius: 50%;}
@@ -1414,3 +1415,61 @@ html.js .nw-run.is-in .nw-run__m img{
 @keyframes nw-sp-lit{0%,100%{filter: none;} 50%{filter: brightness(1.22);}}
 @keyframes nw-ty-run{0%,90%,100%{transform: scale(1); filter: none;}
   95%{transform: scale(1.3); filter: brightness(1.35);}}
+
+/* ---- the newer shapes keep moving too ---------------------------------- */
+@media (prefers-reduced-motion: no-preference){
+  /* The ring's figure breathes with its arc. */
+  html.js .nw-ch--ring.rv.is-in .nw-rg__v{
+    animation: nw-num-lit 5.5s ease-in-out 1.4s infinite;}
+  /* A pitch marker drifts, so the diagram never freezes into a diagram. */
+  html.js .nw-ch--pitch.rv.is-in .nw-pt__m{
+    animation: nw-pt-beat 4.4s ease-in-out calc(var(--i) * 140ms + 1.2s) infinite,
+               nw-ch-bob 7s ease-in-out calc(var(--i) * 190ms + 1.4s) infinite;}
+  /* A sheen crosses the split's bars, the way it crosses a column. */
+  html.js .nw-ch--split.rv.is-in .nw-sp__l i::after,
+  html.js .nw-ch--split.rv.is-in .nw-sp__r i::after{
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.42), transparent);
+    animation: nw-ch-across 5.2s ease-in-out calc(var(--i) * 230ms + 1.5s) infinite;}
+  html.js .nw-ch--split.rv.is-in .nw-sp__l i,
+  html.js .nw-ch--split.rv.is-in .nw-sp__r i{position: relative; overflow: hidden;}
+  /* And the tally's figure counts along with its pips. */
+  html.js .nw-ch--tally.rv.is-in .nw-ty b{
+    animation: nw-num-lit 5s ease-in-out calc(var(--i) * 110ms + 1.3s) infinite;}
+}
+
+/* ---- the opponent's crest, on the pip and on the strip cell ------------- */
+.nw-pip__c, .nw-st__c-crest{display: block; object-fit: contain; opacity: 0.92;}
+.nw-pip__c{width: 22px; height: 22px; margin: 0 auto 4px;}
+.nw-st__c-crest{width: 19px; height: 19px;}
+.nw-pip:hover .nw-pip__c, .nw-st__c:hover .nw-st__c-crest{opacity: 1;}
+
+@media (prefers-reduced-motion: no-preference){
+  /* The crests arrive with their marks and then keep a slow life of their
+     own, so a reader coming to the chart late still meets it moving. */
+  /* No animation of its own. The crest is part of the pip and part of the
+     block, so it moves with them and cannot drift out of step. */
+  html.js .nw-ch--strip.rv.is-in .nw-st__b{
+    animation: nw-ch-up 0.52s var(--ease-out-expo) calc(var(--i) * 60ms) both,
+               nw-st-wave 5.4s ease-in-out calc(var(--i) * 120ms + 1.2s) infinite;}
+  .nw-pip:hover .nw-pip__c, .nw-st__c:hover .nw-st__c-crest{
+    transform: scale(1.18); transition: transform .18s var(--ease-out-expo);}
+
+  /* MORE LIFE IN THE TWO THE CLUB NAMED. The split's bars now breathe as
+     well as taking the sheen, and its figures glow; the tally's pips run
+     and lift in turn rather than only running. */
+  html.js .nw-ch--split.rv.is-in .nw-sp__l i,
+  html.js .nw-ch--split.rv.is-in .nw-sp__r i{
+    animation: nw-sp-lit 5.6s ease-in-out calc(var(--i) * 180ms + 1.2s) infinite;}
+  html.js .nw-ch--split.rv.is-in .nw-sp__l b,
+  html.js .nw-ch--split.rv.is-in .nw-sp__r b{
+    animation: nw-num-lit 4.8s ease-in-out calc(var(--i) * 180ms + 1.4s) infinite;}
+  html.js .nw-ch--split.rv.is-in .nw-sp__k{
+    animation: nw-ch-bob 7.4s ease-in-out calc(var(--i) * 210ms + 1.6s) infinite;}
+  html.js .nw-ch--tally.rv.is-in .nw-ty__p i{
+    animation: nw-ch-rise 0.42s var(--ease-out-expo) calc(var(--i) * 52ms) both,
+               nw-ty-run 6s ease-in-out calc(var(--i) * 85ms + 1.1s) infinite,
+               nw-ch-bob 5.4s ease-in-out calc(var(--i) * 70ms + 1.5s) infinite;}
+  html.js .nw-ch--tally.rv.is-in .nw-ty__k{
+    animation: nw-ch-bob 7.8s ease-in-out calc(var(--i) * 140ms + 1.7s) infinite;}
+}

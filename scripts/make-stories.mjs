@@ -1030,6 +1030,11 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
 .nw-st__b--l{background:rgba(255,248,243,.46)}
 .nw-st__c--out .nw-st__b{opacity:.2}
 .nw-key--w::before{background:#FF7034}
+.nw-pip__c{display:block;width:30px;height:30px;margin:0 auto 6px;object-fit:contain}
+.nw-st__b{display:grid;place-items:center}
+.nw-st__c-crest{display:block;width:26px;height:26px;object-fit:contain}
+.nw-cols--weekly .nw-col__d{display:none}
+.nw-key--d::before{background:none;border:1.5px solid #FF7034}
 .nw-key--l::before{background:rgba(255,248,243,.46)}
 .nw-key--g::before{background:#FF7034;border-radius:50%}
 .nw-key--as::before{background:none;border:3px solid #FF7034;border-radius:50%}

@@ -679,77 +679,6 @@ const fairyLights = (w = 1080) => {
 
    Cropped by the corner like the sleigh, for the sleigh's reason: drawn
    whole it is an ornament parked there. */
-const twoPints = () => {
-  /* THE SECOND ARM IS WHAT WAS WRONG. Each man had one arm raised and
-     nothing at all on his outer side, so below the shoulders both were
-     shapeless masses: a coat with a sleeve coming out of the top of it.
-     An arm hanging at the side costs one stroke and is the difference
-     between a figure and a blob. The hats came down a size with it, the
-     scarf goes round a neck and hangs rather than banding the chest, and
-     the man in front carries a dark edge so the two silhouettes part
-     where they overlap.
-
-     Still from behind: two faces at this size are two pairs of dots. */
-  const pint = (cx, cy, rot) => `<g transform="translate(${cx} ${cy}) rotate(${rot})">
-    <path d="M-24 -40 L24 -40 L17 44 Q16 50 9 50 L-9 50 Q-16 50 -17 44 Z"
-      fill="#FFF8F3" opacity=".13"/>
-    <path d="M-21 -17 L21 -17 L15 42 Q14 48 8 48 L-8 48 Q-14 48 -15 42 Z" fill="#E8A33C"/>
-    <ellipse cx="0" cy="-18" rx="21" ry="7.5" fill="#FFF8F3"/>
-    <ellipse cx="-6" cy="-21" rx="5.5" ry="3" fill="#FFFDFB"/>
-    <path d="M-24 -40 L24 -40 L17 44 Q16 50 9 50 L-9 50 Q-16 50 -17 44 Z"
-      fill="none" stroke="rgba(255,248,243,.68)" stroke-width="3"/>
-    <rect x="-13" y="-30" width="5" height="54" rx="2.5" fill="#FFF8F3" opacity=".32"/>
-  </g>`;
-  const grip = (cx, cy, rot, skin) => `<g transform="translate(${cx} ${cy}) rotate(${rot})">
-    <rect x="-21" y="-14" width="42" height="13" rx="6.5" fill="${skin}"/>
-    <rect x="-21" y="-1" width="39" height="12" rx="6" fill="${skin}"/>
-    <rect x="-18" y="10" width="33" height="11" rx="5.5" fill="${skin}"/>
-    <ellipse cx="20" cy="2" rx="8" ry="12" fill="${skin}"/>
-  </g>`;
-  /* One builder, so the pair cannot drift apart in proportion. `dir` is
-     which side the raised arm is on: the inner one, toward his mate. */
-  const lad = ({ x, y, coat, cuff, crown, band, skin, hair, dir, edge }) => {
-    const hb = y - 86;
-    return `
-    ${/* the coat: sloped shoulders, not a slab */''}
-    <path d="M${x - 62} 430 Q${x - 60} ${y + 128} ${x - 44} ${y + 86}
-             Q${x - 30} ${y + 64} ${x} ${y + 58}
-             Q${x + 30} ${y + 64} ${x + 44} ${y + 86}
-             Q${x + 60} ${y + 128} ${x + 62} 430 Z"
-      fill="${coat}"${edge ? ` stroke="rgba(10,8,6,.5)" stroke-width="4"` : ''}/>
-    ${/* the arm at his side, ON the coat and a shade darker, or it just
-         makes the coat wider */''}
-    <path d="M${x - dir * 42} ${y + 80} Q${x - dir * 58} ${y + 124} ${x - dir * 56} ${y + 176}"
-      stroke="${cuff}" stroke-width="24" stroke-linecap="round" fill="none"/>
-    ${/* the raised arm, over the shoulder it comes from */''}
-    <path d="M${x + dir * 38} ${y + 74} Q${x + dir * 60} ${y + 20} ${x + dir * 72} ${y - 44}"
-      stroke="${coat}" stroke-width="25" stroke-linecap="round" fill="none"/>
-    ${/* the back of his head, then the hat over it */''}
-    <circle cx="${x}" cy="${y}" r="33" fill="${hair}"/>
-    <path d="M${x - 35} ${hb + 44} Q${x - 33} ${hb} ${x} ${hb - 2}
-             Q${x + 33} ${hb} ${x + 35} ${hb + 44} Z" fill="${crown}"/>
-    <rect x="${x - 38}" y="${hb + 38}" width="76" height="19" rx="9" fill="${band}"/>
-    <circle cx="${x}" cy="${hb - 13}" r="12" fill="${band}"/>
-    ${/* scarf round the neck, with a tail that hangs */''}
-    <path d="M${x - 30} ${y + 30} Q${x} ${y + 52} ${x + 30} ${y + 30}
-             L${x + 34} ${y + 52} Q${x} ${y + 76} ${x - 34} ${y + 52} Z" fill="${crown}"/>
-    <path d="M${x + dir * 18} ${y + 62} L${x + dir * 30} ${y + 126}
-             L${x + dir * 8} ${y + 122} Z" fill="${crown}" opacity=".9"/>`;
-  };
-  return `<svg class="pints" viewBox="0 0 470 430" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  ${lad({ x: 142, y: 254, coat: '#D9CFC2', cuff: '#BFB4A6', crown: '#8E2B2B',
-    band: '#F2E7DA', skin: '#C98A5E', hair: '#2A211B', dir: 1, edge: false })}
-  ${lad({ x: 330, y: 270, coat: '#FF7034', cuff: '#D4551E', crown: '#2F6F54',
-    band: '#F2E7DA', skin: '#8A5A3B', hair: '#1C1410', dir: -1, edge: true })}
-  ${grip(212, 206, -12, '#C98A5E')}
-  ${grip(270, 214, 12, '#8A5A3B')}
-  ${pint(214, 166, -12)}
-  ${pint(268, 174, 11)}
-  <path d="M232 86 L235 106 M258 90 L253 110" stroke="#FFE2A8" stroke-width="5"
-    stroke-linecap="round" opacity=".9"/>
-</svg>`;
-};
-
 const snow = (seed, n = 26) => {
   let x = 0;
   for (const c of String(seed)) x = (x * 31 + c.charCodeAt(0)) >>> 0;
@@ -1008,9 +937,12 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
 /* CROPPED BY THE CORNER, for the sleigh's reason: a ball drawn whole is an
    ornament parked there. It sits UNDER the content layer and clear of the
    300px sticker reserve, so it frames the foot without filling it. */
-.pintswrap{position:absolute;right:6px;bottom:0;width:452px;
-  opacity:.95;pointer-events:none}
-.pintswrap svg{display:block;width:100%;height:auto}
+/* Generated artwork, cut out and dropped in. It sits UNDER the content
+   layer and is cropped by the right edge the way the sleigh is, so it
+   frames the foot rather than being an ornament parked in the corner. */
+.pintswrap{position:absolute;right:-28px;bottom:-16px;width:486px;
+  pointer-events:none}
+.pintswrap img{display:block;width:100%;height:auto}
 .tinselwrap--top{top:-24px}
 /* SANTA LEAVES THROUGH THE CORNER. Pinned past the right and bottom edges so
    the frame crops him, which is what makes it a departure rather than an
@@ -1436,7 +1368,7 @@ ${c.letter ? `<div class="lt">
 ${c.festive === 'santa' ? `${snow(c.file)}<div class="tinselwrap tinselwrap--top">${tinsel()}</div>
 <div class="sleighwrap">${santaSleigh()}</div>` : ''}
 ${c.festive === 'lights' ? `${snow(c.file, 34)}<div class="lightswrap">${fairyLights()}</div>
-<div class="pintswrap">${twoPints()}</div>` : ''}
+<div class="pintswrap"><img src="/assets/stories/festive-four.webp" alt="" width="760" height="819" /></div>` : ''}
 <div class="in${c.festive === 'santa' ? ' in--festive' : ''}${c.festive === 'lights' ? ' in--lights' : ''}">
   <div><img class="crest" src="/assets/badge/sue-angels-badge-orange.png" alt="">
     <div class="eyebrow">${c.eyebrow}</div></div>

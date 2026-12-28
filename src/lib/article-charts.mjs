@@ -32,6 +32,9 @@ import { esc, attr } from './html.mjs';
 import { fmtDate } from './stats.mjs';
 import { POSITION_XY, positionName } from './positions.mjs';
 import { yearOfAward } from './review-year.mjs';
+import { numWord } from './prose.mjs';
+
+const cap = (t) => String(t).charAt(0).toUpperCase() + String(t).slice(1);
 
 /* A Sunday-league fixture list is weekly, so a window of matches has SHAPE:
    the week nobody played is part of the story and a chart that silently
@@ -607,10 +610,62 @@ const CHARTS = {
   'august-friendlies': (d, cut) => columns(
     played(d, '2026-08-01', '2026-08-31', cut).map(rowOf), {
       heading: 'Six friendlies, twelve scored and twelve conceded',
-      note: 'None of it counts towards anything the site publishes. That is '
-        + 'what pre-season is for.',
+      note: 'Five of the six away from home. The only one at The Reeves was '
+        + 'the last of them.',
     },
   ),
+
+  /* THE SQUAD THAT WENT UP, counted off the team sheets of the two
+     divisions rather than off a roster: who actually played is the
+     question, and a man registered and never used did not go anywhere. */
+  'squad-into-league-eight': (d, cut) => {
+    const men = (ms) => {
+      const set = new Set();
+      ms.forEach((m) => {
+        const sh = m.detail || {};
+        (sh.starters || []).forEach((x) => set.add(x.num));
+        (sh.bench || []).forEach((x) => { if (x.on) set.add(x.num); });
+      });
+      return set;
+    };
+    const comp = (d.matches || []).filter((m) => m.played && !isFriendly(m)
+      && (!cut || String(m.iso || '') <= cut));
+    const ten = men(comp.filter((m) => /League Ten/.test(m.competition || '')));
+    const eight = men(comp.filter((m) => /League Eight/.test(m.competition || '')));
+    if (!eight.size) return '';
+    const both = [...eight].filter((n) => ten.has(n)).length;
+    const fresh = eight.size - both;
+    const groups = [
+      { k: 'Played in League Ten as well', n: both, c: 'f' },
+      { k: 'New to the club in League Eight', n: fresh, c: 'o' },
+    ].filter((g) => g.n > 0);
+    return tally(groups, {
+      heading: 'The squad that went up two divisions',
+      note: `${eight.size} men have played a League Eight match. One pip is `
+        + 'one man.',
+    });
+  },
+
+  /* THE RUN SINCE THE LAST DEFEAT, anchored on the record rather than on a
+     date somebody typed: find the most recent loss and take everything
+     after it. Type the date in and the chart is wrong the week they lose. */
+  'unbeaten-since': (d, cut, badge) => {
+    const all = (d.matches || []).filter((m) => m.played && !isFriendly(m)
+      && (!cut || String(m.iso || '') <= cut))
+      .sort((a, b) => (a.iso < b.iso ? -1 : 1));
+    let from = -1;
+    all.forEach((m, i) => { if (m.outcome === 'L') from = i; });
+    const run = all.slice(from + 1);
+    if (run.length < 2) return '';
+    const beaten = from >= 0 ? all[from] : null;
+    return pips(run.map(pipOf).map((r) => ({ ...r, badge: badge(r.club) })), {
+      heading: `${cap(numWord(run.length))} competitive matches without defeat`,
+      note: beaten
+        ? `Every match since ${fmtDate(beaten.iso)}, when ${beaten.opponent} `
+          + `won ${beaten.scoreline}. A filled pip is a win, an outlined one a draw.`
+        : 'A filled pip is a win, an outlined one a draw.',
+    });
+  },
 
   'september-october': (d, cut) => columns(
     played(d, '2026-09-01', '2026-10-31', cut).map(rowOf), {

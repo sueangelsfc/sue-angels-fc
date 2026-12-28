@@ -18,6 +18,7 @@ import { esc, attr } from './html.mjs';
 import { CLUB } from './club.mjs';
 import { fmtDate } from './stats.mjs';
 import { clubIdentity } from './club-name.mjs';
+import { numWord as num } from './prose.mjs';
 
 /* A shirt number is a storage key and never printed; this turns one into the
    person it belongs to, which is the only form a reader should ever see. */
@@ -31,14 +32,6 @@ function nameResolver(d) {
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December'];
 
-const num = (n) => {
-  const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven',
-    'eight', 'nine', 'ten', 'eleven', 'twelve'];
-  return n >= 0 && n <= 12 ? words[n] : String(n);
-};
-/* Words to twelve, numerals above, the same rule `num` uses - so one
-   paragraph cannot say "12 appearances" and "twelve starts" in consecutive
-   sentences, which is what it did. */
 const art = (w) => `${/^[aeiou]/i.test(String(w)) ? 'an' : 'a'} ${w}`;
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 /* A RECORD WITH NO NIL TERMS. "won three, drawn no, lost no" is how a

@@ -187,3 +187,16 @@ export const FRIENDLY_NOTE = 'Friendlies stand on their own. Nothing from this m
 export const FRIENDLY_NOTE_SET = 'Friendlies stand on their own. Nothing from these matches '
   + 'counts towards any club or player record on this site.';
 export const FRIENDLY_NOTE_SHORT = 'Friendlies count towards no club or player record here.';
+
+/* HOW THIS CLUB WRITES A NUMBER. Words to twelve, numerals above, so one
+   paragraph cannot say "12 appearances" and "twelve starts" in consecutive
+   sentences, which is what the programme did before it had this.
+
+   It lives here rather than in the programme because a chart heading asks
+   the same question as a sentence does, and two copies of one rule is the
+   fault this repository keeps having. */
+export const numWord = (n) => {
+  const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven',
+    'eight', 'nine', 'ten', 'eleven', 'twelve'];
+  return n >= 0 && n <= 12 ? words[n] : String(n);
+};

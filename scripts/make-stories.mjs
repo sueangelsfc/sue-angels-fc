@@ -1444,7 +1444,7 @@ ${c.festive === 'santa' ? `${snow(c.file)}<div class="tinselwrap tinselwrap--top
 ${c.festive === 'lights' ? `${snow(c.file, 34)}<div class="lightswrap">${fairyLights()}</div>
 <div class="pintswrap"><img src="/assets/stories/festive-strip.webp" alt="" width="1200" height="387" /></div>` : ''}
 ${c.festive === 'diary' ? `${snow(c.file, 34)}<div class="lightswrap">${fairyLights()}</div>
-<div class="diarywrap"><img src="/assets/stories/diary.webp" alt="" width="1200" height="632" /></div>` : ''}
+<div class="diarywrap"><img src="/assets/stories/diary.webp" alt="" width="1200" height="605" /></div>` : ''}
 <div class="in${c.festive === 'santa' ? ' in--festive' : ''}${c.festive === 'lights' ? ' in--lights' : ''}${c.festive === 'diary' ? ' in--lights in--diary' : ''}">
   <div><img class="crest" src="/assets/badge/sue-angels-badge-orange.png" alt="">
     <div class="eyebrow">${c.eyebrow}</div></div>

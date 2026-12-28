@@ -667,7 +667,7 @@ const tinsel = (w = 1080, h = 210) => {
    reader scrolling a week of stories never meets the same frame twice. */
 const FESTIVE = {
   '12-24': 'lights', '12-25': 'santa', '12-26': 'santa', '12-27': 'lights',
-  '12-28': 'lights', '12-29': 'lights', '12-30': 'lights', '12-31': 'lights',
+  '12-28': 'lights', '12-29': 'diary', '12-30': 'lights', '12-31': 'lights',
   '01-01': 'lights',
 };
 
@@ -1036,10 +1036,10 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
    old figure runs underneath the supporters. The date went first, then the
    last rows of a nine-row chart. */
 .in--lights .sticker{height:420px}
-.in--diary .sticker{height:600px}
+.in--diary .sticker{height:486px}
 .in--diary .mid--chart{padding-bottom:26px}
 .in--diary .date{margin-top:18px}
-.diarywrap{position:absolute;left:-60px;right:-60px;bottom:14px;pointer-events:none}
+.diarywrap{position:absolute;left:-46px;width:884px;bottom:16px;pointer-events:none}
 .diarywrap img{display:block;width:100%;height:auto}
 /* AND IT HAS TO REFUSE TO SHRINK. The card is a flex column and flex
    children shrink by default, so on a tall card the foot gave its height
@@ -1444,7 +1444,7 @@ ${c.festive === 'santa' ? `${snow(c.file)}<div class="tinselwrap tinselwrap--top
 ${c.festive === 'lights' ? `${snow(c.file, 34)}<div class="lightswrap">${fairyLights()}</div>
 <div class="pintswrap"><img src="/assets/stories/festive-strip.webp" alt="" width="1200" height="387" /></div>` : ''}
 ${c.festive === 'diary' ? `${snow(c.file, 34)}<div class="lightswrap">${fairyLights()}</div>
-<div class="diarywrap"><img src="/assets/stories/diary.webp" alt="" width="1200" height="600" /></div>` : ''}
+<div class="diarywrap"><img src="/assets/stories/diary.webp" alt="" width="1100" height="550" /></div>` : ''}
 <div class="in${c.festive === 'santa' ? ' in--festive' : ''}${c.festive === 'lights' ? ' in--lights' : ''}${c.festive === 'diary' ? ' in--lights in--diary' : ''}">
   <div><img class="crest" src="/assets/badge/sue-angels-badge-orange.png" alt="">
     <div class="eyebrow">${c.eyebrow}</div></div>

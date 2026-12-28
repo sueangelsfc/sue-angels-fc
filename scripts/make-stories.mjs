@@ -667,7 +667,7 @@ const tinsel = (w = 1080, h = 210) => {
    reader scrolling a week of stories never meets the same frame twice. */
 const FESTIVE = {
   '12-24': 'lights', '12-25': 'santa', '12-26': 'santa', '12-27': 'lights',
-  '12-28': 'lights', '12-29': 'diary', '12-30': 'lights', '12-31': 'lights',
+  '12-28': 'lights', '12-29': 'lights', '12-30': 'lights', '12-31': 'lights',
   '01-01': 'lights',
 };
 
@@ -1040,7 +1040,7 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
 .in--diary .mid--chart{padding-bottom:26px}
 .in--diary .date{margin-top:18px}
 .diarywrap{position:absolute;left:-60px;right:-60px;bottom:14px;pointer-events:none}
-.diarywrap img{display:block;width:100%;height:auto;border-radius:4px;box-shadow:0 -18px 60px rgba(0,0,0,.65)}
+.diarywrap img{display:block;width:100%;height:auto}
 /* AND IT HAS TO REFUSE TO SHRINK. The card is a flex column and flex
    children shrink by default, so on a tall card the foot gave its height
    back to the content and the date landed in the supporters' faces. The
@@ -1444,7 +1444,7 @@ ${c.festive === 'santa' ? `${snow(c.file)}<div class="tinselwrap tinselwrap--top
 ${c.festive === 'lights' ? `${snow(c.file, 34)}<div class="lightswrap">${fairyLights()}</div>
 <div class="pintswrap"><img src="/assets/stories/festive-strip.webp" alt="" width="1200" height="387" /></div>` : ''}
 ${c.festive === 'diary' ? `${snow(c.file, 34)}<div class="lightswrap">${fairyLights()}</div>
-<div class="diarywrap"><img src="/assets/stories/diary.webp" alt="" width="1200" height="590" /></div>` : ''}
+<div class="diarywrap"><img src="/assets/stories/diary.webp" alt="" width="1200" height="600" /></div>` : ''}
 <div class="in${c.festive === 'santa' ? ' in--festive' : ''}${c.festive === 'lights' ? ' in--lights' : ''}${c.festive === 'diary' ? ' in--lights in--diary' : ''}">
   <div><img class="crest" src="/assets/badge/sue-angels-badge-orange.png" alt="">
     <div class="eyebrow">${c.eyebrow}</div></div>

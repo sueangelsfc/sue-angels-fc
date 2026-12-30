@@ -667,7 +667,7 @@ const tinsel = (w = 1080, h = 210) => {
    reader scrolling a week of stories never meets the same frame twice. */
 const FESTIVE = {
   '12-24': 'lights', '12-25': 'santa', '12-26': 'santa', '12-27': 'lights',
-  '12-28': 'lights', '12-29': 'diary', '12-30': 'lights', '12-31': 'lights',
+  '12-28': 'lights', '12-29': 'diary', '12-30': 'party', '12-31': 'party',
   '01-01': 'lights',
 };
 
@@ -715,6 +715,50 @@ const fairyLights = (w = 1080) => {
 
    Cropped by the corner like the sleigh, for the sleigh's reason: drawn
    whole it is an ornament parked there. */
+const confetti = (seed, n = 48) => {
+  let x = 7;
+  for (const c of String(seed)) x = (x * 31 + c.charCodeAt(0)) >>> 0;
+  const rnd = () => ((x = (x * 1103515245 + 12345) >>> 0) % 10000) / 10000;
+  const bits = [];
+  for (let i = 0; i < n; i++) {
+    const cx = Math.round(rnd() * 1080);
+    /* TWO BANDS, NOT THE WHOLE CARD. Scattered over all 1920 a fleck lands
+       on a letter about once a card: the first draft put one through the E
+       of SEVEN and one under a scoreline, and re-seeding only moves which
+       word it spoils. The words live between the eyebrow and the date, so
+       the confetti is kept above and below that by construction - the top
+       band where the lights already are, and the clear foot. */
+    const cy = rnd() < 0.42
+      ? Math.round(rnd() * 560)
+      : Math.round(1430 + rnd() * 470);
+    const w = (5 + rnd() * 9).toFixed(1);
+    const h = (2.2 + rnd() * 3.4).toFixed(1);
+    const rot = Math.round(rnd() * 360);
+    const o = (0.16 + rnd() * 0.44).toFixed(2);
+    const fill = rnd() < 0.38 ? '#FF7034' : '#FFF8F3';
+    bits.push(`<rect x="${cx}" y="${cy}" width="${w}" height="${h}" rx="1"`
+      + ` fill="${fill}" opacity="${o}" transform="rotate(${rot} ${cx} ${cy})"/>`);
+  }
+  return `<svg class="snow" viewBox="0 0 1080 1920" fill="none"
+    xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${bits.join('')}</svg>`;
+};
+
+/* Two streamers, one from each top corner, curling in and stopping well short
+   of the middle so the crest and the eyebrow keep their air. Drawn as a pair
+   of cubics with a round cap, which is a ribbon rather than a wire: the fairy
+   lights are already the wire and two of those would read as one thing twice. */
+const streamers = () => `<svg class="streamers" viewBox="0 0 1080 420" fill="none"
+  xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M-10 6 C 90 92, 150 40, 196 148 S 236 258, 300 252"
+    stroke="#FF7034" stroke-width="9" stroke-linecap="round" opacity=".85"/>
+  <path d="M-6 58 C 70 130, 126 96, 158 196 S 184 288, 236 300"
+    stroke="#FFF8F3" stroke-width="6" stroke-linecap="round" opacity=".5"/>
+  <path d="M1090 6 C 990 92, 930 40, 884 148 S 844 258, 780 252"
+    stroke="#FF7034" stroke-width="9" stroke-linecap="round" opacity=".85"/>
+  <path d="M1086 58 C 1010 130, 954 96, 922 196 S 896 288, 844 300"
+    stroke="#FFF8F3" stroke-width="6" stroke-linecap="round" opacity=".5"/>
+</svg>`;
+
 const snow = (seed, n = 26) => {
   let x = 0;
   for (const c of String(seed)) x = (x * 31 + c.charCodeAt(0)) >>> 0;
@@ -1036,6 +1080,10 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
    old figure runs underneath the supporters. The date went first, then the
    last rows of a nine-row chart. */
 .in--lights .sticker{height:420px}
+.streamerwrap{position:absolute;top:0;left:0;right:0;pointer-events:none}
+.streamerwrap svg{display:block;width:100%;height:auto}
+/* the foot is clear today, so the card does not reserve the strip's band */
+.in--party .sticker{height:300px}
 .in--diary .sticker{height:580px}
 .in--diary .mid--chart{padding-bottom:26px}
 .in--diary .date{margin-top:18px}
@@ -1227,6 +1275,10 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
 .nw-tys{display:grid;gap:22px}
 .nw-ty{display:grid;grid-template-columns:minmax(260px,auto) 1fr auto;
   align-items:center;gap:26px}
+/* the men a row's pips stand for, under the row: the label column is one
+   name wide and a roll-call does not go in it */
+.nw-ty__n{grid-column:1/-1;font-family:Geist;font-weight:500;font-size:21px;
+  line-height:1.45;color:rgba(255,248,243,.62);margin:-6px 0 2px}
 .nw-ty__k{font-family:Geist;font-weight:700;font-size:23px;
   color:rgba(255,248,243,.7)}
 .nw-ty__p{display:flex;flex-wrap:wrap;gap:11px}
@@ -1445,7 +1497,9 @@ ${c.festive === 'lights' ? `${snow(c.file, 34)}<div class="lightswrap">${fairyLi
 <div class="pintswrap"><img src="/assets/stories/festive-strip.webp" alt="" width="1200" height="387" /></div>` : ''}
 ${c.festive === 'diary' ? `${snow(c.file, 34)}<div class="lightswrap">${fairyLights()}</div>
 <div class="diarywrap"><img src="/assets/stories/diary.webp" alt="" width="1200" height="605" /></div>` : ''}
-<div class="in${c.festive === 'santa' ? ' in--festive' : ''}${c.festive === 'lights' ? ' in--lights' : ''}${c.festive === 'diary' ? ' in--lights in--diary' : ''}">
+${c.festive === 'party' ? `${confetti(c.file)}<div class="streamerwrap">${streamers()}</div>
+<div class="lightswrap">${fairyLights()}</div>` : ''}
+<div class="in${c.festive === 'santa' ? ' in--festive' : ''}${c.festive === 'lights' ? ' in--lights' : ''}${c.festive === 'diary' ? ' in--lights in--diary' : ''}${c.festive === 'party' ? ' in--lights' : ''}">
   <div><img class="crest" src="/assets/badge/sue-angels-badge-orange.png" alt="">
     <div class="eyebrow">${c.eyebrow}</div></div>
   <div class="mid${(c.asks || []).length ? ' mid--list' : ''}${c.chart ? ' mid--chart' : ''}">

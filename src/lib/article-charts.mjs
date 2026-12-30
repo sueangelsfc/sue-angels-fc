@@ -222,12 +222,25 @@ function split(rows, { heading, note, left, right }) {
   if (!rows.length) return '';
   const top = Math.max(1, ...rows.map((r) => Math.max(r.l, r.r)));
   const side = (v) => (v > 0 ? `<i style="--w:${Math.round((v / top) * 100)}%"></i>` : '');
+  /* THE FIGURE CARRIES ITS UNIT, SAID RATHER THAN SHOWN. A row of this chart
+     is a bare numeral, a name and a second bare numeral, and where the name
+     is a player's that is exactly the shape this site refuses to print: the
+     suite caught "3 Leon Burnett", three goals beside the man who wears 3.
+     The column headings say what each side is once, at the top, which a
+     sighted reader carries down the rows and a screen reader does not. One
+     clipped word per figure fixes both at once.
+     OUTSIDE the <b>, never inside it: the counter writes textContent as it
+     ticks, so a child of that element is wiped on the first frame. */
+  const unit = (v, word) => {
+    const w = String(word || '').toLowerCase();
+    return `<span class="sr-only"> ${esc(v === 1 ? w.replace(/s$/, '') : w)}</span>`;
+  };
   const cells = rows.map((r, i) => `<div class="nw-sp" style="--i:${i}">`
     + `<span class="nw-sp__l">${side(r.l)}`
-    + `<b data-count="${attr(String(r.l))}">${esc(String(r.l))}</b></span>`
+    + `<b data-count="${attr(String(r.l))}">${esc(String(r.l))}</b>${unit(r.l, left)}</span>`
     + `<span class="nw-sp__k">${esc(r.k)}</span>`
     + `<span class="nw-sp__r">${side(r.r)}`
-    + `<b data-count="${attr(String(r.r))}">${esc(String(r.r))}</b></span></div>`).join('');
+    + `<b data-count="${attr(String(r.r))}">${esc(String(r.r))}</b>${unit(r.r, right)}</span></div>`).join('');
   return `<figure class="nw-ch nw-ch--split rv">`
     + `<figcaption class="nw-ch__h">${esc(heading)}</figcaption>`
     + `<div class="nw-sp__h"><span>${esc(left)}</span><span>${esc(right)}</span></div>`
@@ -240,7 +253,7 @@ function split(rows, { heading, note, left, right }) {
    shapes, not a bar of length seven: the reader can see the miss. */
 const TALLY_KINDS = new Set(['f', 'o', 'd']);
 
-function tally(groups, { heading, note }) {
+function tally(groups, { heading, note, unit }) {
   if (!groups.length) return '';
   groups.forEach((g) => {
     if (!TALLY_KINDS.has(g.c)) {
@@ -251,10 +264,23 @@ function tally(groups, { heading, note }) {
   });
   let n = 0;
   const rows = groups.map((g, gi) => {
-    const pips = Array.from({ length: g.n }, () => `<i style="--i:${n++}"></i>`).join('');
+    /* A PIP IS A THING, SO IT CAN BE A PERSON. Where the caller names them,
+       each dot carries the man it stands for and the row prints the names
+       underneath: nine dots say how many and nothing at all about who. */
+    const who = Array.isArray(g.names) ? g.names : [];
+    const pips = Array.from({ length: g.n }, (_, j) => (who[j]
+      ? `<i style="--i:${n++}"><title>${attr(who[j])}</title></i>`
+      : `<i style="--i:${n++}"></i>`)).join('');
+    /* The count carries its unit, clipped. A bare numeral at the end of a row
+       whose names are players is the squad-number shape this site refuses,
+       and the suite caught exactly that on the split chart beside this one.
+       Outside the <b>: the counter writes textContent and would wipe a child. */
+    const u = unit ? `<span class="sr-only"> ${esc(unit)}</span>` : '';
     return `<div class="nw-ty" style="--i:${gi}"><span class="nw-ty__k">${esc(g.k)}</span>`
       + `<span class="nw-ty__p nw-ty__p--${g.c}">${pips}</span>`
-      + `<b data-count="${attr(String(g.n))}">${esc(String(g.n))}</b></div>`;
+      + `<b data-count="${attr(String(g.n))}">${esc(String(g.n))}</b>${u}`
+      + (who.length ? `<span class="nw-ty__n">${esc(who.join(', '))}</span>` : '')
+      + `</div>`;
   }).join('');
   return `<figure class="nw-ch nw-ch--tally rv">`
     + `<figcaption class="nw-ch__h">${esc(heading)}</figcaption>`
@@ -669,9 +695,99 @@ const CHARTS = {
 
   'september-october': (d, cut) => columns(
     played(d, '2026-09-01', '2026-10-31', cut).map(rowOf), {
-      heading: 'The first six of League Eight',
+      heading: 'Six played, five won',
       note: 'Four league matches in September and two cup ties in October. '
         + 'The club did not play a league fixture in October at all.',
+    },
+  ),
+
+  /* WHO MADE THEM, NOT ONLY WHO SCORED THEM. Part five's whole subject is a
+     squad arriving in a new division, and a scorer list alone says one man
+     did it. Dean Knight laid on six across the six matches and scored none
+     of them, which no other chart on the piece can show: a split is the one
+     shape where a man with nothing down one side still has a row. */
+  'sept-oct-returns': (d, cut) => {
+    const ms = played(d, '2026-09-01', '2026-10-31', cut);
+    const g = {}; const a = {};
+    ms.forEach((m) => ((m.detail || {}).goals || []).forEach((x) => {
+      if (!x.og && x.num != null) g[x.num] = (g[x.num] || 0) + 1;
+      if (x.assist && x.assist.num != null) a[x.assist.num] = (a[x.assist.num] || 0) + 1;
+    }));
+    const name = {}; (d.players || []).forEach((pl) => { name[pl.num] = pl.name; });
+    const rows = [...new Set([...Object.keys(g), ...Object.keys(a)])]
+      .map((n) => ({ k: name[n] || `No. ${n}`, l: g[n] || 0, r: a[n] || 0 }))
+      .filter((r) => r.l + r.r >= 2)
+      .sort((x, y) => (y.l + y.r) - (x.l + x.r) || y.l - x.l);
+    return split(rows, {
+      heading: 'Goals and assists, September and October',
+      left: 'Goals',
+      right: 'Assists',
+      note: 'Everyone with two or more between the two columns. One goal in '
+        + 'the 7-1 against Barnes Stormers is on nobody\u2019s record, so it '
+        + 'is in the scoreline and in neither column here.',
+    });
+  },
+
+  /* NINE MEN PLAYING THEIR FIRST COMPETITIVE MATCH IN FOUR WEEKS. Counted
+     per person off each player's own match list rather than off the shirt
+     numbers on a team sheet, because a number gets handed on and counting
+     slots credits a debut to the wrong man. A tally rather than a bar: nine
+     is small enough to draw one at a time, and the reader can see that the
+     opening day carried as many as the other three put together. */
+  'sept-debuts': (d, cut) => {
+    const iso = {}; const opp = {};
+    (d.matches || []).forEach((m) => { iso[m.id] = m.iso; opp[m.id] = m.opponent; });
+    const first = {};
+    (d.players || []).forEach((pl) => {
+      const ms = (pl.matches || []).filter((x) => iso[x.id])
+        .sort((x, y) => (iso[x.id] < iso[y.id] ? -1 : 1));
+      if (ms.length) first[pl.num] = ms[0].id;
+    });
+    const want = played(d, '2026-09-01', '2026-09-30', cut)
+      .filter((m) => !/friendly/i.test(String(m.competition || '')));
+    /* SURNAME ORDER, off the record's own `last`, never by splitting the
+       name on a space. Sorted on the full string it sorts by FIRST name,
+       which still looks sorted and is the fault the squad screen already
+       had: Ade, Leon, Liam, Robert reads as an order and is not the one
+       this site uses anywhere else. */
+    const who4 = {}; (d.players || []).forEach((pl) => {
+      who4[pl.num] = { name: pl.name, key: `${pl.last || pl.name} ${pl.first || ''}` };
+    });
+    const groups = want.map((m) => {
+      const who = Object.keys(first).filter((num) => first[num] === m.id)
+        .map((num) => who4[num]).filter(Boolean)
+        .sort((x, y) => x.key.localeCompare(y.key))
+        .map((x) => x.name);
+      return {
+        /* The date alone as the label. Shortening a club name here would mean
+           deciding that "Junction Elite FC Sunday 3rd Team" is "Junction
+           Elite", which is a judgement about somebody else's name; the pips
+           chart above carries the crests and the opponents in full. */
+        k: fmtDate(m.iso).replace(/ \d{4}$/, ''),
+        n: who.length,
+        names: who,
+        c: 'f',
+      };
+    }).filter((x) => x.n);
+    if (!groups.length) return '';
+    return tally(groups, {
+      heading: 'First competitive appearances, September',
+      unit: 'debuts',
+      note: 'A squad two divisions higher than the one it won, with nine men '
+        + 'in it who had never played a competitive match for the club.',
+    });
+  },
+
+  /* THE SIX WITH THEIR CRESTS ON. The column chart beside it carries the
+     goals; this carries who they were against and the shape of the run,
+     which is the half a reader asks for first. */
+  'sept-oct-run': (d, cut, badge) => pips(
+    played(d, '2026-09-01', '2026-10-31', cut)
+      .map(pipOf)
+      .map((r) => ({ ...r, badge: badge(r.club) })), {
+      heading: 'September and October, match by match',
+      note: 'Four League Eight matches and two cup ties. The draw is the '
+        + 'goalless tie at Juizo, lost on penalties.',
     },
   ),
 

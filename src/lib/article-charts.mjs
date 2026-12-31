@@ -231,15 +231,21 @@ function split(rows, { heading, note, left, right }) {
      clipped word per figure fixes both at once.
      OUTSIDE the <b>, never inside it: the counter writes textContent as it
      ticks, so a child of that element is wiped on the first frame. */
-  const unit = (v, word) => {
+  const unit = (v, word, tail) => {
     const w = String(word || '').toLowerCase();
-    return `<span class="sr-only"> ${esc(v === 1 ? w.replace(/s$/, '') : w)}</span>`;
+    return `<span class="sr-only"> ${esc(v === 1 ? w.replace(/s$/, '') : w)}${tail || ''}</span>`;
   };
+  /* THE RIGHT-HAND FIGURE NEEDS A WORD IN FRONT OF IT, NOT ONLY BEHIND IT.
+     The first version put the unit after both numbers, which breaks the
+     left pairing ("1 goals Andrew Allen") and leaves the right one exactly
+     as it was: "Andrew Allen 2", the man who wears 2. A unit after a
+     numeral cannot separate that numeral from the name BEFORE it. "with"
+     is what the row is saying anyway, so the line reads as a sentence. */
   const cells = rows.map((r, i) => `<div class="nw-sp" style="--i:${i}">`
     + `<span class="nw-sp__l">${side(r.l)}`
-    + `<b data-count="${attr(String(r.l))}">${esc(String(r.l))}</b>${unit(r.l, left)}</span>`
+    + `<b data-count="${attr(String(r.l))}">${esc(String(r.l))}</b>${unit(r.l, left, ',')}</span>`
     + `<span class="nw-sp__k">${esc(r.k)}</span>`
-    + `<span class="nw-sp__r">${side(r.r)}`
+    + `<span class="nw-sp__r"><span class="sr-only">with </span>${side(r.r)}`
     + `<b data-count="${attr(String(r.r))}">${esc(String(r.r))}</b>${unit(r.r, right)}</span></div>`).join('');
   return `<figure class="nw-ch nw-ch--split rv">`
     + `<figcaption class="nw-ch__h">${esc(heading)}</figcaption>`
@@ -690,6 +696,44 @@ const CHARTS = {
         ? `Every match since ${fmtDate(beaten.iso)}, when ${beaten.opponent} `
           + `won ${beaten.scoreline}. A filled pip is a win, an outlined one a draw.`
         : 'A filled pip is a win, an outlined one a draw.',
+    });
+  },
+
+  /* THE RUN THAT CLOSED THE YEAR, with the crests on. The column chart
+     beside it carries the goals; this carries who they were against, and
+     the awarded match draws as the one cell with no scoreline. */
+  'nov-dec-run': (d, cut, badge) => pips(
+    played(d, '2026-11-01', '2026-12-31', cut)
+      .sort((x, y) => (x.iso < y.iso ? -1 : 1))
+      .map(pipOf)
+      .map((r) => ({ ...r, badge: badge(r.club) })), {
+      heading: 'November and December, match by match',
+      note: 'Seven played and seven won. The cell with no score is the match '
+        + 'at The Reeves that Brockwell Violets could not field a team for.',
+    },
+  ),
+
+  /* Who scored and who made them over the closing run. Same shape as the
+     September piece's, for the same reason: a scorer list alone says the
+     forwards did it on their own. */
+  'nov-dec-returns': (d, cut) => {
+    const ms = played(d, '2026-11-01', '2026-12-31', cut);
+    const g = {}; const a2 = {};
+    ms.forEach((m) => ((m.detail || {}).goals || []).forEach((x) => {
+      if (!x.og && x.num != null) g[x.num] = (g[x.num] || 0) + 1;
+      if (x.assist && x.assist.num != null) a2[x.assist.num] = (a2[x.assist.num] || 0) + 1;
+    }));
+    const name = {}; (d.players || []).forEach((pl) => { name[pl.num] = pl.name; });
+    const rows = [...new Set([...Object.keys(g), ...Object.keys(a2)])]
+      .map((n) => ({ k: name[n] || `No. ${n}`, l: g[n] || 0, r: a2[n] || 0 }))
+      .filter((r) => r.l + r.r >= 3)
+      .sort((x, y) => (y.l + y.r) - (x.l + x.r) || y.l - x.l);
+    return split(rows, {
+      heading: 'Goals and assists, November and December',
+      left: 'Goals',
+      right: 'Assists',
+      note: 'Everyone with three or more between the two columns, across the '
+        + 'thirty goals of the closing run.',
     });
   },
 

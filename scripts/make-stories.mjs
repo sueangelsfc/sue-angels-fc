@@ -668,7 +668,7 @@ const tinsel = (w = 1080, h = 210) => {
 const FESTIVE = {
   '12-24': 'lights', '12-25': 'santa', '12-26': 'santa', '12-27': 'lights',
   '12-28': 'lights', '12-29': 'diary', '12-30': 'party', '12-31': 'party',
-  '01-01': 'lights',
+  '01-01': 'party',
 };
 
 /* A STRING OF LIGHTS, NOT A SECOND TINSEL. The tinsel is a dense fringe

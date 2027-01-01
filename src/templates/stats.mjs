@@ -470,14 +470,14 @@ export function stats(d) {
           results come in.</p>`;
     }
     return `<p class="st-lede">${esc(goals)} goal${goals === 1 ? '' : 's'}${v.key === 'all'
-      ? ' across every season the club has played' : ` in ${esc(v.label)}`}, shared between
+      ? ' across every season we have played' : ` in ${esc(v.label)}`}, shared between
           ${esc(scorers.length)} player${scorers.length === 1 ? '' : 's'}.${share.length > 5
       ? ` The top five scored ${esc(topFive)} of them, ${esc(Math.round((topFive / goals) * 100))}% of the return.`
       : ''}</p>
         ${/* .rv is not decoration here: the rule that gives every segment its
              width is gated on this bar carrying is-in, so without it the bar
              draws completely empty. */''}
-        <ol class="st-share__bar rv" aria-label="Share of the club's goals by player">
+        <ol class="st-share__bar rv" aria-label="Share of our goals by player">
           ${share.map((x, i) => `<li style="--w:${x.pct.toFixed(2)}%;--i:${i}"
             title="${attr(`${x.p.name}: ${x.r.goals} goals`)}">
             <span class="sr-only">${esc(x.p.name)}, ${esc(x.r.goals)} goals</span>

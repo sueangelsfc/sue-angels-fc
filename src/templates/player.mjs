@@ -233,7 +233,7 @@ const shareGauge = (x, gk) => {
     if (!team) return '';
     v = pctOf(x.goals + x.assists, team);
     label = 'Share of the goals';
-    sub = `Scored or made ${x.goals + x.assists} of the ${team} the club scored with him playing`;
+    sub = `Scored or made ${x.goals + x.assists} of the ${team} we scored with him playing`;
   }
   /* A dial: 240 degrees of arc with a tick ring inside it and a needle that
      sweeps to the value. A round cap on a short arc drew a blob wider than the
@@ -405,10 +405,10 @@ const profileWheel = (me, won, team, gk, where, face) => {
     ? `<img src="${attr(face)}" alt="" width="96" height="96" loading="lazy" decoding="async" />`
     : `<img class="is-star" src="${STAR}" alt="" width="76" height="94" loading="lazy" decoding="async" />`;
   return `<figure class="pf-chart pf-chart--wheel">
-              <figcaption class="pf-chart__k">Share of the club’s record<span class="pf-chart__key">Out of the club’s own totals ${esc(where)}</span></figcaption>
+              <figcaption class="pf-chart__k">Share of our record<span class="pf-chart__key">Out of our own totals ${esc(where)}</span></figcaption>
               <div class="pf-wheel">
                 <div class="pf-wheel__art">
-                  <svg viewBox="0 0 320 320" role="img" aria-label="${attr(`Share of the club’s record ${where}: ${rows.map((r) => `${r.k} ${r.v} of ${r.of}, ${r.pct}%`).join('; ')}`)}">
+                  <svg viewBox="0 0 320 320" role="img" aria-label="${attr(`Share of our record ${where}: ${rows.map((r) => `${r.k} ${r.v} of ${r.of}, ${r.pct}%`).join('; ')}`)}">
                     <path class="pf-wheel__bg" d="${bg}"/>
                     <g class="pf-wheel__rings">${[0.25, 0.5, 0.75, 1].map((f) => `<circle cx="${C}" cy="${C}" r="${(R0 + (R1 - R0) * f).toFixed(1)}"/>`).join('')}</g>
                     ${wedges}${labels}
@@ -417,7 +417,7 @@ const profileWheel = (me, won, team, gk, where, face) => {
                 </div>
                 <ol class="pf-wheel__list">${rows.map((r, i) => `<li style="--i:${i}"><span>${esc(r.k)}</span><b data-count="${r.pct}%">${r.pct}%</b><i>${esc(r.v)} of ${esc(r.of)} ${esc(r.noun)}</i></li>`).join('')}</ol>
               </div>
-              <p class="pf-chart__sub">Each wedge is his part of the club’s own total ${esc(where)}: his starts out of the matches played, his goals out of the goals the club scored, his assists out of every assist, his wins out of the club’s wins and the clean sheets he is credited with out of the club’s clean sheets.</p>
+              <p class="pf-chart__sub">Each wedge is his part of our own total ${esc(where)}: his starts out of the matches played, his goals out of the goals we scored, his assists out of every assist, his wins out of our wins and the clean sheets he is credited with out of ours.</p>
             </figure>`;
 };
 
@@ -1244,7 +1244,7 @@ export function playerPage(p, d) {
         ${rail(RAIL.next(), 'Against the squad', `All seasons · ${pool.length} who started a match`)}
         <h2 class="h2 rv" id="pf-vs-h">How that <span class="volt">compares.</span></h2>
         <p class="pf-lede rv">${esc(p.first)} against the ${esc(pool.length)}
-          ${gk ? 'goalkeepers' : 'outfield players'} who have started a match for the club,
+          ${gk ? 'goalkeepers' : 'outfield players'} who have started a match for us,
           across every season and every competition.</p>
 
         <ul class="pf-vs rv">
@@ -1265,7 +1265,7 @@ export function playerPage(p, d) {
         ${rail(RAIL.next(), 'Against the squad', `${pool.length} who started a match`)}
         <h2 class="h2 rv" id="pf-vs-h">Not yet in the <span class="volt">comparison.</span></h2>
         <p class="pf-lede rv">This page sets a player against the ${esc(pool.length)}
-          ${gk ? 'goalkeepers' : 'outfield players'} who have started a match for the club, across every season.
+          ${gk ? 'goalkeepers' : 'outfield players'} who have started a match for us, across every season.
           ${esc(p.first)} is not one of them yet, so there is no place in that order to
           give him. Everything above is the record as it stands.</p>
       </div>
@@ -1604,7 +1604,7 @@ export function playerPage(p, d) {
           <figure class="pf-strike__fig">
             ${strikeSeg}${strikeFig}${strikeViews.filter((v) => !v.any).map((v) => `
             <p class="pf-strike__none" data-season-scope="${attr(v.key)}">Nothing marked on the pitch for this season.</p>`).join('')}
-            <figcaption>Attacking upward. ${w('Filled is a goal, hollow is where he played an assist from.', 'Each mark is a goal.', 'Each hollow mark is where he played an assist from.')} A dashed mark sits anywhere in the area the club recorded rather than on a spot: mark it on the pitch in the control panel and it moves to where it happened. Hover a mark for the club it was against.</figcaption>
+            <figcaption>Attacking upward. ${w('Filled is a goal, hollow is where he played an assist from.', 'Each mark is a goal.', 'Each hollow mark is where he played an assist from.')} A dashed mark sits anywhere in the area we recorded rather than on a spot: mark it on the pitch in the control panel and it moves to where it happened. Hover a mark for the club it was against.</figcaption>
           </figure>
           <div class="pf-strike__body">
             ${strikeViews.map((v) => {
@@ -1687,7 +1687,7 @@ export function playerPage(p, d) {
             ${saveViews.map((v) => (v.saves.length ? savePitch(v) : `<p class="pf-saves__none" data-season-scope="${attr(v.key)}">Nothing marked on the pitch for this season.</p>`)).join('\n            ')}
             <figcaption>His own goal at the top, so the box at the top of the pitch is the one
               ${esc(p.first)} was defending. Only saves somebody has marked in the control panel appear
-              here, and the count beside each season is the club's own.</figcaption>
+              here, and the count beside each season is our own.</figcaption>
           </figure>
           <div class="pf-saves__body">
             ${saveViews.map((v) => `<div data-season-scope="${attr(v.key)}">

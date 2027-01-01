@@ -13172,7 +13172,7 @@ console.log(`\n${'='.repeat(66)}`);
        pages carry no area mark any more, so the shipped file has nothing to
        be quiet or loud about and reading it would fail for having nothing. */
     const quietAbout = zoned.filter(({ html }) =>
-      !/A dashed mark sits anywhere in the area the club recorded/.test(html)
+      !/A dashed mark sits anywhere in the area we recorded/.test(html)
       || !/area only<\/i>/.test(html));
     check('the page says an area mark is an area and not a spot',
       quietAbout.length === 0, quietAbout.map((x) => x.q.name).slice(0, 4).join(', '));

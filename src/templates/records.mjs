@@ -395,7 +395,7 @@ const stepOf = (key, r) => {
         ${rail(1, 'Honours', view.key === 'all'
     ? `${trophies.length} won`
     : `${trophies.length} in ${view.label}`)}
-        <h2 class="h2 rv" id="rc-hon-h">What the club has <span class="volt">won.</span></h2>
+        <h2 class="h2 rv" id="rc-hon-h">What we have <span class="volt">won.</span></h2>
         <ul class="rc-trophies rv">
           ${trophies.map((t) => `<li class="rc-trophy">
             <img class="rc-trophy__star" src="${STAR}" alt="Sue’s Angels FC star" width="44" height="54" loading="lazy" decoding="async" />

@@ -1297,7 +1297,7 @@ export function newsArticle(a, d) {
   const moreBand = more.length ? `<section class="sec nw-more" aria-labelledby="na-m-h">
       <div class="wrap">
         ${rail(2, 'Keep reading', `${more.length} more`)}
-        <h2 class="h2 rv" id="na-m-h">More from the <span class="volt">club.</span></h2>
+        <h2 class="h2 rv" id="na-m-h">More from <span class="volt">us.</span></h2>
         <ul class="nw-grid rv">
           ${more.map((m) => `<li class="nw-card">
             <a class="nw-card__link" href="/news/${attr(articleSlug(m))}.html">

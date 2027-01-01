@@ -120,7 +120,7 @@ const BTS_CLIPS = (() => {
 })();
 
 export const NAV = [
-  { label: 'The Club', children: [
+  { label: 'Our Club', children: [
     { label: 'Our Story', href: '/about.html' },
     { label: 'Our Cause', href: '/sepsis.html' },
     { label: 'Champions', href: '/champions.html' },
@@ -248,7 +248,7 @@ export function footer() {
     `<a class="icon-btn icon-btn--sm" href="${attr(s.href)}" rel="me noopener" target="_blank" aria-label="${attr(s.label)}">${icon(s.icon)}</a>`).join('');
 
   const cols = [
-    { h: 'The Club', links: [
+    { h: 'Our Club', links: [
       ['Our Story', '/about.html'], ['Our Cause', '/sepsis.html'],
       ['Champions', '/champions.html'], ['Awards', '/awards.html'], ['Sponsors', '/sponsors.html'],
     ] },

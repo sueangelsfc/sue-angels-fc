@@ -38,7 +38,7 @@
     <style>
       @keyframes saBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.055)}}
       #sa-boot{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
-        background:#090B0D;opacity:1;transition:opacity .9s ease;will-change:opacity}
+        background:#090B0D;opacity:1;transition:opacity .3s ease;will-change:opacity}
       #sa-boot .sa-crest{position:relative;width:116px;height:144px}
       #sa-boot .sa-crest.is-beating{animation:saBeat .75s ease-in-out infinite}
       #sa-boot .sa-shard{position:absolute;top:0;left:0;width:116px;height:144px;will-change:transform,opacity}
@@ -55,6 +55,15 @@
          retired lime badge the original loader pointed at and which assembled
          the old brand in front of the new site. The star is the League Ten
          title and it is the first thing a visitor should see. */
+      /* HOW LONG THE WHOLE ARRIVAL TAKES, AND IT IS ONE NUMBER AGAIN.
+         The shards used to fly for 1.2 to 1.9 seconds after a delay of up to
+         0.9, so the badge alone could take 2.8 seconds to land whatever TOTAL
+         said. That made the old comment below false for any TOTAL under about
+         three: cut it and the splash would have lifted off a crest still
+         assembling itself, which reads as a bug rather than as a short
+         animation. The spans are fractions of TOTAL now, so the badge always
+         lands at about nine tenths of it. */
+      var TOTAL=0.7;
       var SRC='/assets/badge/sue-angels-badge-star.webp', COLS=5, ROWS=8, maxEnd=0;
       for(var r=0;r<ROWS;r++){ for(var c=0;c<COLS;c++){
         var img=document.createElement('img'); img.className='sa-shard'; img.src=SRC; img.alt='';
@@ -63,15 +72,15 @@
         else{
           var a=Math.random()*6.2832, d=50+Math.random()*52;
           var dx=Math.cos(a)*d, dy=Math.sin(a)*d, rot=(Math.random()*2-1)*40, sc=0.5+Math.random()*0.3;
-          var dur=1.2+Math.random()*0.7, del=Math.random()*0.9; if(del+dur>maxEnd) maxEnd=del+dur;
+          var dur=TOTAL*0.42+Math.random()*TOTAL*0.22, del=Math.random()*TOTAL*0.26; if(del+dur>maxEnd) maxEnd=del+dur;
           img.style.opacity='0';
           img.style.transform='translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px) rotate('+rot.toFixed(1)+'deg) scale('+sc.toFixed(2)+')';
           img.style.transition='transform '+dur.toFixed(2)+'s cubic-bezier(.16,.72,.16,1) '+del.toFixed(2)+'s, opacity '+(dur*0.55).toFixed(2)+'s ease '+del.toFixed(2)+'s';
         }
         crest.appendChild(img);
       }}
-      /* THREE SECONDS, END TO END. The badge assembles, then beats for
-         whatever is left of the three, and the site appears.
+      /* SEVEN TENTHS OF A SECOND, END TO END. The badge assembles and the
+         site appears.
 
          It used to hold for nine and a half. That was arrived at honestly
          (4.5 breaths at 1.7 seconds each, derived from the animation rather
@@ -79,27 +88,41 @@
          website deciding it is more interesting than the thing somebody came
          for, and everybody after the first visit is simply waiting.
 
+         Then it held three, which was honest about not wanting to bore
+         anybody and still put three and a half seconds between a reader and
+         the thing they came for. The page itself arrives in about two tenths,
+         so the splash WAS the load time: four fifths of the wait on the
+         club's own front page was this. Measured on the live site on 1
+         January 2027, before and after.
+
          BEAT is 0.75s, which is eighty a minute and reads as a pulse rather
-         than a slow breath, so the shorter hold still gets two or three of
-         them. TOTAL is the number to change; everything else follows it. */
-      var TOTAL=3, BEAT=0.75, beatStart=Math.min(Math.max(maxEnd-0.5,0), TOTAL-BEAT*2);
-      var BEATS=Math.max(2,(TOTAL-beatStart)/BEAT);
+         than a slow breath. At this length there is no room for two of them,
+         so there is no beat. TOTAL is still the one number to change, and
+         now that is true of the assembly as well. */
+      var BEAT=0.75, room=TOTAL-maxEnd;
+      /* A PULSE NEEDS TWO BEATS OR IT IS A TWITCH. At three seconds there was
+         always room; at eight tenths there is none, and the old arithmetic
+         went negative rather than saying so - beatStart fell to -0.7, which
+         fires the beat immediately and then holds for a second of nothing.
+         No room, no beat: the badge lands and the site is there. */
+      var BEATS=room>=BEAT*2?Math.round(room/BEAT):0;
+      var beatStart=BEATS?maxEnd:0;
       if(!reduce){
         requestAnimationFrame(function(){ requestAnimationFrame(function(){
           var sh=crest.querySelectorAll('.sa-shard');
           for(var i=0;i<sh.length;i++){ sh[i].style.opacity='1'; sh[i].style.transform='none'; }
         });});
-        setTimeout(function(){ crest.classList.add('is-beating'); }, Math.round(beatStart*1000));
+        if(BEATS) setTimeout(function(){ crest.classList.add('is-beating'); }, Math.round(beatStart*1000));
       }
       /* Reduced motion gets neither the assembly nor the wait for it. */
-      var MIN=reduce?280:Math.round((beatStart+BEAT*BEATS)*1000);
+      var MIN=reduce?280:Math.round((BEATS?beatStart+BEAT*BEATS:maxEnd)*1000);
       /* And a ceiling on waiting for the page itself. Three seconds of badge
          plus two and a half of hoping is five and a half seconds of nothing. */
       var MAX=MIN+1200, start=Date.now(), done=false;
       function hide(){
         if(done) return; done=true;
         boot.classList.add('sa-boot--hide');
-        setTimeout(function(){ if(boot&&boot.parentNode) boot.parentNode.removeChild(boot); }, 1000);
+        setTimeout(function(){ if(boot&&boot.parentNode) boot.parentNode.removeChild(boot); }, 330);
       }
       function ready(){ return !!document.querySelector('.hx__frame, .hx'); }
       function tick(){
@@ -133,7 +156,7 @@
     <a class="mnav__home" href="/">Home</a>
     <div class="mnav__grid">
       <div class="mnav__grp">
-        <h2>The Club</h2>
+        <h2>Our Club</h2>
         <a href="/about.html">Our Story</a>
         <a href="/sepsis.html">Our Cause</a>
         <a href="/champions.html">Champions</a>
@@ -189,7 +212,7 @@
           <nav class="hx__mainnav" aria-label="Main">
             <a class="hx__navtop" href="/" aria-current="page">Home</a>
             <div class="hx__navgrp">
-              <button class="hx__navtop hx__navtrig" type="button" aria-expanded="false">The Club <svg class="hx__chev" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+              <button class="hx__navtop hx__navtrig" type="button" aria-expanded="false">Our Club <svg class="hx__chev" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
               <div class="hx__dd">
                 <a href="/about.html">Our Story</a>
                 <a href="/sepsis.html">Our Cause</a>
@@ -787,7 +810,7 @@
 
         <nav class="ft2__menu" aria-label="Footer sitemap">
           <div class="ft2__col">
-            <h3>The Club</h3>
+            <h3>Our Club</h3>
             <a href="/about.html">Our Story</a>
             <a href="/sepsis.html">Our Cause</a>
             <a href="/champions.html">Champions</a>

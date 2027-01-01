@@ -209,7 +209,7 @@ export function games(d) {
                 ${o.map((x) => `<li data-gm-o>${esc(x)}</li>`).join('\n                ')}
               </ul>
               <details class="gm-q__d"><summary>Show the answer</summary>
-                <p class="gm-q__a"><b>${esc(m.a)}.</b> The club's score first.</p>
+                <p class="gm-q__a"><b>${esc(m.a)}.</b> Our score first.</p>
                 <a class="gm-q__p" href="${attr(m.href)}">See the match</a>
               </details>
             </li>`;
@@ -217,7 +217,7 @@ export function games(d) {
 
   const score = sec(3, 'score', 'Guess the score', 'guess-the-score',
     `A match, and four scorelines. The three wrong ones are other real afternoons from the archive,
-     so you are choosing between four things that actually happened. The club's score first.`,
+     so you are choosing between four things that actually happened. Our score first.`,
     `${shell('score', `<div class="gm-match" data-gm-match>
             <div class="gm-match__b" data-gm-badge></div>
             <p class="gm-match__m" data-gm-meta></p>

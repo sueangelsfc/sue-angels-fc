@@ -707,18 +707,24 @@ What it can now prove, none of which was checkable before:
 - **A cover is drawn when the record is saved.** This was the last step in publishing that only a person could take: the build draws a card for every match and article, but the DEPLOY cannot, because Vercel has no browser. So `npm run covers` ran on a laptop or not at all, and a result recorded in the panel shared the generic club image until somebody remembered. **A step somebody has to remember is another way of saying it does not happen.** The two drawers moved out of the Cover pictures screen to module scope, publish themselves on `window.CPCOVERS`, and the match editor and the news editor call `ensure()` after a save. A record that already carries a cover is left alone - a real photograph beats a drawn card - and a failure to draw one never turns a saved match into an error, because the result is worth more than the picture. Driven end to end in the suite rather than asserted: the chunk must be fetched, the canvas drawn on, the card must carry the scoreline, and the cover must come back onto the record.
 - **The dashboard still says when something is sharing the generic card**, for the records that predate this. 106 of the 108 pages ship a card of their own; the two that do not are the noindex panel and the news index, which is not an article.
 - **Covers are drawn, not found.** Two badges, the score and the date for a match; the crest and the headline for an article. Canvas, in the browser, saved to the record and used as the share image. A real photograph always wins.
-- The boot screen holds for **seven tenths of a second, end to end**, and
-  `TOTAL` in `home.mjs` is the one number to change. **It did not used to be**,
-  which is the trap: the shards flew for 1.2 to 1.9 seconds after a delay of up
-  to 0.9, so the badge took up to 2.8 seconds to land whatever TOTAL said, and
-  cutting TOTAL alone would have lifted the splash off a crest still assembling
-  itself. The spans are fractions of TOTAL now. The beat is dropped where there
-  is no room for two of them, because the old arithmetic went NEGATIVE rather
-  than saying so. The fade went 0.9s to 0.3s for the same reason: it was tuned
-  against a three-second hold and was longer than the hold that replaced it.
-  **Measured, same machine and same server, over eight loads each: 4,049ms to
-  1,012ms, which is 4.0x.** The page itself answers in about 200ms, so the
-  splash WAS the load time on the club's own front page.
+- The boot screen is **three breaths long**, and the three is the input:
+  `TOTAL = BEAT*BEATS + 0.95`, so asking for a different number of breaths
+  moves everything and nothing is typed twice. The shard spans are sized
+  against the room BEFORE the breathing (`LAND`), not against TOTAL, so the
+  badge is always assembled before it starts to breathe.
+  **THE CSS OWNS HOW LONG A BREATH IS, AND THE JS HAS TO AGREE WITH IT.** The
+  beat is a CSS animation and its duration was a hard-coded `.75s`, while the
+  JS count was briefly made a fraction of TOTAL. At a 1.2s TOTAL that asked
+  for "two beats" of 0.3s against an animation of 0.75s, so the badge showed
+  **less than one actual breath** while the arithmetic reported two. Neither
+  half was wrong on its own, which is why nothing caught it. The animation
+  reads `var(--beat)` now and the script sets it from the same constant it
+  counts with.
+  **It went 3s -> 0.7s -> 1.2s -> three breaths, at the club's request each
+  time.** 0.7s was 4.0x and the badge had to snap together with no breath at
+  all; the club wanted the arrival back. Measured, same machine and server:
+  4,049ms originally, 3,538ms now. The speed work that stands is the rest of
+  the site, which the splash never touched: it runs on the home page alone.
 - **The home page banner is pickable** and produces the same three widths the build does (640/960/1344), so the srcset and the preload hint stay true. Removing it restores the original.
 - **The home page's running order is the club's**, in Control panel → Home page. **Seventy-five bands across seven areas**, each movable, each able to be turned off, written to `home:layout`. It was one line of `home.mjs`, which made it a decision from July that the club could not revisit: in August the promotion to League Eight was news while an empty League Eight table led the page. `src/lib/home-layout.mjs` is the single definition and it is total, never throwing whatever the record holds, because a deploy now runs the generator and a record that threw would fail the club's own publish.
   - **The seventy-five, by area:** *Happening now* (11) · *On the pitch* (10) · *The figures* (18) · *The people* (12) · *The club* (7) · *Getting involved* (8) · *The archive* (9). `HOME_BANDS` in `src/lib/home-layout.mjs` is the list; the panel is handed it by the build.

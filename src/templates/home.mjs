@@ -412,7 +412,7 @@ export function home(d) {
                 spellcheck="false" placeholder="Search" />
               <button class="sr-only" type="submit">Search</button>
             </form>
-            <a class="hx__join" href="/join.html">Join the club</a>
+            <a class="hx__join" href="/join.html">Join us</a>
             <button class="hx__burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav">
               <span></span><span></span><span></span>
             </button>
@@ -1114,7 +1114,7 @@ export function home(d) {
     ? 'Trials, volunteering, media and sponsorship. All open for the new season.'
     : esc(CTA_SHUT.sub)}</p>
             <div class="cta2__btns">
-              <a class="btn btn--volt" href="/join.html">Join the club ${ARROW}</a>
+              <a class="btn btn--volt" href="/join.html">Join us ${ARROW}</a>
               <a class="btn btn--ghost" href="/contact.html">Get in touch</a>
               <a class="btn btn--ghost" href="/sponsors.html">Partner with us</a>
             </div>
@@ -2529,7 +2529,7 @@ export function home(d) {
       #sa-boot{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
         background:#090B0D;opacity:1;transition:opacity .3s ease;will-change:opacity}
       #sa-boot .sa-crest{position:relative;width:116px;height:144px}
-      #sa-boot .sa-crest.is-beating{animation:saBeat .75s ease-in-out infinite}
+      #sa-boot .sa-crest.is-beating{animation:saBeat var(--beat,.75s) ease-in-out infinite}
       #sa-boot .sa-shard{position:absolute;top:0;left:0;width:116px;height:144px;will-change:transform,opacity}
       #sa-boot.sa-boot--hide{opacity:0;pointer-events:none}
       @media (prefers-reduced-motion: reduce){#sa-boot{transition:none}}
@@ -2552,7 +2552,7 @@ export function home(d) {
          assembling itself, which reads as a bug rather than as a short
          animation. The spans are fractions of TOTAL now, so the badge always
          lands at about nine tenths of it. */
-      var TOTAL=0.7;
+      var BEAT=0.75, BEATS=3, TOTAL=BEAT*BEATS+0.95;
       var SRC='/assets/badge/sue-angels-badge-star.webp', COLS=5, ROWS=8, maxEnd=0;
       for(var r=0;r<ROWS;r++){ for(var c=0;c<COLS;c++){
         var img=document.createElement('img'); img.className='sa-shard'; img.src=SRC; img.alt='';
@@ -2561,15 +2561,16 @@ export function home(d) {
         else{
           var a=Math.random()*6.2832, d=50+Math.random()*52;
           var dx=Math.cos(a)*d, dy=Math.sin(a)*d, rot=(Math.random()*2-1)*40, sc=0.5+Math.random()*0.3;
-          var dur=TOTAL*0.42+Math.random()*TOTAL*0.22, del=Math.random()*TOTAL*0.26; if(del+dur>maxEnd) maxEnd=del+dur;
+          var LAND=TOTAL-BEAT*BEATS, dur=LAND*0.62+Math.random()*LAND*0.33, del=Math.random()*LAND*0.05; if(del+dur>maxEnd) maxEnd=del+dur;
           img.style.opacity='0';
           img.style.transform='translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px) rotate('+rot.toFixed(1)+'deg) scale('+sc.toFixed(2)+')';
           img.style.transition='transform '+dur.toFixed(2)+'s cubic-bezier(.16,.72,.16,1) '+del.toFixed(2)+'s, opacity '+(dur*0.55).toFixed(2)+'s ease '+del.toFixed(2)+'s';
         }
         crest.appendChild(img);
       }}
-      /* SEVEN TENTHS OF A SECOND, END TO END. The badge assembles and the
-         site appears.
+      /* THE BADGE ASSEMBLES, BREATHES THREE TIMES, AND THE SITE APPEARS.
+         TOTAL is not typed: it is three breaths plus the time the shards need
+         to get there, so asking for a different number of breaths moves it.
 
          It used to hold for nine and a half. That was arrived at honestly
          (4.5 breaths at 1.7 seconds each, derived from the animation rather
@@ -2584,27 +2585,35 @@ export function home(d) {
          club's own front page was this. Measured on the live site on 1
          January 2027, before and after.
 
-         BEAT is 0.75s, which is eighty a minute and reads as a pulse rather
-         than a slow breath. At this length there is no room for two of them,
-         so there is no beat. TOTAL is still the one number to change, and
-         now that is true of the assembly as well. */
-      var BEAT=0.75, room=TOTAL-maxEnd;
-      /* A PULSE NEEDS TWO BEATS OR IT IS A TWITCH. At three seconds there was
-         always room; at eight tenths there is none, and the old arithmetic
-         went negative rather than saying so - beatStart fell to -0.7, which
-         fires the beat immediately and then holds for a second of nothing.
-         No room, no beat: the badge lands and the site is there. */
-      var BEATS=room>=BEAT*2?Math.round(room/BEAT):0;
-      var beatStart=BEATS?maxEnd:0;
+         IT WENT TO SEVEN TENTHS AND CAME BACK UP. At that length the badge
+         had to snap together and there was no room to beat at all, and the
+         club looked at it and wanted the arrival back. This is the shape of
+         the three-second one at a third of the length: the shards still come
+         in staggered and eased, and it still beats twice before it goes.
+
+         BEAT IS A RATIO, NOT A CONSTANT. It was a fixed 0.75s, which is a
+         quarter of the old TOTAL, and leaving it fixed here would have made
+         the pulse longer than the assembly in front of it. TOTAL is the one
+         number to change and everything, the assembly and the beat both,
+         follows it. */
+      var room=TOTAL-maxEnd;
+      /* THREE BREATHS, COUNTED, and the count is the input rather than
+         something derived from whatever room happens to be left. It was
+         derived, and that is how it came to show two beats of 0.3s against a
+         CSS animation of 0.75s: less than one actual breath, on a screen
+         reporting that it had beaten twice. */
+      var beatStart=maxEnd;
+      if(room<BEAT*BEATS) beatStart=Math.max(TOTAL-BEAT*BEATS,0);
       if(!reduce){
         requestAnimationFrame(function(){ requestAnimationFrame(function(){
           var sh=crest.querySelectorAll('.sa-shard');
           for(var i=0;i<sh.length;i++){ sh[i].style.opacity='1'; sh[i].style.transform='none'; }
         });});
-        if(BEATS) setTimeout(function(){ crest.classList.add('is-beating'); }, Math.round(beatStart*1000));
+        crest.style.setProperty('--beat', BEAT+'s');
+        setTimeout(function(){ crest.classList.add('is-beating'); }, Math.round(beatStart*1000));
       }
       /* Reduced motion gets neither the assembly nor the wait for it. */
-      var MIN=reduce?280:Math.round((BEATS?beatStart+BEAT*BEATS:maxEnd)*1000);
+      var MIN=reduce?280:Math.round((beatStart+BEAT*BEATS)*1000);
       /* And a ceiling on waiting for the page itself. Three seconds of badge
          plus two and a half of hoping is five and a half seconds of nothing. */
       var MAX=MIN+1200, start=Date.now(), done=false;
@@ -2857,7 +2866,7 @@ export function sitePreMain() {
         ${g.children.map((l) => `<a href="${attr(l.href)}">${esc(l.label)}</a>`).join('\n        ')}
       </div>`).join('\n      ')}
     </div>
-    <a class="mnav__join" href="/join.html">Join the club</a>
+    <a class="mnav__join" href="/join.html">Join us</a>
   </nav>
 </div>`;
 }
@@ -2896,7 +2905,7 @@ export function siteHeader(current) {
                 spellcheck="false" placeholder="Search" />
               <button class="sr-only" type="submit">Search</button>
             </form>
-            <a class="hx__join" href="/join.html">Join the club</a>
+            <a class="hx__join" href="/join.html">Join us</a>
             <button class="hx__burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav">
               <span></span><span></span><span></span>
             </button>

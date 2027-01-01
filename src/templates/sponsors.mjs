@@ -44,7 +44,7 @@ const rail = (n, label, ref) => `<div class="xrail" aria-hidden="true">
    selling visibility that never shows the product is asking to be taken on
    trust. */
 const PLACES = [
-  { n: '1', k: 'Front of shirt', v: 'Central chest. The most visible spot at the club, worn every weekend.' },
+  { n: '1', k: 'Front of shirt', v: 'Central chest. The most visible spot we have, worn every weekend.' },
   { n: '2', k: 'Sleeve', v: 'One available on each arm, sold separately.' },
   { n: '3', k: 'Back of shirt', v: 'Across the shoulders, above the number.' },
   { k: 'Warm-up and training', v: 'Worn before every match and at every session through the week.' },
@@ -143,7 +143,7 @@ export function sponsors(d) {
       <div class="wrap">
         ${rail(1, 'Proudly backed by', `${PARTNERS.length} partners`)}
         <h2 class="h2 rv" id="sp-p-h">Who backs the <span class="volt">badge.</span></h2>
-        <p class="sp-lede rv">Four partners carry the club: two on the shirt, one on the training
+        <p class="sp-lede rv">Four partners carry us: two on the shirt, one on the training
           ground, and the club that gives us a home. Open any one for the full story.</p>
 
         <ul class="sp-plist rv">
@@ -334,7 +334,7 @@ export function sponsors(d) {
             <p class="eyebrow cta2__eyebrow">Become a partner</p>
             <h2 class="h2" id="sp-cta-h">Put your brand behind the <span class="volt">badge.</span></h2>
             <p class="cta2__sub">Sponsorship, kit, matchday or community partnerships. Let us build
-              something that works for your business and the club.</p>
+              something that works for your business and for us.</p>
             <div class="cta2__btns">
               <a class="btn btn--volt" href="mailto:${attr(CLUB.email)}?subject=${attr(`Sponsorship enquiry - ${CLUB.name}`)}">Make an enquiry ${ARROW}</a>
               <a class="btn btn--ghost" href="${attr(SPONSOR_PACK)}" download>Download the pack</a>

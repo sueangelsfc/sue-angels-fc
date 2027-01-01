@@ -61,7 +61,7 @@ export function live(d) {
       <div class="wrap">
         <p class="eyebrow"><i class="eyebrow__dash" aria-hidden="true"></i> Watch</p>
         <h1 class="lv-hero__title" id="lv-h">Live<span class="volt">.</span></h1>
-        <p class="lv-hero__lede">Match streams and replays, straight from the club's YouTube
+        <p class="lv-hero__lede">Match streams and replays, straight from our YouTube
           channel. Everything is free to watch and there is nothing to sign up for.</p>
         <p class="lv-hero__btns">
           ${ytBtn('Open the channel', '/results.html', 'Every result')}
@@ -80,7 +80,7 @@ export function live(d) {
             <img class="lv-frame__crest" src="${STAR}" alt="Sue’s Angels FC star" width="120" height="148" loading="lazy" decoding="async" />
             <p class="lv-frame__k">Being set up</p>
             <p class="lv-frame__t">Live streaming is on the way.</p>
-            <p class="lv-frame__b">The club is setting up live streaming on YouTube. Subscribe to
+            <p class="lv-frame__b">We are setting up live streaming on YouTube. Subscribe to
               the channel and it will tell you the moment a match goes live. Once a stream is
               running it plays in this frame, and it stays here as the full replay afterwards.</p>
             <p class="lv-frame__btns">
@@ -121,7 +121,7 @@ export function live(d) {
           </li>`).join('\n          ')}
         </ul>` : `<div class="lv-empty rv">
           <p class="lv-empty__t">No replay is catalogued on the site yet.</p>
-          <p class="lv-empty__b">Anything the club has filmed is on the YouTube channel. As
+          <p class="lv-empty__b">Anything we have filmed is on the YouTube channel. As
             matches are catalogued against their result they will appear here, each one next to
             its own scoreline, and every result already has its own page in the meantime.</p>
           <p class="lv-empty__btns">
@@ -144,7 +144,7 @@ export function live(d) {
             <p class="cta2__sub">Subscribe for the streams, or come down to ${esc(CLUB.venue.shortName)}
               and watch it properly.</p>
             <div class="cta2__btns">
-              ${ytBtn('Subscribe', '/join.html', 'Join the club')}
+              ${ytBtn('Subscribe', '/join.html', 'Join us')}
               <a class="btn btn--ghost" href="/fixtures.html">Fixtures</a>
             </div>
           </div>

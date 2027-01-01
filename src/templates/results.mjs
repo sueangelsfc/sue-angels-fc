@@ -707,8 +707,8 @@ function matchesPage(d, mode) {
           round, and every club that could still arrive in a round is listed with the division it plays
           in. A club that has been knocked out is taken off the list, so these are the sides still in
           the way and not the sides that were. A final is played at a neutral ground, so neither club
-          is at home in one. A draw is not a fixture: dates are above, and the club has to get there.
-          A route stops at the round ${esc(CLUB.name)} went out in, because a cup the club is out of
+          is at home in one. A draw is not a fixture: dates are above, and we have to get there.
+          A route stops at the round ${esc(CLUB.name)} went out in, because a cup we are out of
           has no next round for it.</p>
         ${blocks}
         <p class="mt-cups__note rv">Divisions as they stood on ${esc(fmtDate(cupData.divisionsAsOf))}.
@@ -768,7 +768,7 @@ function matchesPage(d, mode) {
   const liveBand = ft ? `<section class="sec mt-live">
       <div class="wrap">
         <p class="mt-live__p">${esc(isFixtures
-    ? 'Cup ties and friendlies are the club’s own record. League dates and kick-offs are the league’s, and it can change them:'
+    ? 'Cup ties and friendlies are our own record. League dates and kick-offs are the league’s, and it can change them:'
     : 'League results across the division are the league’s own record:')}
           <a class="mt-live__a" href="${attr(isFixtures ? ft.fixtures : ft.results)}" rel="noopener noreferrer" target="_blank">${esc(
     isFixtures ? 'the division’s fixture list on FA Full-Time' : 'the division’s results on FA Full-Time')}<span class="sr-only">, opens in a new tab</span></a>.</p>

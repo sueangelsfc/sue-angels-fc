@@ -759,7 +759,7 @@
                 '</td><td>' + esc(s2.source || '-') + '</td></tr>';
             }).join('')) : empty('No subscribers yet')) +
           '</div>',
-        where: [['Join the club', '/join.html'], ['Club information', '/contact.html'],
+        where: [['Join us', '/join.html'], ['Club information', '/contact.html'],
           ['Sponsors', '/sponsors.html']],
         whereNote: 'these are the forms that feed it',
       });

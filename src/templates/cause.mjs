@@ -58,7 +58,7 @@ const HELP = [
     cta: 'Visit sepsistrust.org', href: CLUB.charity.url, external: true,
   },
   {
-    title: 'Stand with the club',
+    title: 'Stand with us',
     body: `Back ${CLUB.short} as a sponsor, a partner or a volunteer, and help us carry her message a little further each season.`,
     cta: 'Get involved', href: '/join.html', external: false,
   },
@@ -249,7 +249,7 @@ export function cause(d) {
         <ul class="cz-donate__grid rv">
           <li class="cz-give cz-give--club glassbox">
             <span class="cz-give__ico" aria-hidden="true">${heart}</span>
-            <h3>Support the club</h3>
+            <h3>Back us</h3>
             <p>Equipment, training, matchdays and media. Every pound goes back into ${esc(CLUB.short)}.</p>
             <a class="btn btn--volt" href="${attr(donateLink(d))}" rel="noopener" target="_blank">Donate securely ${ARROW}</a>
             <p class="cz-give__small">Card payment handled by Stripe. You choose the amount on Stripe's
@@ -280,7 +280,7 @@ export function cause(d) {
             <p class="cta2__sub">In memory of ${esc(CLUB.memorial.name)}. Every match, and every season,
               carries her name and her story a little further.</p>
             <div class="cta2__btns">
-              <a class="btn btn--volt" href="/sponsors.html">Partner with the club ${ARROW}</a>
+              <a class="btn btn--volt" href="/sponsors.html">Partner with us ${ARROW}</a>
               <a class="btn btn--ghost" href="/contact.html">Get in touch</a>
             </div>
           </div>

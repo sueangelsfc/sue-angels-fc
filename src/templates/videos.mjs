@@ -108,8 +108,8 @@ export function videos(d) {
           </li>`).join('\n          ')}
         </ul>` : `<div class="lv-empty rv">
           <p class="lv-empty__t">Nothing is catalogued on the site yet.</p>
-          <p class="lv-empty__b">No video is filed against a result in the club's records, so
-            there is nothing to list here that would not be invented. What the club has filmed is
+          <p class="lv-empty__b">No video is filed against a result in our records, so
+            there is nothing to list here that would not be invented. What we have filmed is
             on the YouTube channel. Save a video against a match in the control panel and it
             appears on this page and on that match's own report, with no further work.</p>
           <p class="lv-empty__btns">
@@ -155,7 +155,7 @@ export function videos(d) {
             <p class="cta2__sub">Subscribe and you will get the streams and the highlights as they
               go up.</p>
             <div class="cta2__btns">
-              ${ytBtn('Subscribe', '/join.html', 'Join the club')}
+              ${ytBtn('Subscribe', '/join.html', 'Join us')}
               <a class="btn btn--ghost" href="/fixtures.html">Fixtures</a>
             </div>
           </div>

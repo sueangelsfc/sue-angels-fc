@@ -45,11 +45,11 @@ const ROUTING = [
     ico: 'shield',
     what: 'You want to play, help out or shoot',
     body: 'Trials, volunteering and the media team all go through one form, and it reaches the same inbox as everything else.',
-    href: '/join.html', cta: 'Join the club',
+    href: '/join.html', cta: 'Join us',
   },
   {
     ico: 'star',
-    what: 'Your business wants to back the club',
+    what: 'Your business wants to back us',
     body: 'The packages, the partners already on board, and the sponsorship pack to download.',
     href: '/sponsors.html', cta: 'Sponsorship',
   },
@@ -57,7 +57,7 @@ const ROUTING = [
     ico: 'camera',
     what: 'You are press, or you want to use our photographs',
     body: 'Crest, squad photographs and matchday images. Email the club and say what you need them for. We will usually say yes.',
-    href: `mailto:${CLUB.email}?subject=${encodeURIComponent(`Media request - ${CLUB.name}`)}`, cta: 'Email the club',
+    href: `mailto:${CLUB.email}?subject=${encodeURIComponent(`Media request - ${CLUB.name}`)}`, cta: 'Email club',
   },
   {
     ico: 'calendar',
@@ -68,7 +68,7 @@ const ROUTING = [
   {
     ico: 'heart',
     what: 'You want to know about the cause',
-    body: `Why the club exists, what sepsis is, and how to support ${CLUB.charity.name}.`,
+    body: `Why we exist, what sepsis is, and how to support ${CLUB.charity.name}.`,
     href: '/sepsis.html', cta: 'Our cause',
   },
   {
@@ -121,7 +121,7 @@ export function contact(d) {
         <h2 class="h2 rv" id="ct-d-h">Straight to the <span class="volt">club.</span></h2>
         <ul class="ct-lines rv">
           ${line('mail', 'Email', CLUB.email, `mailto:${CLUB.email}`,
-    'The club inbox. Everything lands here, including the forms.', false)}
+    'Our inbox. Everything lands here, including the forms.', false)}
           ${IG ? line('instagram', 'Instagram', igHandle, IG.href,
     'Matchday photographs, team news and the quickest reply.', true) : ''}
           ${FB ? line('facebook', 'Facebook', CLUB.name, FB.href,
@@ -221,7 +221,7 @@ export function contact(d) {
               helping or sponsoring, the form gets you a faster reply.</p>
             <div class="cta2__btns">
               <a class="btn btn--volt" href="mailto:${attr(CLUB.email)}">Email the club ${ARROW}</a>
-              <a class="btn btn--ghost" href="/join.html">Join the club</a>
+              <a class="btn btn--ghost" href="/join.html">Join us</a>
             </div>
           </div>
         </div>

@@ -40,7 +40,7 @@ const rail = (n, label, ref) => `<div class="xrail" aria-hidden="true">
    figure is put against any of them: the club has not published one, and a
    made-up price on a donations page is the one place a guess does real harm. */
 const USES = [
-  { k: 'Pitch hire', v: 'A pitch and changing rooms for every home match, booked and paid for by the club.' },
+  { k: 'Pitch hire', v: 'A pitch and changing rooms for every home match, booked and paid for by us.' },
   { k: 'Match fees', v: 'The fees that come with playing in the league and the county cup, every season.' },
   { k: 'Referees', v: 'A referee for every match, so the football is played properly and safely.' },
   { k: 'Kit', v: 'Shirts, balls, bibs and first aid, and replacing them when a season wears them out.' },

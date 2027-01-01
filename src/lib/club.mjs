@@ -433,7 +433,7 @@ export const SPONSOR_TIERS = [
   },
   {
     name: 'Club supporter',
-    body: 'Support the club and the cause without a commercial placement.',
+    body: 'Back us and the cause without a commercial placement.',
     items: ['Listed as a club supporter', 'Our thanks, on and off the pitch'],
   },
 ];
@@ -465,7 +465,7 @@ export const CTA_SHUT = {
   eyebrow: 'Want to be part of it?',
   head: 'There is more to a club than',
   volt: 'the eleven.',
-  sub: 'The squad is picked and the work around it is not. The club is looking for '
+  sub: 'The squad is picked and the work around it is not. We are looking for '
     + 'somebody to film the goals, somebody to shoot matchday, hands on a Sunday, '
     + 'and businesses to put their name behind the shirt.',
   cta: 'Get involved',

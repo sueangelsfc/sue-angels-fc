@@ -261,25 +261,25 @@ function closePool(d, players, comp, scoring, seasons) {
   seasons.forEach((s, i) => {
     add({
       k: `goals-${s}`,
-      q: `How many goals did the club score in ${s}?`,
+      q: `How many goals did we score in ${s}?`,
       a: goalsBySeason[i], max: capGoals, unit: 'goals',
       why: `In ${scoring.filter((x) => x.season === s).length} matches that carry a score.`,
     });
     add({
       k: `conc-${s}`,
-      q: `How many goals did the club concede in ${s}?`,
+      q: `How many goals did we concede in ${s}?`,
       a: concBySeason[i], max: capConc, unit: 'goals',
       why: `Against ${goalsBySeason[i]} scored at the other end.`,
     });
     add({
       k: `played-${s}`,
-      q: `How many competitive matches did the club play in ${s}?`,
+      q: `How many competitive matches did we play in ${s}?`,
       a: playedBySeason[i], max: capPlayed, unit: 'matches',
       why: `Won ${comp.filter((x) => x.season === s && x.outcome === 'W').length}.`,
     });
     add({
       k: `sheets-${s}`,
-      q: `How many clean sheets did the club keep in ${s}?`,
+      q: `How many clean sheets did we keep in ${s}?`,
       a: sheetsBySeason[i], max: capSheets, unit: 'clean sheets',
       why: `From ${scoring.filter((x) => x.season === s).length} matches played out.`,
     });
@@ -346,7 +346,7 @@ function closePool(d, players, comp, scoring, seasons) {
   }
   add({
     k: 'scorers',
-    q: 'How many different players have scored for the club?',
+    q: 'How many different players have scored for us?',
     a: players.filter((p) => p.goals > 0).length,
     max: capFor(players.length), unit: 'players',
     why: `Out of ${players.length} who have started a competitive match.`,
@@ -493,9 +493,9 @@ function liePool(d, players, comp, scoring) {
     const a = byGoals[trio[0]]; const b = byGoals[trio[1]]; const c = byGoals[trio[2]];
     if (!a || !b || !c) continue;
     sets.push({ tag: 'Goals', f: [
-      fact(a.goals, (n) => `${a.name} has scored ${n} goals for the club.`, 'All competitions, every season.'),
-      fact(b.goals, (n) => `${b.name} has scored ${n} goals for the club.`, 'All competitions, every season.'),
-      fact(c.goals, (n) => `${c.name} has scored ${n} goals for the club.`, 'All competitions, every season.'),
+      fact(a.goals, (n) => `${a.name} has scored ${n} goals for us.`, 'All competitions, every season.'),
+      fact(b.goals, (n) => `${b.name} has scored ${n} goals for us.`, 'All competitions, every season.'),
+      fact(c.goals, (n) => `${c.name} has scored ${n} goals for us.`, 'All competitions, every season.'),
     ] });
   }
   for (const trio of [[0, 1, 2], [2, 3, 4]]) {

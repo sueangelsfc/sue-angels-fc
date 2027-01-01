@@ -158,7 +158,7 @@ export function join(d) {
   const hero = `<section class="jn-hero" aria-labelledby="jn-h">
       <div class="wrap">
         <p class="eyebrow"><i class="eyebrow__dash" aria-hidden="true"></i> Get involved</p>
-        <h1 class="jn-hero__title" id="jn-h">Join the club<span class="volt">.</span></h1>
+        <h1 class="jn-hero__title" id="jn-h">Join us<span class="volt">.</span></h1>
         <p class="jn-hero__lede">Players, media, volunteers and sponsors. Four ways in, one form,
           and a person on the other end of it.</p>
         <ul class="jn-hero__facts">

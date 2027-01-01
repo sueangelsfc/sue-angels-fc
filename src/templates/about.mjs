@@ -339,7 +339,7 @@ export function about(d) {
           <h2 class="h2" id="ab-cta-h">Pull on the <span class="volt">shirt.</span></h2>
           <p class="cta2__sub">Trials, volunteering, media and sponsorship. All open for the new season.</p>
           <div class="cta2__btns">
-            <a class="btn btn--volt" href="/join.html">Join the club ${ARROW}</a>
+            <a class="btn btn--volt" href="/join.html">Join us ${ARROW}</a>
             <a class="btn btn--ghost" href="/contact.html">Get in touch</a>
             <a class="btn btn--ghost" href="/sponsors.html">Partner with us</a>
           </div>

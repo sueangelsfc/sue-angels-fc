@@ -159,7 +159,7 @@ export const NAV = [
     ...(BTS_CLIPS.length ? [{ label: 'Behind the scenes', href: '/behind-the-scenes.html' }] : []),
   ] },
   { label: 'Get Involved', children: [
-    { label: 'Join the Club', href: '/join.html' },
+    { label: 'Join us', href: '/join.html' },
     { label: 'Donate', href: '/donate.html' },
     { label: 'Contact', href: '/contact.html' },
   ] },
@@ -208,7 +208,7 @@ function navMobile(path) {
     </div>
     <ul class="mnav__list" role="list">${groups}</ul>
     <div class="mnav__foot">
-      <a class="btn btn--primary btn--block" href="/join.html">Join the club</a>
+      <a class="btn btn--primary btn--block" href="/join.html">Join us</a>
       <a class="btn btn--ghost btn--block" href="/sepsis.html">${icon('heart')} Our cause</a>
     </div>
   </div>`;

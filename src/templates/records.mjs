@@ -340,7 +340,7 @@ const stepOf = (key, r) => {
     venueCard(heaviestDefeat(atHome), 'Heaviest home defeat', atHome, 'L'),
     venueCard(heaviestDefeat(away), 'Heaviest away defeat', away, 'L'),
     firstMatch && { k: 'team', value: firstMatch.ourScoreline || 'W/O',
-      label: 'The club\u2019s first ever match', who: `v ${shortClub(firstMatch.opponent)}`,
+      label: 'Our first ever match', who: `v ${shortClub(firstMatch.opponent)}`,
       sub: `${fmtDate(firstMatch.date)} · ${firstMatch.homeAway} · ${OUTCOME[firstMatch.outcome] || ''}` },
     /* Two defeats by the same margin. ONE card listing both, not two cards
        showing the same number twice: a record held jointly is one record.
@@ -455,7 +455,7 @@ const stepOf = (key, r) => {
   const recordsBand = `<section class="sec rc-grid" id="records" aria-labelledby="rc-g-h">
       <div class="wrap">
         ${rail(3, 'Proudly held by', `${cards.length} records`)}
-        <h2 class="h2 rv" id="rc-g-h">The club <span class="volt">records.</span></h2>
+        <h2 class="h2 rv" id="rc-g-h">Our <span class="volt">records.</span></h2>
         <div class="lg-chiprow rv" role="tablist" aria-label="Record type" data-rec-tabs>
           <a class="lg-chip is-on" role="tab" href="#records" aria-selected="true" data-rec="all">All records <b>${esc(cards.length)}</b></a>
           <a class="lg-chip" role="tab" href="#records" aria-selected="false" data-rec="player">Player <b>${esc(cards.filter((c) => c.k === 'player').length)}</b></a>
@@ -524,7 +524,7 @@ const stepOf = (key, r) => {
         ${rail(6, 'Milestones', view.key === 'all' ? `${reachedHere.length} reached` : `${reachedHere.length} in ${view.label}`)}
         <h2 class="h2 rv" id="rc-m-h">Milestones <span class="volt">reached.</span></h2>
         <p class="rc-lede rv">${view.key === 'all'
-    ? 'Every 25 starts, every 25 goals and every 10 assists for the club, league and cup, newest first.'
+    ? 'Every 25 starts, every 25 goals and every 10 assists for us, league and cup, newest first.'
     : `Reached in ${esc(view.label)}, league and cup. A new one appears here the day it happens.`}</p>
         <ul class="rc-firsts__list rv">
           ${reachedHere.slice(0, 24).map((x) => `<li class="rc-first">

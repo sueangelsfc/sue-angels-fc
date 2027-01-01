@@ -30,9 +30,9 @@ const shortClub = (name) => String(name || '')
 /* Where somebody who mistyped a URL most plausibly meant to go. */
 const PLACES = [
   { ico: 'shield', t: 'The home page', b: 'Start again from the front.', href: '/' },
-  { ico: 'trophy', t: 'Results', b: 'Every match the club has played.', href: '/results.html' },
+  { ico: 'trophy', t: 'Results', b: 'Every match we has played.', href: '/results.html' },
   { ico: 'users', t: 'Squad', b: 'Every player, with their own profile.', href: '/squad.html' },
-  { ico: 'chart', t: 'League table', b: 'Where the club finished, and why.', href: '/league.html' },
+  { ico: 'chart', t: 'League table', b: 'Where we finished, and why.', href: '/league.html' },
   { ico: 'news', t: 'Club news', b: 'Reports, announcements and interviews.', href: '/news.html' },
   { ico: 'mail', t: 'Contact', b: 'The direct line and the ground.', href: '/contact.html' },
 ];

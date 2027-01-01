@@ -156,14 +156,14 @@ export function quizBank(d, seasonIn) {
 
     ask({
       k: 'played', tag: 'The season', num: true,
-      q: `How many competitive matches has the club played in ${season}?`,
+      q: `How many competitive matches have we played in ${season}?`,
       answer: comp.length,
       wrong: nearNumbers(comp.length, 3, { min: 1 }),
       why: `Won ${won}, drawn ${comp.length - won - lost}, lost ${lost}.`,
     });
     ask({
       k: 'lost', tag: 'The season', num: true,
-      q: `How many competitive matches has the club lost in ${season}?`,
+      q: `How many competitive matches have we lost in ${season}?`,
       answer: lost,
       wrong: nearNumbers(lost, 3),
       why: lost === 0
@@ -172,14 +172,14 @@ export function quizBank(d, seasonIn) {
     });
     ask({
       k: 'scored', tag: 'Goals', num: true,
-      q: `How many goals has the club scored in ${season}?`,
+      q: `How many goals have we scored in ${season}?`,
       answer: scored,
       wrong: nearNumbers(scored),
       why: `In ${scoring.length} matches that carry a score.`,
     });
     ask({
       k: 'conceded', tag: 'Goals', num: true,
-      q: `How many goals has the club conceded in ${season}?`,
+      q: `How many goals have we conceded in ${season}?`,
       answer: conceded,
       wrong: nearNumbers(conceded),
       why: `Against ${scored} scored at the other end.`,
@@ -195,7 +195,7 @@ export function quizBank(d, seasonIn) {
       const line = (x) => `${x.ourScoreline} ${x.homeAway.toLowerCase()} to ${x.opponent}`;
       ask({
         k: 'biggest', tag: 'Matches',
-        q: `What has been the club's biggest win this season?`,
+        q: `What has been our biggest win this season?`,
         answer: line(big),
         wrong: byMargin.slice(1, 4).map(line),
         why: `${fmtDate(big.date)}, ${big.competition}.`,

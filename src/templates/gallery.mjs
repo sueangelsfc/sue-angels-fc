@@ -249,7 +249,7 @@ export function gallery(d) {
             <p class="eyebrow cta2__eyebrow">Behind the lens</p>
             <h2 class="h2" id="gl-cta-h">Shot by the people who <span class="volt">turn up.</span></h2>
             <p class="cta2__sub">If you take photographs and fancy a Sunday morning at
-              ${esc(CLUB.venue.shortName)}, the club would have you.</p>
+              ${esc(CLUB.venue.shortName)}, we would have you.</p>
             <div class="cta2__btns">
               <a class="btn btn--volt" href="mailto:${attr(CLUB.email)}">Get in touch ${ARROW}</a>
               <a class="btn btn--ghost" href="/results.html">Every result</a>

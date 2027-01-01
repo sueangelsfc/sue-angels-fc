@@ -1,0 +1,43 @@
+# WHAT IS NOT WORTH A DEPLOYMENT.
+#
+# `outputDirectory` is ".", so every file in this repository is uploaded,
+# served AND counted against the project's deployment storage, once per
+# deployment. Vercel's free tier is 10GB across all retained deployments,
+# and on 1 January 2027 the project was at 75% of it with roughly 170MB
+# going up on every push.
+#
+# Everything listed here was checked two ways before it went in: nothing
+# in the shipped HTML references it, and the deploy's own chain
+# (`sync && build && verify && guard && indexnow`) was run with all six
+# directories moved off disk. The build succeeded and the generated
+# output was byte-for-byte identical.
+#
+# SO THE TEST FOR THIS FILE IS NOT "DOES IT LOOK UNUSED". Add a line only
+# after running the build without it and diffing the output, because a
+# wrong line here does not fail loudly: it ships a site with a hole in it.
+
+# Build-irrelevant and currently downloadable by anybody. `guard.mjs`
+# already names migrations in its own SKIP_DIR, which is the evidence
+# that no build step reads them. They are the club's schema and its
+# row-level security policies, and they have no business being served.
+migrations/
+
+# Never linked from any shipped page. Checked with a grep for "/<dir>/"
+# across all 172 generated pages: zero hits each.
+youtube/
+newsletter/
+design/
+
+# DEAD, AND NOT TO BE CONFUSED WITH `assets/video/` (SINGULAR), WHICH IS
+# LIVE. The plural directory holds one 5.7MB file that nothing in the
+# repository references, and it has been publicly served all along.
+assets/videos/
+
+# The suite does not run on the deploy. `buildCommand` is
+# `sync && build && verify && guard && indexnow`, and `npm test` is
+# deliberately not in it, so the 6,539 checks are a signal to whoever is
+# reading rather than a gate on the club publishing a result.
+src/test/
+
+# CI config, which the build never reads.
+.github/

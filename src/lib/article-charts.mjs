@@ -947,6 +947,67 @@ const CHARTS = {
     });
   },
 
+  /* THE YEAR'S LEADERS, both columns at once. A scorer chart alone makes a
+     season look like two forwards: Dean Knight laid on nineteen and scored
+     none of them, and he is the top creator of the year. Counted off the
+     flat `assists` list rather than off each goal, because that list is the
+     reconciled one and carries the orphans an assist-on-the-goal misses. */
+  'year-returns': (d, cut) => {
+    const ms = played(d, '2026-01-01', '2026-12-31', cut)
+      .filter((m) => !/friendly/i.test(String(m.competition || '')));
+    const g = {}; const a2 = {};
+    ms.forEach((m) => {
+      ((m.detail || {}).goals || []).forEach((x) => {
+        if (!x.og && x.num != null) g[x.num] = (g[x.num] || 0) + 1;
+      });
+      ((m.detail || {}).assists || []).forEach((x) => {
+        if (x && x.num != null) a2[x.num] = (a2[x.num] || 0) + 1;
+      });
+    });
+    const name = {}; (d.players || []).forEach((pl) => { name[pl.num] = pl.name; });
+    const rows = [...new Set([...Object.keys(g), ...Object.keys(a2)])]
+      .map((n) => ({ k: name[n] || `No. ${n}`, l: g[n] || 0, r: a2[n] || 0 }))
+      .sort((x, y) => (y.l + y.r) - (x.l + x.r) || y.l - x.l)
+      .slice(0, 8);
+    return split(rows, {
+      heading: 'Goals and assists in 2026',
+      left: 'Goals',
+      right: 'Assists',
+      note: 'The eight men with most between the two columns, across the '
+        + 'thirty-three competitive matches of the year.',
+    });
+  },
+
+  /* A CLEAN SHEET IS CREDITED TO THE BACK LINE THE CLUB NAMES, not to the
+     goalkeeper alone, which is why an outfielder can carry a large figure.
+     Read off the club's own answer on each match rather than worked out a
+     second way. */
+  'year-clean-sheets': (d, cut) => {
+    const ms = played(d, '2026-01-01', '2026-12-31', cut)
+      .filter((m) => !/friendly/i.test(String(m.competition || '')));
+    const cs = {};
+    ms.forEach((m) => {
+      const cr = [...(((m.detail || {}).cleanSheets) || []),
+        ...(((m.detail || {}).cleanSheetContributors) || [])];
+      cr.forEach((x) => {
+        const n = (x && x.num != null) ? x.num : x;
+        if (n != null) cs[n] = (cs[n] || 0) + 1;
+      });
+    });
+    const name = {}; (d.players || []).forEach((pl) => { name[pl.num] = pl.name; });
+    const rows = Object.entries(cs)
+      .map(([n, v]) => ({ k: name[n] || `No. ${n}`, v, n: v }))
+      .sort((x, y) => y.v - x.v)
+      .slice(0, 6);
+    if (!rows.length) return '';
+    return bars(rows, {
+      heading: 'Clean sheets credited in 2026',
+      note: 'Fifteen of the thirty-one contested matches were shut out. A '
+        + 'clean sheet is credited to the whole back line the club names, '
+        + 'not to the goalkeeper on his own.',
+    });
+  },
+
   'every-league-match': (d, cut) => pips(
     [...leagueOf(d, 'League Ten', cut), ...leagueOf(d, 'League Eight', cut)].map(pipOf), {
       heading: 'Every league match the club has ever played',

@@ -23,7 +23,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { esc, attr } from '../lib/html.mjs';
 import { CLUB, TRIALS_OPEN, CTA_SHUT, seasonAfter } from '../lib/club.mjs';
-import { teamSummary, isLeague} from '../lib/stats.mjs';
+import { teamSummary, isLeague } from '../lib/stats.mjs';
 import { siteFooter, sitePreMain, siteHeader } from './home.mjs';
 import { sourceNote } from '../lib/blocks.mjs';
 
@@ -147,7 +147,6 @@ export function squad(d) {
   const departed = all.filter((p) => p.status === 'departed');
   const nowCoaching = all.filter((p) => p.status === 'staff');
 
-  const league = teamSummary((d.played || []).filter(isLeague));
   const squadGoals = first.reduce((n, p) => n + (p.s.goals || 0), 0);
 
   const byGroup = (list) => GROUPS

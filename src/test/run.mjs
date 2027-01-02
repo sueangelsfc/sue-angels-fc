@@ -1232,6 +1232,37 @@ for (const f of shipped) {
     }
     check('no page prints undefined, null, NaN or [object Object] where a reader can read it',
       leaked.length === 0, leaked.slice(0, 4).join(' | '));
+
+    /* AND THE SAME QUESTION FOR AN EMPTY INTERPOLATION THAT IS NOT A WORD.
+       A blank date does not print `undefined`, it prints nothing, and what a
+       reader is left with is the punctuation around it: "Balham & Clapham
+       Albion at Clapham Common, , ." on the programme, "Next up is away at
+       Balham & Clapham Albion, ." on the fixtures page. Both shipped the day
+       the league confirmed a President's Cup tie without dating it, and
+       neither sentence had ever met an undated fixture before.
+
+       Asked of the TEXT, like the words above, and of every generated page,
+       because the next one of these will be in a template nobody is looking
+       at. A comma or a bullet with nothing but space before the next mark of
+       punctuation is not something a writer types. */
+    const GAPS = [/,\s*[.,;]/, /·\s*[.,;·]/, /\(\s*\)/, /\s+[.,;]\s*[.,;]/];
+    const gapped = [];
+    for (const [f, h] of pages) {
+      const text = h
+        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<!--[\s\S]*?-->/g, ' ')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&#39;/g, "'");
+      for (const g of GAPS) {
+        const m = g.exec(text);
+        if (!m) continue;
+        gapped.push(`${f}: ...${text.slice(Math.max(0, m.index - 52), m.index + 14).replace(/\s+/g, ' ').trim()}...`);
+        break;
+      }
+    }
+    check('and no page is left with the punctuation around a value that was empty',
+      gapped.length === 0, gapped.slice(0, 4).join(' | '));
   }
 
   /* EVERY REPORT AND EVERY ARTICLE SHARES A CARD OF ITS OWN. All thirty-eight
@@ -2083,6 +2114,36 @@ for (const f of shipped) {
     check('and so do its goals',
       !!gl && Number(gl[1]) === gf && Number(gl[2]) === ga,
       gl ? `page says ${gl[1]}-${gl[2]}, want ${gf}-${ga}` : 'no goals line');
+
+    /* THE SAME CLAIM ON THE ABOUT PAGE, which carried it three times over:
+       a plate headed "League Ten 25/26" printing P27 W27 and 81 points, and
+       two timeline entries about the inaugural season counting twenty-seven
+       matches of it. Asked here rather than in a block of its own because
+       it is one bug with one cause. */
+    const ab = pages.get('about.html') || '';
+    if (ab) {
+      const abTxt = ab.replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'").replace(/\s+/g, ' ');
+      const plate = new RegExp(`${dCh.titleDivision} ${dCh.titleSeason}\\s+P(\\d+) W(\\d+)`).exec(abTxt);
+      check('the about plate counts the season its own label names',
+        !!plate && Number(plate[1]) === ttl.length && Number(plate[2]) === won,
+        plate ? `says P${plate[1]} W${plate[2]}, want P${ttl.length} W${won}` : 'no plate');
+      const clinch = /clinched\. (\d+) wins from (\d+)/.exec(abTxt);
+      check('and so does its timeline',
+        !!clinch && Number(clinch[2]) === ttl.length && Number(clinch[1]) === won,
+        clinch ? `says ${clinch[1]} from ${clinch[2]}, want ${won} from ${ttl.length}` : 'no timeline');
+      const inaug = /100% league record: P(\d+) W(\d+)/.exec(abTxt);
+      check('and the inaugural-season line',
+        !!inaug && Number(inaug[1]) === ttl.length,
+        inaug ? `says P${inaug[1]}, want P${ttl.length}` : 'no inaugural line');
+    }
+
+    /* AND NO PAGE CALLS A MULTI-SEASON RUN A SEASON. The coaches page has no
+       season filter and headed an all-time figure "Unbeaten league season". */
+    const co = (pages.get('coaches.html') || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    const unb = /Unbeaten ([a-z ]+?)\s+(\d+) games/.exec(co);
+    check('a 27-game run spanning two seasons is not called a season',
+      !unb || !/season/.test(unb[1]) || Number(unb[2]) === ttl.length,
+      unb ? `"Unbeaten ${unb[1].trim()}" over ${unb[2]} games` : '');
 
     /* THE PROBE IS THE OLD FILTER PUT BACK, and it is worth having because
        every figure above passed for four months while the page was wrong:

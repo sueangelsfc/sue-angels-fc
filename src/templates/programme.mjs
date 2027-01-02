@@ -481,8 +481,14 @@ export function programme(d) {
         <div class="pr-get__body">
         <h2 class="h2 rv" id="pr-get-h">${m ? 'This week’s' : 'The'} <span class="volt">programme.</span></h2>
         <p class="pr-lede rv">${m
-    ? `${esc(m.weAreHome ? m.opponent : m.home)} at ${esc(m.venue || CLUB.venue.shortName)},
-       ${esc(fmtDate(m.date, { weekday: true }))}, ${esc(m.kick || '')}.${pdf ? ' The programme for this one is ready to take with you.' : ''}`
+    /* AN UNDATED FIXTURE LEFT THE SENTENCE AS "at Clapham Common, , ." Both
+       interpolations are empty on the President's Cup tie, which the league has
+       confirmed and not dated, and this sentence had never met one. Same fault
+       as the fixtures page's own lede, found on the same afternoon. */
+    ? `${esc(m.weAreHome ? m.opponent : m.home)} at ${esc(m.venue || CLUB.venue.shortName)}${
+  fmtDate(m.date, { weekday: true })
+    ? `, ${esc(fmtDate(m.date, { weekday: true }))}${m.kick ? `, ${esc(m.kick)}` : ''}`
+    : ', date to be confirmed'}.${pdf ? ' The programme for this one is ready to take with you.' : ''}`
     : 'The programme for the next fixture appears here as soon as the match is announced.'}</p>
         ${pdf
     ? `<p class="pr-lede rv">${own && own.lede ? esc(own.lede)

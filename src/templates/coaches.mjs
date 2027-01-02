@@ -113,8 +113,12 @@ export function coaches(d) {
   const trophies = (d.recognition || []).filter((r) => r.type === 'trophy');
   const honours = [
     ...trophies.map((t) => ({ k: t.title, v: t.season || d.titleSeason })),
+    /* "Unbeaten league SEASON" over a figure counted across every season the
+       club has played: 27 games spanning two divisions, on a page that says
+       in its own hero comment that it has no season filter. The count is
+       right and the noun was not. */
     league.lost === 0 && league.played
-      ? { k: 'Unbeaten league season', v: `${league.played} games · ${league.won}W ${league.drawn}D` } : null,
+      ? { k: 'Unbeaten in the league', v: `${league.played} games · ${league.won}W ${league.drawn}D` } : null,
   ].filter(Boolean);
 
   /* ================= HERO ================= */

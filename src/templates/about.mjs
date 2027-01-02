@@ -73,14 +73,20 @@ const VALUES = [
 ];
 
 export function about(d) {
-  const league = teamSummary(d.played.filter(isLeague));
+  /* THE TITLE SEASON, NOT EVERY LEAGUE MATCH EVER PLAYED. `isLeague` is true
+     of any division, so once League Eight began this read the two together
+     and the plate headed "League Ten 25/26" printed P27 W27 and 81 points
+     under its own label. The timeline said "27 wins from 27" about a season
+     of eighteen. Same fault as champions.mjs, found the same way. */
+  const isTitleLeague = (m) => isLeague(m) && m.season === d.titleSeason;
+  const league = teamSummary(d.played.filter(isTitleLeague));
   const all = teamSummary(d.competitive);
 
   const ordered = d.played.slice().sort((a, b) => (a.iso || '').localeCompare(b.iso || ''));
   const first = ordered[0];
   /* Competitive only: a pre-season friendly counts towards no record. */
   const big = biggestWin(d.competitive || []);
-  const leagueGames = ordered.filter(isLeague);
+  const leagueGames = ordered.filter(isTitleLeague);
   const lastLeague = leagueGames[leagueGames.length - 1];
 
   const topScorer = leaderboard(d.players, 'goals', 1)[0];

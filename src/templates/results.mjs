@@ -447,8 +447,10 @@ function matchesPage(d, mode) {
       <div class="wrap">
         ${rail(1, 'The calendar', upcoming.length ? `${upcoming.length} to play` : 'Nothing scheduled')}
         <h2 class="h2 rv" id="fx-list-h">What comes <span class="volt">next.</span></h2>
-        ${next ? `<p class="mt-lede rv">Next up is ${next.weAreHome ? '' : 'away at '}${esc(shortClub(next.opponent))}${next.weAreHome ? ' at home' : ''},
-          ${esc(fmtDate(next.date, { weekday: true, long: true }))}.</p>` : ''}
+        ${next ? `<p class="mt-lede rv">Next up is ${next.weAreHome ? '' : 'away at '}${esc(shortClub(next.opponent))}${next.weAreHome ? ' at home' : ''}${
+  fmtDate(next.date, { weekday: true, long: true })
+    ? `, ${esc(fmtDate(next.date, { weekday: true, long: true }))}`
+    : ', date to be confirmed'}.</p>` : ''}
         ${fixFilters}
         ${upcoming.length ? `<ul class="mt-grid rv" data-match-grid>
           ${upcoming.map(card).join('\n          ')}

@@ -47,9 +47,20 @@ const rail = (n, label, ref) => `<div class="xrail" aria-hidden="true">
     </div>`;
 
 export function champions(d) {
-  const league = teamSummary(d.played.filter(isLeague));
+  /* THE TITLE SEASON'S LEAGUE, NOT EVERY LEAGUE MATCH EVER PLAYED.
+     `isLeague` is true of any division, so once League Eight kicked off on
+     6 September this page started adding the two together and telling a
+     reader that a League Ten title won in eighteen matches took
+     twenty-seven: "27 games, 27 wins", P27 W27, 129 scored and 16 conceded,
+     on the one page whose whole subject is that season. It was right for a
+     year and wrong from the first whistle of the next division, which is
+     why nothing here noticed. Pinned to `titleSeason` and `titleDivision`,
+     the two values `stats.mjs` derives precisely so a historical claim
+     cannot drift onto the current campaign. */
+  const isTitleLeague = (m) => isLeague(m) && m.season === d.titleSeason;
+  const league = teamSummary(d.played.filter(isTitleLeague));
   const ordered = d.played.slice().sort((a, b) => (a.iso || '').localeCompare(b.iso || ''));
-  const leagueGames = ordered.filter(isLeague);
+  const leagueGames = ordered.filter(isTitleLeague);
 
   const table = d.table || [];
   const ourRow = table.find((r) => r.us);

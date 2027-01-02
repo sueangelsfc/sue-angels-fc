@@ -20,6 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { esc, attr } from '../lib/html.mjs';
+import { leagueUnderway } from '../lib/home-layout.mjs';
 import { CLUB, TRIALS_OPEN, CTA_SHUT, seasonAfter } from '../lib/club.mjs';
 import { teamSummary, isLeague } from '../lib/stats.mjs';
 import { siteFooter, sitePreMain, siteHeader } from './home.mjs';
@@ -299,7 +300,8 @@ export function coaches(d) {
           <span class="cta2__glow" aria-hidden="true"></span>
           <img class="cta2__badge" src="${STAR}" alt="Sue’s Angels FC star" width="500" height="620" loading="lazy" decoding="async" aria-hidden="true" />
           <div class="cta2__glass glassbox rv">
-            <p class="eyebrow cta2__eyebrow">${esc(d.divisionOf(d.nextSeason))} · Next season</p>
+            <p class="eyebrow cta2__eyebrow">${esc(d.divisionOf(d.nextSeason))} · ${
+  leagueUnderway(d) && d.nextSeason === d.currentSeason ? 'this season' : 'next season'}</p>
             <h2 class="h2" id="co-cta-h">Play under this <span class="volt">staff.</span></h2>
             <p class="cta2__sub">${TRIALS_OPEN
     ? `Trials are open for ${esc(d.nextSeason)}. Register your interest and we will be in touch with dates.`

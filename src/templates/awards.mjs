@@ -17,6 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { esc, attr } from '../lib/html.mjs';
+import { leagueUnderway } from '../lib/home-layout.mjs';
 import { CLUB } from '../lib/club.mjs';
 import { seasonViews, defaultView, seasonBar, seasonPanels, matchNote } from '../lib/seasons.mjs';
 import { teamSummary, playerStats, leaderboard, longestRun, fmtDate, parseDate, isLeague} from '../lib/stats.mjs';
@@ -453,7 +454,8 @@ export function awards(d) {
           <span class="cta2__glow" aria-hidden="true"></span>
           <img class="cta2__badge" src="${STAR}" alt="Sue’s Angels FC star" width="500" height="620" loading="lazy" decoding="async" aria-hidden="true" />
           <div class="cta2__glass glassbox rv">
-            <p class="eyebrow cta2__eyebrow">${esc(d.divisionOf(d.nextSeason))} · Next season</p>
+            <p class="eyebrow cta2__eyebrow">${esc(d.divisionOf(d.nextSeason))} · ${
+  leagueUnderway(d) && d.nextSeason === d.currentSeason ? 'this season' : 'next season'}</p>
             <h2 class="h2" id="aw-cta-h">Win one of <span class="volt">these.</span></h2>
             <p class="cta2__sub">The awards above went to players who turned up every week and set the
               standard. There is room for more of them.</p>

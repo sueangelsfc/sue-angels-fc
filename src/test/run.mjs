@@ -2045,6 +2045,55 @@ for (const f of shipped) {
    against a published record of W18 D0 L0. This is the same class of bug
    that npm run verify exists to catch, but it lived in the rendering rather
    than in the dataset, so only a check on the output could see it. */
+/* THE CHAMPIONS PAGE IS ABOUT ONE SEASON, AND IT WAS ADDING TWO.
+   `isLeague` is true of any division, so from the first League Eight whistle
+   on 6 September the page celebrating an eighteen-match League Ten title
+   printed "27 games, 27 wins", P27 W27 and 129 scored against 16 - the
+   two-division total - for four months. It was correct for a year and became
+   wrong on a day nobody edited the file, which is the shape every check here
+   is worst at seeing.
+
+   SO THIS READS THE SHIPPED PAGE AND NOT THE TEMPLATE'S OWN FILTER. Asking
+   the template which matches it chose would only ever agree with it; the
+   figures are read back out of the HTML and compared with the title season's
+   league record, counted here from the dataset. */
+{
+  const h = pages.get('champions.html');
+  if (h) {
+    const { buildDataset: bdCh } = await import(path.join(ROOT, 'src', 'lib', 'dataset.mjs'));
+    const { isLeague: isLg } = await import(path.join(ROOT, 'src', 'lib', 'stats.mjs'));
+    const dCh = bdCh();
+    const ttl = dCh.played.filter((m) => isLg(m) && m.season === dCh.titleSeason);
+    const won = ttl.filter((m) => m.outcome === 'W').length;
+    const gf = ttl.reduce((a, m) => a + (m.isWalkover ? 0 : m.ourGoals), 0);
+    const ga = ttl.reduce((a, m) => a + (m.isWalkover ? 0 : m.theirGoals), 0);
+    const txt = h.replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'").replace(/\s+/g, ' ');
+
+    const lede = /(\d+) games, (\d+) wins/.exec(txt);
+    check('the champions lede counts the title season, not every league match',
+      !!lede && Number(lede[1]) === ttl.length && Number(lede[2]) === won,
+      lede ? `page says ${lede[1]}/${lede[2]}, title season is ${ttl.length}/${won}` : 'no lede');
+
+    const rec = /P(\d+) W(\d+) D(\d+) L(\d+)/.exec(txt);
+    check('and so does the record on its rail',
+      !!rec && Number(rec[1]) === ttl.length && Number(rec[2]) === won,
+      rec ? `page says P${rec[1]} W${rec[2]}, want P${ttl.length} W${won}` : 'no record');
+
+    const gl = /(\d+) scored . (\d+) conceded/.exec(txt);
+    check('and so do its goals',
+      !!gl && Number(gl[1]) === gf && Number(gl[2]) === ga,
+      gl ? `page says ${gl[1]}-${gl[2]}, want ${gf}-${ga}` : 'no goals line');
+
+    /* THE PROBE IS THE OLD FILTER PUT BACK, and it is worth having because
+       every figure above passed for four months while the page was wrong:
+       they only bite once the two divisions differ, which they now do. */
+    const allLeague = dCh.played.filter(isLg);
+    check('the two are genuinely different, so the checks above can fail',
+      allLeague.length !== ttl.length,
+      `every league match ${allLeague.length}, title season ${ttl.length}`);
+  }
+}
+
 {
   const h = pages.get('league.html');
   if (h) {
